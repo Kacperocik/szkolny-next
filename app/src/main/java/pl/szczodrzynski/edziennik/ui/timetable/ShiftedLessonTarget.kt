@@ -6,6 +6,7 @@ import pl.szczodrzynski.edziennik.data.db.full.LessonFull
 import pl.szczodrzynski.edziennik.utils.models.Date
 
 @Parcelize
+@ConsistentCopyVisibility
 internal data class ShiftedLessonTarget private constructor(
     override val dateValue: Int,
     private val timeValue: Int?,

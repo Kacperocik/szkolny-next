@@ -121,7 +121,7 @@ class WidgetCurrentLessonProvider : AppWidgetProvider() {
             if (minDelay == null) {
                 return null
             }
-            return System.currentTimeMillis() + minDelay!!
+            return System.currentTimeMillis() + minDelay
         }
 
         private fun cancelBoundaryUpdate(context: Context) {

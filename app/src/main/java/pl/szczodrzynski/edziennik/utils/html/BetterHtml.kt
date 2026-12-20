@@ -196,7 +196,7 @@ object BetterHtml {
             spanned.removeSpan(it)
             // "clone" the span so it can be applied twice, if needed
             // (can't use 'span' from the parameters as it's nullable)
-            val itClone = it::class.java.newInstance()
+            val itClone = it::class.java.getDeclaredConstructor().newInstance()
             // reapply the span wherever needed
             if (spanStart < newSpanStart)
                 spanned.setSpan(it, spanStart, newSpanStart, newSpanFlags)

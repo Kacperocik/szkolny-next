@@ -3,15 +3,17 @@ package pl.szczodrzynski.edziennik.ui.behaviour
 import android.content.Context
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
-import android.os.AsyncTask
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -106,14 +108,14 @@ class NoticesAdapter//getting the context and product list with constructor
         }
 
         if (!notice.seen) {
-            holder.noticesItemReason.background = context.resources.getDrawable(R.drawable.bg_rounded_8dp)
+            holder.noticesItemReason.background = ContextCompat.getDrawable(context, R.drawable.bg_rounded_8dp)
             when {
-                notice.type == Notice.TYPE_POSITIVE -> holder.noticesItemReason.background.colorFilter = PorterDuffColorFilter(0x692196f3, PorterDuff.Mode.MULTIPLY)
-                notice.type == Notice.TYPE_NEGATIVE -> holder.noticesItemReason.background.colorFilter = PorterDuffColorFilter(0x692196f3, PorterDuff.Mode.MULTIPLY)
-                else -> holder.noticesItemReason.background.colorFilter = PorterDuffColorFilter(0x692196f3, PorterDuff.Mode.MULTIPLY)
+                notice.type == Notice.TYPE_POSITIVE -> holder.noticesItemReason.background?.colorFilter = PorterDuffColorFilter(0x692196f3, PorterDuff.Mode.MULTIPLY)
+                notice.type == Notice.TYPE_NEGATIVE -> holder.noticesItemReason.background?.colorFilter = PorterDuffColorFilter(0x692196f3, PorterDuff.Mode.MULTIPLY)
+                else -> holder.noticesItemReason.background?.colorFilter = PorterDuffColorFilter(0x692196f3, PorterDuff.Mode.MULTIPLY)
             }
             notice.seen = true
-            AsyncTask.execute { app.db.metadataDao().setSeen(notice.profileId, notice, true) }
+            app.launch(Dispatchers.IO) { app.db.metadataDao().setSeen(notice.profileId, notice, true) }
         } else {
             holder.noticesItemReason.background = null
         }

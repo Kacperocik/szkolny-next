@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration41 : Migration(40, 41) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("UPDATE profiles SET empty = 1")
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE profiles SET empty = 1")
     }
 }

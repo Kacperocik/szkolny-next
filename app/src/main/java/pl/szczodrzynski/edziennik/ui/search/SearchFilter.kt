@@ -7,7 +7,6 @@ package pl.szczodrzynski.edziennik.ui.search
 import android.widget.Filter
 import pl.szczodrzynski.edziennik.data.db.entity.Note
 import pl.szczodrzynski.edziennik.ext.cleanDiacritics
-import java.util.*
 import kotlin.math.min
 
 class SearchFilter<T : Searchable<T>>(

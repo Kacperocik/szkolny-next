@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration46 : Migration(45, 46) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("UPDATE profiles SET lastFullSync = 0")
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE profiles SET lastFullSync = 0")
     }
 }

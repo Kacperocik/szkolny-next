@@ -63,14 +63,14 @@ class CardItemTouchHelperCallback(
     }
 
     override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
-        val fromPosition = viewHolder.adapterPosition
-        val toPosition = target.adapterPosition
+        val fromPosition = viewHolder.bindingAdapterPosition
+        val toPosition = target.bindingAdapterPosition
 
         return swapCards(fromPosition, toPosition, cardAdapter)
     }
 
     override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-        val position = viewHolder.adapterPosition
+        val position = viewHolder.bindingAdapterPosition
         removeCard(position, cardAdapter)
         cardAdapter.items.removeAt(position)
         cardAdapter.notifyItemRemoved(position)

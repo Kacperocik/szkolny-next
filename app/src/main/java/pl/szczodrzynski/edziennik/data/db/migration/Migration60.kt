@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration60 : Migration(59, 60) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE notifications (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                 title TEXT NOT NULL,
                 `text` TEXT NOT NULL,
@@ -20,6 +20,6 @@ class Migration60 : Migration(59, 60) {
                 viewId INTEGER DEFAULT NULL,
                 extras TEXT DEFAULT NULL,
                 addedDate INTEGER NOT NULL)""")
-        database.execSQL("ALTER TABLE profiles ADD COLUMN disabledNotifications TEXT DEFAULT NULL")
+        db.execSQL("ALTER TABLE profiles ADD COLUMN disabledNotifications TEXT DEFAULT NULL")
     }
 }

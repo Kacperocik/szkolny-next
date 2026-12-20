@@ -185,7 +185,7 @@ object BetterLink {
         menu.add(1, 1000, 1000, "Kopiuj tekst").apply {
             icon = CommunityMaterial.Icon.cmd_clipboard_text_multiple_outline.toDrawable(context)
             setOnMenuItemClickListener {
-                spanText.toString().copyToClipboard(context)
+                spanText.copyToClipboard(context)
                 true
             }
         }

@@ -41,7 +41,8 @@ class HomeCardAdapter(
     }
 
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
-        items.getOrNull(holder.adapterPosition)?.unbind(holder.adapterPosition, holder as ViewHolder)
+        val position = holder.bindingAdapterPosition
+        items.getOrNull(position)?.unbind(position, holder as ViewHolder)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {

@@ -8,9 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration73 : Migration(72, 73) {
-    override fun migrate(database: SupportSQLiteDatabase) { // Mark as seen all lucky number metadata.
-        database.execSQL("UPDATE metadata SET seen=1 WHERE thingType=10")
-        database.execSQL("DROP TABLE lessons")
-        database.execSQL("DROP TABLE lessonChanges")
+    override fun migrate(db: SupportSQLiteDatabase) { // Mark as seen all lucky number metadata.
+        db.execSQL("UPDATE metadata SET seen=1 WHERE thingType=10")
+        db.execSQL("DROP TABLE lessons")
+        db.execSQL("DROP TABLE lessonChanges")
     }
 }

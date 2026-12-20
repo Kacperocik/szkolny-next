@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.app.PendingIntent.CanceledException
 import android.content.Intent
 import android.util.Log
+import androidx.core.content.IntentCompat
 import com.google.firebase.iid.zzad
 import com.google.firebase.iid.zzaz
 import com.google.firebase.messaging.zzc
@@ -41,7 +42,7 @@ open class FirebaseService : zzc() {
     final override fun zzb(intent: Intent?): Boolean {
         val action = intent?.action
         if (action == "com.google.firebase.messaging.NOTIFICATION_OPEN") {
-            intent.getParcelableExtra<PendingIntent>("pending_intent")?.let {
+            IntentCompat.getParcelableExtra(intent, "pending_intent", PendingIntent::class.java)?.let {
                 try {
                     it.send()
                 } catch (e: CanceledException) {

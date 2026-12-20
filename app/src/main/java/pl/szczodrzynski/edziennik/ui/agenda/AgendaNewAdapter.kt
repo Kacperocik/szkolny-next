@@ -19,7 +19,6 @@ import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.data.db.entity.StudentDuty
 import pl.szczodrzynski.edziennik.data.db.full.EventFull
-import pl.szczodrzynski.edziennik.databinding.AgendaCounterItemBinding
 import pl.szczodrzynski.edziennik.databinding.AgendaGroupItemBinding
 import pl.szczodrzynski.edziennik.databinding.StudentDutyCardBinding
 import pl.szczodrzynski.edziennik.ext.enableExpressiveCardShapeMorph

@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration74 : Migration(73, 74) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE librusLessons (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE librusLessons (
                 profileId INTEGER NOT NULL,
                 lessonId INTEGER NOT NULL,
                 teacherId INTEGER NOT NULL,
@@ -17,6 +17,6 @@ class Migration74 : Migration(73, 74) {
                 teamId INTEGER,
                 PRIMARY KEY(profileId, lessonId))""")
 
-        database.execSQL("CREATE INDEX index_librusLessons_profileId ON librusLessons (profileId)")
+        db.execSQL("CREATE INDEX index_librusLessons_profileId ON librusLessons (profileId)")
     }
 }

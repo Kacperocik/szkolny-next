@@ -21,7 +21,7 @@ import pl.szczodrzynski.edziennik.utils.Utils
 class ContributorsAdapter(
     val activity: AppCompatActivity,
     val items: List<ContributorsResponse.Item>,
-    @PluralsRes
+    @param:PluralsRes
     val quantityPluralRes: Int
 ) : RecyclerView.Adapter<ContributorsAdapter.ViewHolder>() {
     companion object {

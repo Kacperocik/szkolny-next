@@ -32,7 +32,6 @@ import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.colorInt
 import com.mikepenz.materialdrawer.holder.StringHolder
 import com.mikepenz.materialdrawer.model.interfaces.Badgeable
-import com.mikepenz.materialdrawer.model.interfaces.withBadge
 import com.mikepenz.materialdrawer.util.getDrawerItem
 import com.mikepenz.materialdrawer.util.updateItem
 import com.mikepenz.materialdrawer.view.BezelImageView
@@ -93,7 +92,7 @@ fun Drawable.setBadgeCount(count: Int) {
 fun MaterialDrawerSliderView.updateBadge(identifier: Long, badge: StringHolder?) {
     val drawerItem = getDrawerItem(identifier)
     if (drawerItem is Badgeable) {
-        drawerItem.withBadge(badge)
+        drawerItem.badge = badge
         updateItem(drawerItem)
     }
 }

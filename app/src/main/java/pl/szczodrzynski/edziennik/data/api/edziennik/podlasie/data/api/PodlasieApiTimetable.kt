@@ -78,17 +78,17 @@ class PodlasieApiTimetable(val data: DataPodlasie, rows: List<JsonObject>) {
         }
 
         if (startDate != null && endDate != null) {
-            if (weekEnd > endDate!!) endDate = weekEnd
+            if (weekEnd > endDate) endDate = weekEnd
 
-            while (startDate!! <= endDate!!) {
-                if (startDate!!.value !in days) {
-                    val lessonDate = startDate!!.clone()
+            while (startDate <= endDate) {
+                if (startDate.value !in days) {
+                    val lessonDate = startDate.clone()
                     data.lessonList += Lesson(data.profileId, lessonDate.value.toLong()).apply {
                         type = Lesson.TYPE_NO_LESSONS
                         date = lessonDate
                     }
                 }
-                startDate!!.stepForward(0, 0, 1)
+                startDate.stepForward(0, 0, 1)
             }
         }
 

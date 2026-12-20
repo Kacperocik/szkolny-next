@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration93 : Migration(92, 93) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // notifications - long text
-        database.execSQL("ALTER TABLE notifications ADD COLUMN textLong TEXT DEFAULT NULL;")
+        db.execSQL("ALTER TABLE notifications ADD COLUMN textLong TEXT DEFAULT NULL;")
     }
 }

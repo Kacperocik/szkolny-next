@@ -81,7 +81,7 @@ class HomeDebugCard(
         }
 
         b.runChucker.onClick {
-            app.startActivity(Chucker.getLaunchIntent(activity, 1));
+            app.startActivity(Chucker.getLaunchIntent(activity))
         }
 
         b.refreshWidget.onClick {

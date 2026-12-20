@@ -1,6 +1,7 @@
 package pl.szczodrzynski.edziennik
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -1091,6 +1092,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         super.onStop()
     }
 
+    @SuppressLint("WrongConstant")
     override fun onResume() {
         Timber.i("Activity resumed")
         val filter = IntentFilter()

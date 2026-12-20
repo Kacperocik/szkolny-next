@@ -8,5 +8,5 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration37 : Migration(36, 37) {
-    override fun migrate(database: SupportSQLiteDatabase) {}
+    override fun migrate(db: SupportSQLiteDatabase) {}
 }

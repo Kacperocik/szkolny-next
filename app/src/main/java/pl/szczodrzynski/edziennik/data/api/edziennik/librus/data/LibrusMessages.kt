@@ -156,7 +156,7 @@ open class LibrusMessages(open val data: DataLibrus, open val lastSync: Long?) {
 
                 try {
                     val json: JSONObject? = XML.toJSONObject(text)
-                    onSuccess(JsonParser().parse(json?.toString() ?: "{}")?.asJsonObject)
+                    onSuccess(JsonParser.parseString(json?.toString() ?: "{}")?.asJsonObject)
                 } catch (e: Exception) {
                     data.error(ApiError(tag, EXCEPTION_LIBRUS_MESSAGES_REQUEST)
                             .withResponse(response)

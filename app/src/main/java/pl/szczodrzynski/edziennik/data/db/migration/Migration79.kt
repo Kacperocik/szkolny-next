@@ -4,9 +4,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration79 : Migration(78, 79) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // manual timetable implementation
-        database.execSQL("""CREATE TABLE timetableManual (
+        db.execSQL("""CREATE TABLE timetableManual (
             profileId INTEGER NOT NULL,
             id INTEGER PRIMARY KEY NOT NULL,
             type INTEGER NOT NULL,
@@ -21,7 +21,7 @@ class Migration79 : Migration(78, 79) {
             teamId INTEGER DEFAULT NULL,
             classroom TEXT DEFAULT NULL
         )""")
-        database.execSQL("CREATE INDEX index_timetableManual_profileId_date ON timetableManual (profileId, date)")
-        database.execSQL("CREATE INDEX index_timetableManual_profileId_weekDay ON timetableManual (profileId, weekDay)")
+        db.execSQL("CREATE INDEX index_timetableManual_profileId_date ON timetableManual (profileId, date)")
+        db.execSQL("CREATE INDEX index_timetableManual_profileId_weekDay ON timetableManual (profileId, weekDay)")
     }
 }

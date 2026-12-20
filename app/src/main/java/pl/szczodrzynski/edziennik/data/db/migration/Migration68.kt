@@ -9,9 +9,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import pl.szczodrzynski.edziennik.data.enums.MetadataType
 
 class Migration68 : Migration(67, 68) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         /* Migration from crc16 to crc32 id */
-        database.execSQL("DELETE FROM announcements")
-        database.execSQL("DELETE FROM metadata WHERE thingType=${MetadataType.ANNOUNCEMENT.id}")
+        db.execSQL("DELETE FROM announcements")
+        db.execSQL("DELETE FROM metadata WHERE thingType=${MetadataType.ANNOUNCEMENT.id}")
     }
 }

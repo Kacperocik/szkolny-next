@@ -67,10 +67,10 @@ class TeacherAbsenceAdapter(
         val time = when (teacherAbsence.timeFrom != null && teacherAbsence.timeTo != null) {
             true -> when (teacherAbsence.dateFrom.compareTo(teacherAbsence.dateTo)) {
                 0 -> teacherAbsence.dateFrom.formattedStringShort + " " +
-                        teacherAbsence.timeFrom?.stringHM + " - " + teacherAbsence.timeTo?.stringHM
+                        teacherAbsence.timeFrom.stringHM + " - " + teacherAbsence.timeTo.stringHM
 
-                else -> teacherAbsence.dateFrom.formattedStringShort + " " + teacherAbsence.timeTo?.stringHM +
-                        " - " + teacherAbsence.dateTo.formattedStringShort + " " + teacherAbsence.timeTo?.stringHM
+                else -> teacherAbsence.dateFrom.formattedStringShort + " " + teacherAbsence.timeFrom.stringHM +
+                        " - " + teacherAbsence.dateTo.formattedStringShort + " " + teacherAbsence.timeTo.stringHM
             }
 
             false -> when (teacherAbsence.dateFrom.compareTo(teacherAbsence.dateTo)) {

@@ -32,7 +32,6 @@ import pl.szczodrzynski.edziennik.data.db.full.GradeFull
 import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.applyExpressiveShapeMorphToButtons
 import pl.szczodrzynski.edziennik.ext.enableExpressiveCardShapeMorph
-import pl.szczodrzynski.edziennik.ext.onClick
 import pl.szczodrzynski.edziennik.ext.startCoroutineTimer
 import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ui.base.dialog.SimpleDialog
@@ -314,7 +313,6 @@ class GradesAdapter(
             is GradeViewHolder -> ITEM_TYPE_GRADE
             is StatsViewHolder -> ITEM_TYPE_STATS
             is UnknownSubjectViewHolder -> ITEM_TYPE_UNKNOWN_SUBJECT
-            is SimulatorToggleViewHolder -> ITEM_TYPE_SIMULATOR
             else -> throw IllegalArgumentException("Incorrect viewType")
         }
         holder.itemView.setTag(R.string.tag_key_view_type, viewType)

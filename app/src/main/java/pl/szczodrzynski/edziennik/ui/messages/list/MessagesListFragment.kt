@@ -9,6 +9,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -40,7 +41,6 @@ import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.dialog.SimpleDialog
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
-import pl.szczodrzynski.edziennik.utils.SimpleDividerItemDecoration
 
 class MessagesListFragment : BaseFragment<MessagesListFragmentBinding, MainActivity>(
     inflater = MessagesListFragmentBinding::inflate,
@@ -76,8 +76,9 @@ class MessagesListFragment : BaseFragment<MessagesListFragmentBinding, MainActiv
         b.noData.setText(emptyText)
         b.noData.setCompoundDrawablesWithIntrinsicBounds(0, emptyIllustration, 0, 0)
 
-        var recyclerViewState =
-            savedInstanceState?.getParcelable<LinearLayoutManager.SavedState>("recyclerViewState")
+        var recyclerViewState = savedInstanceState?.let {
+            BundleCompat.getParcelable(it, "recyclerViewState", LinearLayoutManager.SavedState::class.java)
+        }
         val searchText = savedInstanceState?.getString("searchText")
 
         teachers = withContext(Dispatchers.Default) {

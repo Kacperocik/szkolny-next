@@ -138,7 +138,7 @@ internal fun stageLibrusExtraTimetable(
             ownerId = buildOwnerId()
         }
         if (lesson.displayDate?.let { it in weekStart..weekEnd } == true) lessons.add(lesson)
-        if (shifted && original != null && original.date in weekStart..weekEnd) {
+        if (shifted && original.date in weekStart..weekEnd) {
             lessons.add(Lesson(data.profileId, source.lessonId(original.identifier, shiftedSource = true)).apply {
                 isExtra = true
                 type = Lesson.TYPE_SHIFTED_SOURCE

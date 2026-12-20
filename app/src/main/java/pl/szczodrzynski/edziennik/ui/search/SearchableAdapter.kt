@@ -106,7 +106,7 @@ abstract class SearchableAdapter<T : Searchable<T>>(
      * Return the search field in this adapter's list, or null if not found.
      */
     fun getSearchField(): SearchField? {
-        return allItems.filterIsInstance<SearchField>().firstOrNull()
+        return (allItems as List<*>).filterIsInstance<SearchField>().firstOrNull()
     }
 
     fun highlightSearchText(item: T, text: CharSequence, color: Int): CharSequence {

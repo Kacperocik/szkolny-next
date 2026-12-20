@@ -154,10 +154,10 @@ class ConfigDelegate<T>(
             JsonObject::class.java -> value.toJsonObject()
             JsonArray::class.java -> value.toJsonArray()
             // primitives
-            java.lang.Integer::class.java -> value.toIntOrNull()
-            java.lang.Boolean::class.java -> value.toBooleanStrictOrNull()
-            java.lang.Long::class.java -> value.toLongOrNull()
-            java.lang.Float::class.java -> value.toFloatOrNull()
+            Int::class.javaObjectType -> value.toIntOrNull()
+            Boolean::class.javaObjectType -> value.toBooleanStrictOrNull()
+            Long::class.javaObjectType -> value.toLongOrNull()
+            Float::class.javaObjectType -> value.toFloatOrNull()
             // enums, maps & collections
             else -> when {
                 Enum::class.java.isAssignableFrom(type) -> value.toEnumOrNull(type) as Enum?

@@ -16,32 +16,32 @@ import pl.szczodrzynski.edziennik.data.db.entity.EventType.Companion.SOURCE_REGI
 import pl.szczodrzynski.edziennik.ext.getInt
 
 class Migration92 : Migration(91, 92) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // make eventTypeName not nullable
-        database.execSQL("ALTER TABLE eventTypes RENAME TO _eventTypes;")
-        database.execSQL("CREATE TABLE eventTypes (" +
+        db.execSQL("ALTER TABLE eventTypes RENAME TO _eventTypes;")
+        db.execSQL("CREATE TABLE eventTypes (" +
                 "profileId INTEGER NOT NULL, " +
                 "eventType INTEGER NOT NULL, " +
                 "eventTypeName TEXT NOT NULL, " +
                 "eventTypeColor INTEGER NOT NULL, " +
                 "PRIMARY KEY(profileId,eventType)" +
                 ");")
-        database.execSQL("INSERT INTO eventTypes " +
+        db.execSQL("INSERT INTO eventTypes " +
                 "(profileId, eventType, eventTypeName, eventTypeColor) " +
                 "SELECT profileId, eventType, eventTypeName, eventTypeColor " +
                 "FROM _eventTypes;")
-        database.execSQL("DROP TABLE _eventTypes;")
+        db.execSQL("DROP TABLE _eventTypes;")
 
         // add columns for order and source
-        database.execSQL("ALTER TABLE eventTypes ADD COLUMN eventTypeOrder INTEGER NOT NULL DEFAULT 0;")
-        database.execSQL("ALTER TABLE eventTypes ADD COLUMN eventTypeSource INTEGER NOT NULL DEFAULT 0;")
+        db.execSQL("ALTER TABLE eventTypes ADD COLUMN eventTypeOrder INTEGER NOT NULL DEFAULT 0;")
+        db.execSQL("ALTER TABLE eventTypes ADD COLUMN eventTypeSource INTEGER NOT NULL DEFAULT 0;")
 
         // migrate existing types to show correct order and source
-        database.execSQL("UPDATE eventTypes SET eventTypeOrder = eventType + 102;")
-        database.execSQL("UPDATE eventTypes SET eventTypeSource = $SOURCE_REGISTER WHERE eventType > $TYPE_INFORMATION;")
+        db.execSQL("UPDATE eventTypes SET eventTypeOrder = eventType + 102;")
+        db.execSQL("UPDATE eventTypes SET eventTypeSource = $SOURCE_REGISTER WHERE eventType > $TYPE_INFORMATION;")
 
         // add new e-learning type
-        val cursor = database.query("SELECT profileId FROM profiles;")
+        val cursor = db.query("SELECT profileId FROM profiles;")
         cursor.use {
             while (it.moveToNext()) {
                 val values = ContentValues().apply {
@@ -53,7 +53,7 @@ class Migration92 : Migration(91, 92) {
                     put("eventTypeSource", SOURCE_DEFAULT)
                 }
 
-                database.insert("eventTypes", SQLiteDatabase.CONFLICT_REPLACE, values)
+                db.insert("eventTypes", SQLiteDatabase.CONFLICT_REPLACE, values)
             }
         }
     }

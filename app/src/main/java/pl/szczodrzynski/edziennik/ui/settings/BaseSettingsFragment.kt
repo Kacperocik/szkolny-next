@@ -94,10 +94,10 @@ abstract class BaseSettingsFragment : MaterialAboutFragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.mal_recyclerview) ?: return
         val outerMargin = (4 * resources.displayMetrics.density).roundToInt()
         fun applyTransparent(child: View) {
-            val cardView = child as? MaterialCardView ?: child.findViewById(R.id.mal_list_card)
-            cardView?.setCardBackgroundColor(Color.TRANSPARENT)
-            cardView?.strokeWidth = 0
-            cardView?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            val cardView: MaterialCardView = child as? MaterialCardView ?: child.findViewById(R.id.mal_list_card) ?: return
+            cardView.setCardBackgroundColor(Color.TRANSPARENT)
+            cardView.strokeWidth = 0
+            cardView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 leftMargin = outerMargin
                 rightMargin = outerMargin
             }

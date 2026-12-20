@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration30 : Migration(29, 30) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("ALTER TABLE feedbackMessages ADD fromUser TEXT DEFAULT NULL")
-        database.execSQL("ALTER TABLE feedbackMessages ADD fromUserName TEXT DEFAULT NULL")
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE feedbackMessages ADD fromUser TEXT DEFAULT NULL")
+        db.execSQL("ALTER TABLE feedbackMessages ADD fromUserName TEXT DEFAULT NULL")
     }
 }

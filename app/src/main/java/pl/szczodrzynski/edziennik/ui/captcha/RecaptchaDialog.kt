@@ -13,6 +13,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import kotlinx.coroutines.*
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.databinding.RecaptchaDialogBinding
 import pl.szczodrzynski.edziennik.ui.base.dialog.BindingDialog
@@ -169,10 +171,10 @@ class RecaptchaDialog(
             .addHeader("Accept-Language", "pl")
             .addHeader("Origin", "https://www.google.com")
             .addHeader("Content-Type", "application/x-www-form-urlencoded")
-            .post(RequestBody.create(
-                MediaType.parse("application/x-www-form-urlencoded"),
-                list.joinToString("&"),
-            ))
+            .post(
+                list.joinToString("&")
+                    .toRequestBody("application/x-www-form-urlencoded".toMediaTypeOrNull())
+            )
             .build()
 
         val (code, html) = withContext(Dispatchers.Default) {

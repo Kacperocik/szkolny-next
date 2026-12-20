@@ -7,7 +7,6 @@ package pl.szczodrzynski.edziennik.ui.messages.compose
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
-import android.widget.ScrollView
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
@@ -315,9 +314,6 @@ class MessagesComposeFragment : BaseFragment<MessagesComposeFragmentBinding, Mai
             Teacher.types.filter { type -> list.any { it.isType(type) } }.mapTo(teachers) {
                 Teacher(-1, -it.toLong(), Teacher.typeName(activity, it), "")
             }
-            /*teachers.forEach {
-                println(it)
-            }*/
         }
 
         b.recipientsLayout.isEnabled = true
@@ -346,7 +342,7 @@ class MessagesComposeFragment : BaseFragment<MessagesComposeFragmentBinding, Mai
         if (!app.data.messagesConfig.textStyling)
             b.text.setText(b.text.text?.toString())
         b.text.setSelection(0)
-         (b.root as? ScrollView)?.smoothScrollTo(0, 0)
+        b.root.smoothScrollTo(0, 0)
 
         changedRecipients = false
         changedSubject = false

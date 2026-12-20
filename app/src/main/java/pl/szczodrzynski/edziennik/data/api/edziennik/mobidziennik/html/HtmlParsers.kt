@@ -3,6 +3,7 @@ package pl.szczodrzynski.edziennik.data.api.edziennik.mobidziennik.html
 // Based on the MobiDziennik HTML parsers contributed by itsmgxb24 in szkolny-android PR #229.
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -227,7 +228,9 @@ internal object HtmlParsers {
 
     fun parseClassCalendar(text: String): List<HtmlCalendarEvent> {
         val m = eventsKey.find(text) ?: return emptyList()
-        val reader = JsonReader(StringReader(text.substring(m.range.last + 1))).apply { isLenient = true }
+        val reader = JsonReader(StringReader(text.substring(m.range.last + 1))).apply {
+            strictness = Strictness.LENIENT
+        }
         val events = JsonParser.parseReader(reader)
         if (!events.isJsonArray) return emptyList()
         val out = events.asJsonArray.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }.map { e ->

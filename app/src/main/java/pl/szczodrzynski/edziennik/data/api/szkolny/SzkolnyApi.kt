@@ -8,6 +8,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.GsonBuilder
+import com.google.gson.Strictness
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,7 +63,7 @@ class SzkolnyApi(val app: App) : CoroutineScope {
 
         val gsonConverterFactory = GsonConverterFactory.create(
                 GsonBuilder()
-                        .setLenient()
+                        .setStrictness(Strictness.LENIENT)
                         .registerTypeAdapter(Date::class.java, DateAdapter())
                         .registerTypeAdapter(Time::class.java, TimeAdapter())
                         .create())

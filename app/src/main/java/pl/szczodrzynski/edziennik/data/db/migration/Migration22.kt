@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration22 : Migration(21, 22) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE eventTypes (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE eventTypes (
                 profileId INTEGER NOT NULL,
                 eventType INTEGER NOT NULL,
                 eventTypeName TEXT,

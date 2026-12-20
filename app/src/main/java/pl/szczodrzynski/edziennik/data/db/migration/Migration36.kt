@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration36 : Migration(35, 36) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("UPDATE profiles SET yearAverageMode = 4 WHERE yearAverageMode = 0")
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE profiles SET yearAverageMode = 4 WHERE yearAverageMode = 0")
     }
 }

@@ -8,9 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration97 : Migration(96, 97) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // notes
-        database.execSQL("""CREATE TABLE notes (
+        db.execSQL("""CREATE TABLE notes (
             profileId INTEGER NOT NULL,
             noteId INTEGER NOT NULL,
             noteOwnerType TEXT,
@@ -24,6 +24,6 @@ class Migration97 : Migration(96, 97) {
             addedDate INTEGER NOT NULL,
             PRIMARY KEY(noteId)
         );""")
-        database.execSQL("CREATE INDEX IF NOT EXISTS index_notes_profileId_noteOwnerType_noteOwnerId ON notes (profileId, noteOwnerType, noteOwnerId);")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_notes_profileId_noteOwnerType_noteOwnerId ON notes (profileId, noteOwnerType, noteOwnerId);")
     }
 }

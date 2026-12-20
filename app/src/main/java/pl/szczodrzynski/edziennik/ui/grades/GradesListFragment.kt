@@ -375,7 +375,7 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
                             it.isUnknown = true
                         }
                     }
-                    return@run unknownSubjectItem!!
+                    return@run unknownSubjectItem
                 }
             }
             if (grade.semester != semesterNumber) {

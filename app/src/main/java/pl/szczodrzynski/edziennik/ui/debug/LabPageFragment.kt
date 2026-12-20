@@ -16,7 +16,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.chuckerteam.chucker.api.Chucker
-import com.chuckerteam.chucker.api.Chucker.SCREEN_HTTP
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -153,7 +152,7 @@ class LabPageFragment : BaseFragment<LabFragmentBinding, AppCompatActivity>(
         if (App.enableChucker) {
             b.openChucker.isVisible = true
             b.openChucker.onClick {
-                startActivity(Chucker.getLaunchIntent(activity, SCREEN_HTTP))
+                startActivity(Chucker.getLaunchIntent(activity))
             }
         }
 

@@ -45,7 +45,7 @@ class LibrusApiAttendances(override val data: DataLibrus,
                 val semester = attendance.getInt("Semester") ?: return@forEach
 
                 val typeId = attendance.getJsonObject("Type")?.getLong("Id") ?: return@forEach
-                val type = data.attendanceTypes[typeId] ?: null
+                val type = data.attendanceTypes[typeId]
 
                 val startTime = data.lessonRanges.get(lessonNo)?.startTime
 

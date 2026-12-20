@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration99 : Migration(98, 99) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // enum refactor, part 1 - make LoginStore modes unique, even without type
-        database.execSQL("UPDATE loginStores SET loginStoreMode = loginStoreType * 100 + loginStoreMode;")
+        db.execSQL("UPDATE loginStores SET loginStoreMode = loginStoreType * 100 + loginStoreMode;")
     }
 }

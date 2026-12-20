@@ -4,8 +4,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration106 : Migration(105, 106) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE IF NOT EXISTS `librusSurveys` (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE IF NOT EXISTS `librusSurveys` (
             `profileId` INTEGER NOT NULL,
             `id` INTEGER NOT NULL,
             `title` TEXT NOT NULL,

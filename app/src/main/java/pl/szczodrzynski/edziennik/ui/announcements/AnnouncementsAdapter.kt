@@ -94,16 +94,16 @@ class AnnouncementsAdapter(
             highlightSearchText(item, it, colorHighlight)
         }
 
-        if (item.endDate == null && item.startDate != null) {
-            b.announcementsItemDate.text = item.startDate?.getFormattedString()
-        } else if (item.startDate != null && item.endDate != null) {
-            b.announcementsItemDate.text = context.getString(
+        val startDate = item.startDate
+        val endDate = item.endDate
+        b.announcementsItemDate.text = when {
+            startDate != null && endDate == null -> startDate.formattedString
+            startDate != null && endDate != null -> context.getString(
                 R.string.date_relative_format,
-                item.startDate?.getFormattedStringShort(),
-                item.endDate?.getFormattedStringShort()
+                startDate.getFormattedStringShort(),
+                endDate.getFormattedStringShort(),
             )
-        } else {
-            b.announcementsItemDate.text = ""
+            else -> ""
         }
 
         b.announcementsItemUnread.isVisible = !item.seen

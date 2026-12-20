@@ -5,10 +5,11 @@
 package pl.szczodrzynski.edziennik.core.work
 
 import android.annotation.SuppressLint
-import android.os.AsyncTask
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.impl.WorkManagerImpl
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.ext.MINUTE
@@ -27,7 +28,7 @@ object WorkerUtils {
         rescheduleIfFailedFound: Boolean,
         crossinline onReschedule: () -> Unit,
     ) {
-        AsyncTask.execute {
+        app.launch(Dispatchers.IO) {
             // TODO fix and refactor this class
             val workManager = WorkManager.getInstance(app) as WorkManagerImpl
             val scheduledWork = workManager.workDatabase.workSpecDao().getScheduledWork().toMutableList()

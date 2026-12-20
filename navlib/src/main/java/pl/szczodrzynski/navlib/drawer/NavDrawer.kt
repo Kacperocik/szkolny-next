@@ -10,7 +10,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
-import android.os.Build
 import android.util.Log
 import android.view.GestureDetector
 import android.view.Gravity
@@ -302,6 +301,8 @@ class NavDrawer(
                 baseItem?.level = 1
                 val miniItem = super.generateMiniDrawerItem(drawerItem)
                 baseItem?.level = oldLevel
+                // AbstractDrawerItem.onPostBindViewListener has a protected setter in MaterialDrawer 9.0.1
+                @Suppress("DEPRECATION")
                 (miniItem as? MiniDrawerItem)?.withPostOnBindViewListener(object : OnPostBindViewListener {
                     override fun onBindView(drawerItem: IDrawerItem<*>, view: View) {
                         styleMiniDrawerBadge(view)
@@ -322,7 +323,7 @@ class NavDrawer(
                             if (!seenItems.add(item)) continue
                             if (item is ProfileDrawerItem) continue
                             if (item is ExpandableDrawerItem) {
-                                item.subItems?.let { collectItems(it) }
+                                collectItems(item.subItems)
                                 continue
                             }
                             if (item.identifier > 0L && !seenIds.add(item.identifier)) continue
@@ -925,14 +926,14 @@ class NavDrawer(
 
         profileList.forEachIndexed { index, profile ->
             val image = profile.getImageHolder(context)
-            ProfileDrawerItem()
-                .withIdentifier(profile.id.toLong())
-                .withName(profile.name)
-                .withEmail(profile.subname)
-                .also { it.icon = image }
-                .withBadgeStyle(badgeStyle)
-                .withNameShown(true)
-                .also { profiles?.add(index, it) }
+            ProfileDrawerItem().apply {
+                identifier = profile.id.toLong()
+                name = StringHolder(profile.name)
+                description = StringHolder(profile.subname)
+                icon = image
+                badgeStyle = this@NavDrawer.badgeStyle
+                isNameShown = true
+            }.also { profiles?.add(index, it) }
         }
 
         accountHeader.profiles = profiles
@@ -1061,7 +1062,7 @@ class NavDrawer(
         accountHeader.profiles?.forEach { profile ->
             if (profile !is ProfileDrawerItem) return@forEach
             val counters = unreadCounterList.filter { it.profileId == profile.identifier.toInt() }
-            val count = counters.sumBy { it.count }
+            val count = counters.sumOf { it.count }
             val badge = when {
                 count == 0 -> null
                 count >= 99 -> StringHolder("99+")

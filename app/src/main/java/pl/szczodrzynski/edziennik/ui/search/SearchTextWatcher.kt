@@ -6,7 +6,6 @@ package pl.szczodrzynski.edziennik.ui.search
 
 import android.text.Editable
 import android.text.TextWatcher
-import pl.szczodrzynski.edziennik.R
 
 class SearchTextWatcher(
     private val holder: SearchViewHolder,

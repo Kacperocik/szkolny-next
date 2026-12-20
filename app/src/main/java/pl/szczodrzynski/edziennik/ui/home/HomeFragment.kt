@@ -18,7 +18,6 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerViewAccessibilityDelegate
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial.Icon
 import eu.szkolny.font.SzkolnyFont
 import kotlinx.coroutines.Dispatchers

@@ -4,10 +4,10 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration78 : Migration(77, 78) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // grades migration to kotlin
-        database.execSQL("ALTER TABLE grades RENAME TO _grades;")
-        database.execSQL("""CREATE TABLE grades (
+        db.execSQL("ALTER TABLE grades RENAME TO _grades;")
+        db.execSQL("""CREATE TABLE grades (
             profileId INTEGER NOT NULL,
             gradeId INTEGER NOT NULL,
             gradeName TEXT NOT NULL,
@@ -27,9 +27,9 @@ class Migration78 : Migration(77, 78) {
             gradeIsImprovement INTEGER NOT NULL,
             PRIMARY KEY(profileId, gradeId)
         );""")
-        database.execSQL("DROP INDEX IF EXISTS index_grades_profileId;")
-        database.execSQL("CREATE INDEX index_grades_profileId ON grades (profileId);")
-        database.execSQL("""INSERT INTO grades (profileId, gradeId, gradeName, gradeType, gradeValue, gradeWeight, gradeColor, gradeCategory, gradeDescription, gradeComment, gradeSemester, teacherId, subjectId, gradeValueMax, gradeClassAverage, gradeParentId, gradeIsImprovement)
+        db.execSQL("DROP INDEX IF EXISTS index_grades_profileId;")
+        db.execSQL("CREATE INDEX index_grades_profileId ON grades (profileId);")
+        db.execSQL("""INSERT INTO grades (profileId, gradeId, gradeName, gradeType, gradeValue, gradeWeight, gradeColor, gradeCategory, gradeDescription, gradeComment, gradeSemester, teacherId, subjectId, gradeValueMax, gradeClassAverage, gradeParentId, gradeIsImprovement)
             SELECT profileId, gradeId, gradeName, gradeType, gradeValue, gradeWeight, gradeColor, 
             CASE gradeCategory WHEN '' THEN NULL WHEN ' ' THEN NULL ELSE gradeCategory END,
             CASE gradeDescription WHEN '' THEN NULL WHEN ' ' THEN NULL ELSE gradeDescription END,
@@ -39,6 +39,6 @@ class Migration78 : Migration(77, 78) {
             CASE gradeClassAverage WHEN -1 THEN NULL ELSE gradeClassAverage END,
             CASE gradeParentId WHEN -1 THEN NULL ELSE gradeParentId END,
             gradeIsImprovement FROM _grades;""")
-        database.execSQL("DROP TABLE _grades;")
+        db.execSQL("DROP TABLE _grades;")
     }
 }

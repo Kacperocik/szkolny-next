@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration53 : Migration(52, 53) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE IF NOT EXISTS teacherAbsence (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE IF NOT EXISTS teacherAbsence (
                 profileId INTEGER NOT NULL,
                 teacherAbsenceId INTEGER NOT NULL,
                 teacherId INTEGER NOT NULL,

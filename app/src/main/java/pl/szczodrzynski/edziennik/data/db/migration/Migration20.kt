@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration20 : Migration(19, 20) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE luckyNumbers (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE luckyNumbers (
                 profileId INTEGER NOT NULL,
                 luckyNumberDate TEXT NOT NULL,
                 luckyNumber INTEGER NOT NULL,

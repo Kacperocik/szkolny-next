@@ -2,11 +2,13 @@
  * Copyright (c) Kuba Szczodrzyński 2021-3-29.
  */
 
-@file:Suppress("DEPRECATION_ERROR")
-
 package pl.szczodrzynski.edziennik.data.api.szkolny.interceptor
 
-import okhttp3.*
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.data.api.szkolny.response.ApiResponse
 import pl.szczodrzynski.edziennik.ext.md5
@@ -15,7 +17,7 @@ class ApiCacheInterceptor(val app: App) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        if (request.url().host() == "api.szkolny.eu"
+        if (request.url.host == "api.szkolny.eu"
             && Signing.appCertificate.md5() == app.config.apiInvalidCert
             && !app.buildManager.isSigned
         ) {
@@ -31,10 +33,8 @@ class ApiCacheInterceptor(val app: App) : Interceptor {
                 .message("Unauthorized")
                 .addHeader("Content-Type", "application/json")
                 .body(
-                    ResponseBody.create(
-                        MediaType.parse("application/json"),
-                        app.gson.toJson(response)
-                    )
+                    app.gson.toJson(response)
+                        .toResponseBody("application/json".toMediaTypeOrNull())
                 )
                 .build()
         }

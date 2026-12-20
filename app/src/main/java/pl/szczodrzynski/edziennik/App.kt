@@ -166,7 +166,9 @@ class App : MultiDexApplication(), Configuration.Provider, CoroutineScope {
             if (enableChucker) {
                 val chuckerCollector =
                     ChuckerCollector(this, true, RetentionManager.Period.ONE_HOUR)
-                val chuckerInterceptor = ChuckerInterceptor(this, chuckerCollector)
+                val chuckerInterceptor = ChuckerInterceptor.Builder(this)
+                    .collector(chuckerCollector)
+                    .build()
                 builder.addInterceptor(chuckerInterceptor)
             }
         }
@@ -230,7 +232,7 @@ class App : MultiDexApplication(), Configuration.Provider, CoroutineScope {
                             ) {
                                 if (f is MaterialDatePicker<*> || f is MaterialTimePicker) {
                                     v.applyPickerDialogStyle()
-                                    (f as androidx.fragment.app.DialogFragment).refreshPickerOnRotation(v)
+                                    f.refreshPickerOnRotation(v)
                                 }
                                 v.applyExpressiveShapeMorphToButtons()
                             }

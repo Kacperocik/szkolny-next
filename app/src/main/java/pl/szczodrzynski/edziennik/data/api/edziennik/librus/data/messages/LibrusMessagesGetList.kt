@@ -111,10 +111,8 @@ class LibrusMessagesGetList(override val data: DataLibrus,
                             id
                     )
 
-                    element.select("isAnyFileAttached").text()?.let {
-                        if (it == "1")
-                            messageObject.hasAttachments = true
-                    }
+                    if (element.select("isAnyFileAttached").text() == "1")
+                        messageObject.hasAttachments = true
 
                     data.messageList.add(messageObject)
                     data.messageRecipientList.add(messageRecipientObject)

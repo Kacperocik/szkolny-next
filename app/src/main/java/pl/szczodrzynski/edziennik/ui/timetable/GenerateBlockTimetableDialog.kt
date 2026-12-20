@@ -174,11 +174,11 @@ class GenerateBlockTimetableDialog(
 
             lessonRanges[lesson.displayStartTime!!.value] = lesson.displayEndTime!!.value
 
-            if (minTime == null || lesson.displayStartTime!! < minTime!!) {
+            if (minTime == null || lesson.displayStartTime!! < minTime) {
                 minTime = lesson.displayStartTime!!.clone()
             }
 
-            if (maxTime == null || lesson.displayEndTime!! > maxTime!!) {
+            if (maxTime == null || lesson.displayEndTime!! > maxTime) {
                 maxTime = lesson.displayEndTime!!.clone()
             }
 
@@ -249,7 +249,7 @@ class GenerateBlockTimetableDialog(
                 pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f)
             }
             val timeTextCenter = ((timePaint.descent() + timePaint.ascent()) / 2).roundToInt()
-            val minTimeMinutes = minTime!!.inMinutes
+            val minTimeMinutes = minTime.inMinutes
 
             // Draw the grid first so the lesson cards cover the lines.
             lessonRanges.forEach { (startTime, endTime) ->
@@ -336,14 +336,18 @@ class GenerateBlockTimetableDialog(
                     }
                 }
 
-                layout.isDrawingCacheEnabled = true
                 layout.measure(MeasureSpec.makeMeasureSpec(viewWidth, MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(viewHeight, MeasureSpec.EXACTLY))
                 layout.layout(0, 0, layout.measuredWidth, layout.measuredHeight)
-                layout.buildDrawingCache(true)
 
-                val itemBitmap = layout.drawingCache
+                val itemBitmap = Bitmap.createBitmap(
+                    layout.measuredWidth.coerceAtLeast(1),
+                    layout.measuredHeight.coerceAtLeast(1),
+                    Bitmap.Config.ARGB_8888,
+                )
+                layout.draw(Canvas(itemBitmap))
                 canvas.drawBitmap(itemBitmap, null, Rect(left, top, left + blockWidth, top + blockHeight), paint)
+                itemBitmap.recycle()
             }
 
             val textPaint = Paint().apply {

@@ -427,7 +427,7 @@ class ColorPickerDialog(
             }
             (item.swatch.background?.mutate() as? GradientDrawable)?.apply {
                 setColor(family.primaryColor)
-                val strokeColor = if (ColorUtils.calculateLuminance(family.primaryColor) > 0.85) 0x33000000.toInt() else 0x1A000000.toInt()
+                val strokeColor = if (ColorUtils.calculateLuminance(family.primaryColor) > 0.85) 0x33000000 else 0x1A000000
                 setStroke(1.dp, strokeColor)
             }
             val isSelected = (family == selectedFamily)
@@ -473,7 +473,7 @@ class ColorPickerDialog(
             item.root.setPadding(2.dp, 4.dp, 2.dp, 4.dp)
             (item.swatch.background?.mutate() as? GradientDrawable)?.apply {
                 setColor(color)
-                val strokeColor = if (ColorUtils.calculateLuminance(color) > 0.85) 0x33000000.toInt() else 0x1A000000.toInt()
+                val strokeColor = if (ColorUtils.calculateLuminance(color) > 0.85) 0x33000000 else 0x1A000000
                 setStroke(1.dp, strokeColor)
             }
             item.swatch.onClick {

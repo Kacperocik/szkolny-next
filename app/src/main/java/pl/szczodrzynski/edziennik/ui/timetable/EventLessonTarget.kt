@@ -6,6 +6,7 @@ import pl.szczodrzynski.edziennik.data.db.full.LessonFull
 import pl.szczodrzynski.edziennik.ext.takePositive
 
 @Parcelize
+@ConsistentCopyVisibility
 internal data class EventLessonTarget private constructor(
     override val dateValue: Int,
     private val startMinute: Int?,

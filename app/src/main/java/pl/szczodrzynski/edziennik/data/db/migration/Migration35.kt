@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration35 : Migration(34, 35) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("ALTER TABLE teachers ADD teacherLoginId TEXT DEFAULT NULL;")
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE teachers ADD teacherLoginId TEXT DEFAULT NULL;")
     }
 }

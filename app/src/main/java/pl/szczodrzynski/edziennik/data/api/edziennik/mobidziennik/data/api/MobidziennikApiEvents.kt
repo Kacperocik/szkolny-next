@@ -45,7 +45,7 @@ class MobidziennikApiEvents(val data: DataMobidziennik, rows: List<String>) {
                 val startTime = Time.fromYmdHm(cols[6])
                 val format = SimpleDateFormat("yyyyMMddHHmmss", Locale.US)
                 val addedDate = try {
-                    format.parse(cols[7]).time
+                    format.parse(cols[7])?.time ?: System.currentTimeMillis()
                 } catch (e: Exception) {
                     Timber.e(e)
                     System.currentTimeMillis()

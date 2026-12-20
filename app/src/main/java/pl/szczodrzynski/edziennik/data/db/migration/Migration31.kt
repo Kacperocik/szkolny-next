@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration31 : Migration(30, 31) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE messages (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE messages (
                 profileId INTEGER NOT NULL,
                 messageId INTEGER NOT NULL,
                 messageSubject TEXT,
@@ -24,6 +24,6 @@ class Migration31 : Migration(30, 31) {
                 attachmentIds TEXT DEFAULT NULL,
                 attachmentNames TEXT DEFAULT NULL,
                 PRIMARY KEY(profileId, messageId))""")
-        database.execSQL("CREATE INDEX index_messages_profileId ON messages (profileId)")
+        db.execSQL("CREATE INDEX index_messages_profileId ON messages (profileId)")
     }
 }

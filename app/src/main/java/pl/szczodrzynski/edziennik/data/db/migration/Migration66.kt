@@ -8,9 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration66 : Migration(65, 66) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("DROP TABLE config;")
-        database.execSQL("""CREATE TABLE config (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE config;")
+        db.execSQL("""CREATE TABLE config (
                 profileId INTEGER NOT NULL DEFAULT -1,
                 `key` TEXT NOT NULL,
                 value TEXT,

@@ -49,11 +49,11 @@ enum class NavTarget(
     val id: Int,
     val fragmentClass: Class<out Fragment>?,
     val location: NavTargetLocation = NavTargetLocation.NOWHERE,
-    @StringRes
+    @param:StringRes
     val nameRes: Int,
-    @StringRes
+    @param:StringRes
     val descriptionRes: Int? = null,
-    @StringRes
+    @param:StringRes
     val titleRes: Int? = null,
     val icon: IIcon? = null,
     val popTo: NavTarget? = null,

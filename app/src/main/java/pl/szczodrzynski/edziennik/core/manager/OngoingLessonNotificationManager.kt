@@ -143,7 +143,7 @@ object OngoingLessonNotificationManager {
                 } else 0
 
                 val firstLesson = lessons.minByOrNull { it.displayStartTime?.inMillis ?: Long.MAX_VALUE }
-                if (nextLesson == firstLesson && nowMillis < (firstLesson?.displayStartTime?.inMillis ?: 0L)) {
+                if (nextLesson == firstLesson && nowMillis < (firstLesson.displayStartTime?.inMillis ?: 0L)) {
                     val firstText = app.getString(R.string.ongoing_lesson_first_format, minsRemaining, nextStartStr)
                     title = "$firstText • $nextSubjWithRoom"
                     body = nextSubjWithRoom

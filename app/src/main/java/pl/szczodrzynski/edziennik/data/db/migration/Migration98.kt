@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration98 : Migration(97, 98) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // timetable colors - override color in lesson object
-        database.execSQL("ALTER TABLE timetable ADD COLUMN color INT DEFAULT NULL;")
+        db.execSQL("ALTER TABLE timetable ADD COLUMN color INT DEFAULT NULL;")
     }
 }

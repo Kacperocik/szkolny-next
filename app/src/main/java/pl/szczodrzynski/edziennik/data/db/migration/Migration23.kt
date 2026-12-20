@@ -8,9 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration23 : Migration(22, 23) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("ALTER TABLE grades RENAME TO _grades_old;")
-        database.execSQL("""CREATE TABLE `grades` (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE grades RENAME TO _grades_old;")
+        db.execSQL("""CREATE TABLE `grades` (
                 `profileId` INTEGER NOT NULL,
                 `gradeId` INTEGER NOT NULL,
                 `gradeCategory` TEXT,
@@ -26,14 +26,14 @@ class Migration23 : Migration(22, 23) {
                 `subjectId` INTEGER NOT NULL,
                 PRIMARY KEY(`profileId`,`gradeId`))""")
 
-        database.execSQL("DROP INDEX index_grades_profileId")
-        database.execSQL("CREATE INDEX `index_grades_profileId` ON `grades` (`profileId`)")
+        db.execSQL("DROP INDEX index_grades_profileId")
+        db.execSQL("CREATE INDEX `index_grades_profileId` ON `grades` (`profileId`)")
 
-        database.execSQL("INSERT INTO grades (profileId, gradeId, gradeDescription, gradeName, gradeValue, gradeWeight, gradeSemester, gradeType, teacherId, subjectId, gradeClassAverage, gradeCategory, gradeColor) SELECT profileId, gradeId, gradeDescription, gradeName, gradeValue, gradeWeight, gradeSemester, gradeType, teacherId, subjectId, gradeClassAverage, gradeCategory, gradeColor FROM _grades_old;")
-        database.execSQL("DROP TABLE _grades_old;")
-        database.execSQL("ALTER TABLE attendances RENAME TO _attendances_old;")
+        db.execSQL("INSERT INTO grades (profileId, gradeId, gradeDescription, gradeName, gradeValue, gradeWeight, gradeSemester, gradeType, teacherId, subjectId, gradeClassAverage, gradeCategory, gradeColor) SELECT profileId, gradeId, gradeDescription, gradeName, gradeValue, gradeWeight, gradeSemester, gradeType, teacherId, subjectId, gradeClassAverage, gradeCategory, gradeColor FROM _grades_old;")
+        db.execSQL("DROP TABLE _grades_old;")
+        db.execSQL("ALTER TABLE attendances RENAME TO _attendances_old;")
 
-        database.execSQL("""CREATE TABLE `attendances` (
+        db.execSQL("""CREATE TABLE `attendances` (
                 `profileId` INTEGER NOT NULL,
                 `attendanceId` INTEGER NOT NULL,
                 `attendanceLessonDate` TEXT NOT NULL,
@@ -45,9 +45,9 @@ class Migration23 : Migration(22, 23) {
                 `subjectId` INTEGER NOT NULL,
                 PRIMARY KEY(`profileId`,`attendanceId`,`attendanceLessonDate`,`attendanceStartTime`))""")
 
-        database.execSQL("DROP INDEX index_attendances_profileId")
-        database.execSQL("CREATE INDEX `index_attendances_profileId` ON `attendances` (`profileId`);")
-        database.execSQL("INSERT INTO attendances SELECT * FROM _attendances_old;")
-        database.execSQL("DROP TABLE _attendances_old;")
+        db.execSQL("DROP INDEX index_attendances_profileId")
+        db.execSQL("CREATE INDEX `index_attendances_profileId` ON `attendances` (`profileId`);")
+        db.execSQL("INSERT INTO attendances SELECT * FROM _attendances_old;")
+        db.execSQL("DROP TABLE _attendances_old;")
     }
 }

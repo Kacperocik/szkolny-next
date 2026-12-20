@@ -33,7 +33,7 @@ object Anim {
         if (duration == null) {
             a.duration = (targetHeight.toFloat() / v.context.resources.displayMetrics.density).toInt().toLong()
         } else {
-            a.duration = duration as Long
+            a.duration = duration.toLong()
         }
         if (animationListener != null) {
             a.setAnimationListener(animationListener)
@@ -60,7 +60,7 @@ object Anim {
         if (duration == null) {
             a.duration = (initialHeight.toFloat() / v.context.resources.displayMetrics.density).toInt().toLong()
         } else {
-            a.duration = duration as Long
+            a.duration = duration.toLong()
         }
         if (animationListener != null) {
             a.setAnimationListener(animationListener)

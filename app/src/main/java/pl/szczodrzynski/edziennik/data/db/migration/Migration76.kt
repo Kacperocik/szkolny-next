@@ -8,9 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration76 : Migration(75, 76) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("ALTER TABLE feedbackMessages RENAME TO _feedbackMessages;")
-        database.execSQL("""CREATE TABLE feedbackMessages (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE feedbackMessages RENAME TO _feedbackMessages;")
+        db.execSQL("""CREATE TABLE feedbackMessages (
                 messageId INTEGER NOT NULL PRIMARY KEY,
                 received INTEGER NOT NULL,
                 text TEXT NOT NULL,
@@ -20,7 +20,7 @@ class Migration76 : Migration(75, 76) {
                 devId INTEGER DEFAULT NULL,
                 devImage TEXT DEFAULT NULL,
                 sentTime INTEGER NOT NULL);""")
-        database.execSQL("""INSERT INTO feedbackMessages (messageId, received, text, senderName, deviceId, deviceName, devId, devImage, sentTime)
+        db.execSQL("""INSERT INTO feedbackMessages (messageId, received, text, senderName, deviceId, deviceName, devId, devImage, sentTime)
                 SELECT messageId, received, text,
                 CASE fromUser IS NOT NULL WHEN 1 THEN CASE fromUserName IS NULL WHEN 1 THEN "" ELSE fromUserName END ELSE "" END AS senderName,
                 fromUser AS deviceId,
@@ -29,6 +29,6 @@ class Migration76 : Migration(75, 76) {
                 NULL AS devImage,
                 sentTime
                 FROM _feedbackMessages;""")
-        database.execSQL("DROP TABLE _feedbackMessages;")
+        db.execSQL("DROP TABLE _feedbackMessages;")
     }
 }

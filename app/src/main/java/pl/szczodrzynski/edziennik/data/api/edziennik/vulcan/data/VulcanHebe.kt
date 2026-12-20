@@ -273,7 +273,7 @@ open class VulcanHebe(open val data: DataVulcan, open val lastSync: Long?) {
                 else when (T::class.java) {
                     JsonObject::class.java -> json.getJsonObject("Envelope") as T
                     JsonArray::class.java -> json.getJsonArray("Envelope") as T
-                    java.lang.Boolean::class.java -> json.getBoolean("Envelope") as T
+                    Boolean::class.javaObjectType -> json.getBoolean("Envelope") as T
                     else -> {
                         data.error(
                             ApiError(tag, ERROR_RESPONSE_EMPTY)

@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration64 : Migration(63, 64) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("""CREATE TABLE timetable (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE timetable (
                 profileId INTEGER NOT NULL,
                 id INTEGER NOT NULL,
                 type INTEGER NOT NULL,
@@ -31,7 +31,7 @@ class Migration64 : Migration(63, 64) {
                 oldClassroom TEXT DEFAULT NULL,
                 PRIMARY KEY(id))""")
 
-        database.execSQL("CREATE INDEX index_lessons_profileId_type_date ON timetable (profileId, type, date)")
-        database.execSQL("CREATE INDEX index_lessons_profileId_type_oldDate ON timetable (profileId, type, oldDate)")
+        db.execSQL("CREATE INDEX index_lessons_profileId_type_date ON timetable (profileId, type, date)")
+        db.execSQL("CREATE INDEX index_lessons_profileId_type_oldDate ON timetable (profileId, type, oldDate)")
     }
 }

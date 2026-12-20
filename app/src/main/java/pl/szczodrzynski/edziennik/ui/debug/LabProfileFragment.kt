@@ -52,9 +52,9 @@ class LabProfileFragment : BaseFragment<TemplateListPageFragmentBinding, AppComp
                         "Config" -> app.config.values
                         "Config (profile)" -> app.profile.config.values
                         else -> when (obj) {
-                            is JsonObject -> (obj as JsonObject).get(el)
-                            is JsonArray -> (obj as JsonArray).get(el.toInt())
-                            is HashMap<*, *> -> (obj as HashMap<String, String?>)[el].toString()
+                            is JsonObject -> obj.get(el)
+                            is JsonArray -> obj.get(el.toInt())
+                            is HashMap<*, *> -> obj[el].toString()
                             else -> {
                                 val field = obj::class.java.getDeclaredField(el)
                                 field.isAccessible = true
@@ -87,9 +87,9 @@ class LabProfileFragment : BaseFragment<TemplateListPageFragmentBinding, AppComp
                                 is JsonObject -> {
                                     val v = objVal as JsonPrimitive
                                     when {
-                                        v.isString -> (parent as JsonObject)[objName] = input
-                                        v.isNumber -> (parent as JsonObject)[objName] = input.toLong()
-                                        v.isBoolean -> (parent as JsonObject)[objName] = input.toBoolean()
+                                        v.isString -> parent[objName] = input
+                                        v.isNumber -> parent[objName] = input.toLong()
+                                        v.isBoolean -> parent[objName] = input.toBoolean()
                                     }
                                 }
                                 is JsonArray -> {

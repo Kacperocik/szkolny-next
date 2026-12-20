@@ -107,7 +107,7 @@ class HomeEventsCard(
             }
             adapter.notifyDataSetChanged()
 
-            if (events != null && events.isNotEmpty()) {
+            if (events.isNotEmpty()) {
                 b.eventsView.visibility = View.VISIBLE
                 b.eventsNoData.visibility = View.GONE
             } else {

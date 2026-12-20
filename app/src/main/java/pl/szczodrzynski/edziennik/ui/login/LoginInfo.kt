@@ -358,7 +358,7 @@ object LoginInfo {
     data class Register(
         val loginType: LoginType,
         val registerName: Int,
-        @DrawableRes
+        @param:DrawableRes
         val registerLogo: Int,
 
         val loginModes: List<Mode>
@@ -369,13 +369,13 @@ object LoginInfo {
     data class Mode(
         val loginMode: LoginMode,
 
-        @StringRes
+        @param:StringRes
         val name: Int,
-        @DrawableRes
+        @param:DrawableRes
         val icon: Int,
-        @StringRes
+        @param:StringRes
         val hintText: Int? = null,
-        @StringRes
+        @param:StringRes
         val guideText: Int,
 
         val isRecommended: Boolean = false,
@@ -400,7 +400,7 @@ object LoginInfo {
 
     open class BaseCredential(
         open val keyName: String,
-        @StringRes
+        @param:StringRes
         open val name: Int,
         open val errorCodes: Map<Int, Int>
     )
@@ -408,21 +408,21 @@ object LoginInfo {
     data class FormField(
         override val keyName: String,
 
-        @StringRes
+        @param:StringRes
         override val name: Int,
         val icon: IIcon,
-        @StringRes
+        @param:StringRes
         val placeholder: Int? = null,
-        @StringRes
+        @param:StringRes
         val emptyText: Int,
-        @StringRes
+        @param:StringRes
         val invalidText: Int,
         override val errorCodes: Map<Int, Int>,
-        @StringRes
+        @param:StringRes
         val hintText: Int? = null,
-        @StringRes
+        @param:StringRes
         val prefix: Int? = null,
-        @StringRes
+        @param:StringRes
         val suffix: Int? = null,
 
         val isRequired: Boolean = true,
@@ -438,7 +438,7 @@ object LoginInfo {
 
     data class FormCheckbox(
         override val keyName: String,
-        @StringRes
+        @param:StringRes
         override val name: Int,
         val checked: Boolean = false,
         override val errorCodes: Map<Int, Int> = mapOf()

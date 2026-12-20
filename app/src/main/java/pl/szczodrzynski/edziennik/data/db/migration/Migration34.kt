@@ -8,9 +8,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration34 : Migration(33, 34) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL("DROP TABLE messageRecipients")
-        database.execSQL("""CREATE TABLE messageRecipients (
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE messageRecipients")
+        db.execSQL("""CREATE TABLE messageRecipients (
                 profileId INTEGER NOT NULL,
                 messageRecipientId INTEGER NOT NULL DEFAULT -1,
                 messageRecipientReplyId INTEGER NOT NULL DEFAULT -1,

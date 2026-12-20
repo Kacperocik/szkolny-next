@@ -89,10 +89,10 @@ class TextStylingManager(private val app: App) {
             val button: MaterialButton,
             val spanClass: Class<*>,
             val icon: IIcon,
-            @StringRes
+            @param:StringRes
             val hint: Int,
         ) {
-            fun newInstance(): Any = spanClass.newInstance()
+            fun newInstance(): Any = spanClass.getDeclaredConstructor().newInstance()
         }
     }
 

@@ -11,9 +11,9 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.MenuItemCompat
 import com.canhub.cropper.CropImage
 import com.canhub.cropper.CropImageActivity
 import com.canhub.cropper.CropImageOptions
@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.ext.enableExpressiveShapeMorph
+import timber.log.Timber
 
 /**
  * [CropImageActivity] replacement used for all crop flows. The action bar
@@ -110,7 +111,7 @@ class AppCropImageActivity : CropImageActivity() {
                     ),
                 )
             }
-            MenuItemCompat.setActionView(cropItem, wrapper)
+            cropItem.actionView = wrapper
         }
         return true
     }
@@ -126,10 +127,9 @@ class AppCropImageActivity : CropImageActivity() {
         }
     }
 
-    @Suppress("DEPRECATION")
     private fun cropOptions(): CropImageOptions? {
         val bundle = intent.getBundleExtra(CropImage.CROP_IMAGE_EXTRA_BUNDLE) ?: return null
-        return bundle.getParcelable(CropImage.CROP_IMAGE_EXTRA_OPTIONS)
+        return BundleCompat.getParcelable(bundle, CropImage.CROP_IMAGE_EXTRA_OPTIONS, CropImageOptions::class.java)
     }
 
     /**
@@ -162,7 +162,7 @@ class AppCropImageActivity : CropImageActivity() {
                     upArrow?.colorFilter = PorterDuffColorFilter(backBtnColor, PorterDuff.Mode.SRC_ATOP)
                     bar.setHomeAsUpIndicator(upArrow)
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    Timber.e(e)
                 }
             }
         }

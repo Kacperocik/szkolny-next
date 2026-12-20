@@ -6,7 +6,7 @@ import com.google.gson.JsonParser
 
 class ConverterJsonObject {
     @TypeConverter
-    fun toJsonObject(value: String?): JsonObject? = value?.let { JsonParser().parse(it).asJsonObject }
+    fun toJsonObject(value: String?): JsonObject? = value?.let { JsonParser.parseString(it).asJsonObject }
 
     @TypeConverter
     fun toString(value: JsonObject?): String? = value?.toString()

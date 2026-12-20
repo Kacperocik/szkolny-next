@@ -28,7 +28,7 @@ class LibrusApiMe(override val data: DataLibrus,
             val isParent = account?.getInt("GroupId") == 5
             data.profile?.accountName =
                     if (isParent)
-                        buildFullName(account?.getString("FirstName"), account?.getString("LastName"))
+                        buildFullName(account.getString("FirstName"), account.getString("LastName"))
                     else null
 
             data.profile?.studentNameLong =

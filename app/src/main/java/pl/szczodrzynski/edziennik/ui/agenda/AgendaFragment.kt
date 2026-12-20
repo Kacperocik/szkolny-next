@@ -279,9 +279,9 @@ class AgendaFragment : BaseFragment<ViewBinding, MainActivity>(
 
         b.agendaCalendarView.setCalendarDays(calendarDays)
         b.agendaCalendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
-            override fun onClick(day: CalendarDay) {
+            override fun onClick(calendarDay: CalendarDay) {
                 this@AgendaFragment.launch {
-                    val date = Date.fromCalendar(day.calendar)
+                    val date = Date.fromCalendar(calendarDay.calendar)
                     val profileId = app.profileId
                     withContext(Dispatchers.IO) {
                         app.db.eventDao().setSeenByDate(profileId, date, true)

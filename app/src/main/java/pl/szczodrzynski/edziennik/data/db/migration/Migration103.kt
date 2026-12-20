@@ -4,8 +4,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 class Migration103 : Migration(102, 103) {
-    override fun migrate(database: SupportSQLiteDatabase) {
-        database.execSQL(
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
             "CREATE TABLE IF NOT EXISTS `librusExcuses` (" +
                 "`profileId` INTEGER NOT NULL, " +
                 "`excuseId` INTEGER NOT NULL, " +
@@ -20,7 +20,7 @@ class Migration103 : Migration(102, 103) {
                 "`excusePostDate` INTEGER NOT NULL, " +
                 "PRIMARY KEY(`profileId`, `excuseId`))"
         )
-        database.execSQL(
+        db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_librusExcuses_profileId_excuseDateFrom_excuseDateTo` " +
                 "ON `librusExcuses` (`profileId`, `excuseDateFrom`, `excuseDateTo`)"
         )

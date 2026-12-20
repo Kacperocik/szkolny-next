@@ -42,8 +42,8 @@ class MobidziennikHtmlAnnouncements(
                             data.profileId,
                             MetadataType.ANNOUNCEMENT,
                             id,
-                            data.profile?.empty ?: false,
-                            data.profile?.empty ?: false,
+                            data.profile.empty,
+                            data.profile.empty,
                         )
                     )
                 }

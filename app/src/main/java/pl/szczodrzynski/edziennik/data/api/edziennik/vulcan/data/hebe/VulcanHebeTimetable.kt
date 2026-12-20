@@ -247,8 +247,10 @@ class VulcanHebeTimetable(
 
             lessonObject.id = lessonObject.buildId()
             lessonObject.ownerId = lessonObject.buildOwnerId()
-            lessonShift?.id = lessonShift?.buildId() ?: -1
-            lessonShift?.ownerId = lessonShift?.buildOwnerId() ?: -1
+            lessonShift?.apply {
+                id = buildId()
+                ownerId = buildOwnerId()
+            }
 
             lessonList.add(lessonObject)
             lessonShift?.let { lessonList.add(it) }

@@ -26,8 +26,8 @@ class LibrusLoginApi {
         private const val TAG = "LoginLibrusApi"
     }
 
-    private lateinit var data: DataLibrus
-    private lateinit var onSuccess: () -> Unit
+    private val data: DataLibrus
+    private val onSuccess: () -> Unit
 
     /* do NOT move this to primary constructor */
     constructor(data: DataLibrus, onSuccess: () -> Unit) {
