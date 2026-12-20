@@ -33,6 +33,7 @@ class JsonArrayViewHolder(
 
         b.type.text = "Array"
 
+        b.dropdownIcon.animate().cancel()
         b.dropdownIcon.rotation = when (item.state) {
             AttendanceAdapter.STATE_CLOSED -> 0f
             else -> 180f

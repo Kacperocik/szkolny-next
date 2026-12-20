@@ -30,6 +30,7 @@ class LoginChooserAdapter(
         private const val ITEM_TYPE_MODE = 1
         const val STATE_CLOSED = 0
         const val STATE_OPENED = 1
+        private const val PAYLOAD_EXPAND_TOGGLE = "expand_toggle"
     }
 
     private val app = activity.applicationContext as App
@@ -117,7 +118,18 @@ class LoginChooserAdapter(
 
             model.state = STATE_CLOSED
         }
-        if (notifyAdapter) notifyItemChanged(position)
+        if (notifyAdapter) notifyItemChanged(position, PAYLOAD_EXPAND_TOGGLE)
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (PAYLOAD_EXPAND_TOGGLE in payloads) {
+            val item = items[position]
+            if (holder is RegisterViewHolder && item is LoginInfo.Register) {
+                holder.animateChevron(item.state == STATE_OPENED)
+                return
+            }
+        }
+        super.onBindViewHolder(holder, position, payloads)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

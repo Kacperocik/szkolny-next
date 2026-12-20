@@ -49,6 +49,7 @@ class SubjectViewHolder(
         else {
             b.subjectName.text = R.string.grades_subject_unknown.resolveString(activity).asItalicSpannable()
         }
+        b.dropdownIcon.animate().cancel()
         b.dropdownIcon.rotation = when (item.state) {
             STATE_CLOSED -> 0f
             else -> 180f

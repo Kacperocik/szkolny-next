@@ -1,9 +1,11 @@
 package pl.szczodrzynski.edziennik.ui.lessontopics
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.appbar.AppBarLayout
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import pl.szczodrzynski.edziennik.App
@@ -25,7 +27,17 @@ class LessonTopicsListFragment : BaseFragment<LessonTopicsListFragmentBinding, M
     override fun getScrollingView() = b.list
     override fun getSyncParams() = FeatureType.LESSON_TOPICS to null
 
+    override fun onResume() {
+        appBars += b.appBarLayout
+        super.onResume()
+    }
+
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        updateSubjectFilterScrollBehavior()
+        b.appBarLayout.addOnOffsetChangedListener { _, verticalOffset ->
+            val scrollingView = if (b.list.isVisible) b.list else b.emptyState
+            isScrolled = verticalOffset != 0 || scrollingView.canScrollVertically(-1)
+        }
         profileId = App.profileId
         selectedSubject = savedInstanceState?.takeIf { it.containsKey("subject") }?.getLong("subject")
         adapter = LessonTopicAdapter(savedInstanceState?.getStringArrayList("expandedDays")?.toSet()) { LessonTopicDetailsDialog(activity, it).show() }
@@ -51,8 +63,35 @@ class LessonTopicsListFragment : BaseFragment<LessonTopicsListFragmentBinding, M
         adapter.submitTopics(visible)
         b.list.isVisible = visible.isNotEmpty()
         b.emptyState.isVisible = visible.isEmpty()
+        if (visible.isEmpty()) {
+            b.appBarLayout.setExpanded(true, false)
+        }
         b.noData.setText(if (selectedSubject != null) R.string.lesson_topics_no_filtered else
             if (planned) R.string.lesson_topics_no_planned else R.string.lesson_topics_no_realized)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateSubjectFilterScrollBehavior()
+    }
+
+    private fun updateSubjectFilterScrollBehavior() {
+        val isSpaceLimited = resources.configuration.screenHeightDp < 520
+        val params = b.subjectFilterLayout.layoutParams as? AppBarLayout.LayoutParams ?: return
+        val flags = if (isSpaceLimited) {
+            AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
+                AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS or
+                AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP
+        } else {
+            0
+        }
+        if (params.scrollFlags != flags) {
+            params.scrollFlags = flags
+            b.subjectFilterLayout.layoutParams = params
+            if (!isSpaceLimited) {
+                b.appBarLayout.setExpanded(true, false)
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

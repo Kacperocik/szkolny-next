@@ -29,11 +29,13 @@ import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.data.enums.LoginType
 import pl.szczodrzynski.edziennik.databinding.FragmentHomeBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.hasUIFeature
 import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ext.onClick
 import pl.szczodrzynski.edziennik.ext.spinGear360
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.HomeConfigDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.StudentNumberDialog
@@ -125,7 +127,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, MainActivity>(
     private val manager
         get() = app.permissionManager
 
+    private val itemHighlighter = ItemHighlighter()
+
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        val highlightCardId = arguments.consumeLongArg("highlightCardId")?.toInt()
+        val highlightNoteId = arguments.consumeLongArg("noteId")
+        val targetCardId = highlightCardId ?: if (highlightNoteId != null) HomeCard.CARD_NOTES else null
+
         if (!manager.isNotificationPermissionGranted) {
             manager.requestNotificationsPermission(activity, 0, false) {}
         }
@@ -232,6 +240,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, MainActivity>(
                 b.list.post { updateColumns() }
         }
 
+        if (targetCardId != null) {
+            val targetPos = adapter.items.indexOfFirst { it.id == targetCardId }
+            if (targetPos >= 0) {
+                itemHighlighter.scrollAndHighlight(
+                    recyclerView = b.list,
+                    position = targetPos,
+                    scrollContainer = b.scrollView,
+                    targetViewExtractor = { (it as? HomeCardAdapter.ViewHolder)?.root ?: it.itemView },
+                )
+            }
+        }
+
         if (!homeCardsLocked) {
             val autoScroller = HomeCardDragAutoScroller(b.list, b.scrollView)
             val itemTouchHelper = ItemTouchHelper(CardItemTouchHelperCallback(
@@ -305,5 +325,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, MainActivity>(
             }
         }
         layoutManager.spanCount = spanCount
+    }
+
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
     }
 }

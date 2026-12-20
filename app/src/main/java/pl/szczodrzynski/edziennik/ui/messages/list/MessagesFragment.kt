@@ -11,7 +11,9 @@ import pl.szczodrzynski.edziennik.data.db.entity.Message
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
 import pl.szczodrzynski.edziennik.databinding.MessagesFragmentBinding
 import pl.szczodrzynski.edziennik.ext.Bundle
+import pl.szczodrzynski.edziennik.ext.getLongOrInt
 import pl.szczodrzynski.edziennik.ext.hideKeyboard
+import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.base.fragment.PagerFragment
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.MessagesConfigDialog
 import pl.szczodrzynski.edziennik.ui.messages.single.MessageFragment
@@ -34,6 +36,8 @@ class MessagesFragment : PagerFragment<MessagesFragmentBinding, MainActivity>(
     var selectedMessageId: Long? = null
         private set
     private var selectedMessageArgs: Bundle? = null
+    private var pendingHighlightMessageId: Long? = null
+    private var pendingHighlightTab: Int? = null
 
     val isTwoColumnMode: Boolean
         get() = isAdded &&
@@ -66,20 +70,27 @@ class MessagesFragment : PagerFragment<MessagesFragmentBinding, MainActivity>(
 
     override fun getTabLayout() = b.tabLayout
     override fun getViewPager() = b.viewPager
-    override suspend fun onCreatePages() = listOf(
-        MessagesListFragment().apply {
-            arguments = Bundle("messageType" to Message.TYPE_RECEIVED)
-        } to getString(R.string.messages_tab_received),
-        MessagesListFragment().apply {
-            arguments = Bundle("messageType" to Message.TYPE_SENT)
-        } to getString(R.string.messages_tab_sent),
-        MessagesListFragment().apply {
-            arguments = Bundle("messageType" to Message.TYPE_DELETED)
-        } to getString(R.string.messages_tab_deleted),
-        MessagesListFragment().apply {
-            arguments = Bundle("messageType" to Message.TYPE_DRAFT)
-        } to getString(R.string.messages_tab_draft),
-    )
+    override suspend fun onCreatePages(): List<Pair<BaseFragment<*, *>, String>> {
+        val types = listOf(
+            Message.TYPE_RECEIVED to getString(R.string.messages_tab_received),
+            Message.TYPE_SENT to getString(R.string.messages_tab_sent),
+            Message.TYPE_DELETED to getString(R.string.messages_tab_deleted),
+            Message.TYPE_DRAFT to getString(R.string.messages_tab_draft),
+        )
+        val highlightId = pendingHighlightMessageId
+        val highlightTab = pendingHighlightTab
+        pendingHighlightMessageId = null
+        pendingHighlightTab = null
+        return types.mapIndexed { index, (type, title) ->
+            MessagesListFragment().apply {
+                arguments = Bundle("messageType" to type).apply {
+                    if (highlightId != null && highlightTab == index) {
+                        putLong("highlightMessageId", highlightId)
+                    }
+                }
+            } to title
+        }
+    }
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, detailBackCallback)
@@ -89,25 +100,36 @@ class MessagesFragment : PagerFragment<MessagesFragmentBinding, MainActivity>(
             selectedMessageArgs = savedInstanceState.getBundle("selectedMessageArgs")
         }
 
-        val requestedType = arguments?.getInt("messageType", -1) ?: -1
+        val requestedType = arguments.getLongOrInt("messageType")?.toInt() ?: -1
         if (requestedType != -1) {
             arguments?.remove("messageType")
-            val targetIndex = when (requestedType) {
-                Message.TYPE_RECEIVED -> 0
-                Message.TYPE_SENT -> 1
-                Message.TYPE_DELETED -> 2
-                Message.TYPE_DRAFT -> 3
-                else -> -1
-            }
+            val targetIndex = messageTypeToTabIndex(requestedType)
             if (targetIndex != -1) {
                 pageSelection = targetIndex
             }
         }
 
+        val initialPending = pendingDetailArgs
+        val initialMessageId = initialPending.getLongOrInt("messageId")
+            ?: arguments.getLongOrInt("messageId")
+        val passHighlightViaArgs = initialMessageId != null
+        if (passHighlightViaArgs) {
+            pendingHighlightMessageId = initialMessageId
+            pendingHighlightTab = pageSelection
+        }
+
         super.onViewReady(savedInstanceState)
 
         updateTwoColumnLayout()
-        consumePendingDetailArgs()
+        consumePendingDetailArgs(skipListHighlight = passHighlightViaArgs)
+    }
+
+    private fun messageTypeToTabIndex(type: Int) = when (type) {
+        Message.TYPE_RECEIVED -> 0
+        Message.TYPE_SENT -> 1
+        Message.TYPE_DELETED -> 2
+        Message.TYPE_DRAFT -> 3
+        else -> -1
     }
 
     fun openMessageInDetail(messageId: Long, messageArgs: Bundle? = null) {
@@ -184,44 +206,71 @@ class MessagesFragment : PagerFragment<MessagesFragmentBinding, MainActivity>(
         showFab()
     }
 
-    fun consumePendingDetailArgs() {
+    fun consumePendingDetailArgs(skipListHighlight: Boolean = false) {
         val pending = pendingDetailArgs
         if (pending != null) {
             pendingDetailArgs = null
-            handleMessageArgs(pending)
-            return
-        }
-        val argMessageId = arguments?.getLong("messageId", -1L) ?: -1L
-        if (argMessageId != -1L) {
-            val args = Bundle(arguments).apply {
-                putLong("messageId", argMessageId)
-            }
             arguments?.remove("messageId")
             arguments?.remove("message")
             arguments?.remove("sentDate")
-            handleMessageArgs(args)
+            handleDetailArgs(pending, skipListHighlight)
+            return
+        }
+        val argMessageId = arguments.getLongOrInt("messageId") ?: -1L
+        if (argMessageId != -1L) {
+            val requestedType = arguments.getLongOrInt("messageType")?.toInt() ?: -1
+            arguments?.remove("messageId")
+            arguments?.remove("messageType")
+            arguments?.remove("message")
+            arguments?.remove("sentDate")
+            selectTabForMessageType(requestedType)
+            if (!skipListHighlight) {
+                highlightMessageInTab(requestedType, argMessageId)
+            }
         }
     }
 
-    private fun handleMessageArgs(args: Bundle) {
-        val requestedType = args.getInt("messageType", -1)
+    private fun selectTabForMessageType(requestedType: Int) {
         if (requestedType != -1) {
-            val targetIndex = when (requestedType) {
-                Message.TYPE_RECEIVED -> 0
-                Message.TYPE_SENT -> 1
-                Message.TYPE_DELETED -> 2
-                Message.TYPE_DRAFT -> 3
-                else -> -1
-            }
+            val targetIndex = messageTypeToTabIndex(requestedType)
             if (targetIndex != -1 && b.viewPager.adapter != null && b.viewPager.currentItem != targetIndex) {
                 b.viewPager.setCurrentItem(targetIndex, false)
                 pageSelection = targetIndex
             }
         }
-        val messageId = args.getLong("messageId", -1L)
+    }
+
+    private fun highlightMessageInTab(requestedType: Int, messageId: Long, retry: Boolean = true) {
+        val targetType = if (requestedType != -1) requestedType else when (pageSelection) {
+            1 -> Message.TYPE_SENT
+            2 -> Message.TYPE_DELETED
+            3 -> Message.TYPE_DRAFT
+            else -> Message.TYPE_RECEIVED
+        }
+        val targetFragment = childFragmentManager.fragments
+            .filterIsInstance<MessagesListFragment>()
+            .firstOrNull { it.messageType == targetType }
+        if (targetFragment != null) {
+            targetFragment.highlightMessage(messageId)
+        } else if (retry && view != null) {
+            b.viewPager.post {
+                if (isAdded && view != null) {
+                    highlightMessageInTab(requestedType, messageId, retry = false)
+                }
+            }
+        }
+    }
+
+    private fun handleDetailArgs(args: Bundle, skipListHighlight: Boolean) {
+        val requestedType = args.getLongOrInt("messageType")?.toInt() ?: -1
+        selectTabForMessageType(requestedType)
+        val messageId = args.getLongOrInt("messageId") ?: -1L
         if (messageId != -1L) {
             if (isTwoColumnMode) {
                 openMessageInDetail(messageId, args)
+                if (!skipListHighlight) {
+                    highlightMessageInTab(requestedType, messageId)
+                }
             } else {
                 activity.navigate(navTarget = NavTarget.MESSAGE, args = args)
             }

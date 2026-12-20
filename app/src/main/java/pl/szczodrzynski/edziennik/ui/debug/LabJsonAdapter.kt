@@ -4,7 +4,6 @@
 
 package pl.szczodrzynski.edziennik.ui.debug
 
-import android.animation.ObjectAnimator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -122,12 +121,11 @@ class LabJsonAdapter(
             return
 
         view?.findViewById<View>(R.id.dropdownIcon)?.let { dropdownIcon ->
-            ObjectAnimator.ofFloat(
-                    dropdownIcon,
-                    View.ROTATION,
-                    if (model.state == STATE_CLOSED) 0f else 180f,
-                    if (model.state == STATE_CLOSED) 180f else 0f
-            ).setDuration(200).start()
+            dropdownIcon.animate().cancel()
+            dropdownIcon.animate()
+                .rotation(if (model.state == STATE_CLOSED) 180f else 0f)
+                .setDuration(200L)
+                .start()
         }
 
         // hide the preview, show summary

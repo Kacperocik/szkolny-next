@@ -24,7 +24,7 @@ class NoticeFull(
     var notified = false
 
     @Relation(parentColumn = "noticeId", entityColumn = "noteOwnerId", entity = Note::class)
-    override lateinit var notes: MutableList<Note>
+    override var notes: MutableList<Note> = mutableListOf()
     override fun getNoteType() = Note.OwnerType.BEHAVIOR
     override fun getNoteOwnerProfileId() = profileId
     override fun getNoteOwnerId() = id

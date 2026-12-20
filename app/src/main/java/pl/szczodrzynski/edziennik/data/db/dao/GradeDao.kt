@@ -42,8 +42,10 @@ abstract class GradeDao : BaseDao<Grade, GradeFull> {
 
     private val selective by lazy { GradeDaoSelective(App.db) }
 
+    @Transaction
     @RawQuery(observedEntities = [Grade::class])
     abstract override fun getRaw(query: SupportSQLiteQuery): LiveData<List<GradeFull>>
+    @Transaction
     @RawQuery(observedEntities = [Grade::class])
     abstract override fun getOne(query: SupportSQLiteQuery): LiveData<GradeFull?>
 

@@ -140,11 +140,18 @@ class EventManualDialog(
         }
 
         b.showMore.onClick {
+            val show = !b.moreLayout.isVisible
             TransitionManager.beginDelayedTransition(b.mainLayout, ChangeBounds().apply {
                 duration = 200L
                 interpolator = FastOutSlowInInterpolator()
             })
-            b.moreLayout.isVisible = it.isChecked
+            b.moreLayout.isVisible = show
+            b.showMoreArrow.animate().cancel()
+            b.showMoreArrow.animate()
+                .rotation(if (show) 180f else 0f)
+                .setDuration(200L)
+                .setInterpolator(FastOutSlowInInterpolator())
+                .start()
         }
 
         textStylingManager.attachToField(

@@ -27,13 +27,13 @@ import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.data.db.entity.Attendance
 import pl.szczodrzynski.edziennik.data.db.full.AttendanceFull
 import pl.szczodrzynski.edziennik.databinding.AttendanceSummaryFragmentBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.isNotNullNorEmpty
-import pl.szczodrzynski.edziennik.ext.startCoroutineTimer
 import pl.szczodrzynski.edziennik.ui.attendance.AttendanceFragment.Companion.VIEW_SUMMARY
 import pl.szczodrzynski.edziennik.ui.attendance.models.AttendanceSubject
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
-import pl.szczodrzynski.edziennik.ui.grades.models.GradesSubject
 import pl.szczodrzynski.edziennik.utils.models.Date
 import java.text.DecimalFormat
 
@@ -54,6 +54,8 @@ class AttendanceSummaryFragment : BaseFragment<AttendanceSummaryFragmentBinding,
     private val manager
         get() = app.attendanceManager
     private var expandSubjectId = 0L
+    private var highlightAttendanceId: Long? = null
+    private val itemHighlighter = ItemHighlighter()
     private var attendance = listOf<AttendanceFull>()
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
@@ -61,7 +63,8 @@ class AttendanceSummaryFragment : BaseFragment<AttendanceSummaryFragmentBinding,
         b.appBarLayout.addOnOffsetChangedListener { _, verticalOffset ->
             isScrolled = verticalOffset != 0 || b.scrollView.canScrollVertically(-1)
         }
-        expandSubjectId = arguments?.getLong("gradesSubjectId") ?: 0L
+        expandSubjectId = arguments.consumeLongArg("attendanceSubjectId") ?: 0L
+        highlightAttendanceId = arguments.consumeLongArg("attendanceId")
 
         val adapter = AttendanceAdapter(activity, VIEW_SUMMARY)
         adapter.observeSeen(viewLifecycleOwner, App.profileId)
@@ -76,6 +79,13 @@ class AttendanceSummaryFragment : BaseFragment<AttendanceSummaryFragmentBinding,
 
             // load & configure the adapter
             attendance = items
+            if (firstRun && highlightAttendanceId != null && periodSelection != 0) {
+                val target = items.firstOrNull { it.id == highlightAttendanceId }
+                if (target != null && target.semester != periodSelection) {
+                    periodSelection = 0
+                    b.toggleGroup.check(R.id.allYear)
+                }
+            }
             adapter.items = withContext(Dispatchers.Default) { processAttendance() }
             if (adapter.items.isNotNullNorEmpty() && b.list.adapter == null) {
                 b.list.adapter = adapter
@@ -85,12 +95,14 @@ class AttendanceSummaryFragment : BaseFragment<AttendanceSummaryFragmentBinding,
                     isNestedScrollingEnabled = false
                 }
             }
-            adapter.notifyDataSetChanged()
 
-            if (firstRun) {
-                expandSubject(adapter)
+            val highlightTargetPos = if (firstRun) {
                 firstRun = false
+                expandSubjectAndFindHighlightPos(adapter)
+            } else {
+                -1
             }
+            adapter.notifyDataSetChanged()
 
             // show/hide relevant views
             b.progressBar.isVisible = false
@@ -102,6 +114,13 @@ class AttendanceSummaryFragment : BaseFragment<AttendanceSummaryFragmentBinding,
                 b.statsLayout.isVisible = true
                 b.list.isVisible = true
                 b.noData.isVisible = false
+                if (highlightTargetPos >= 0) {
+                    itemHighlighter.scrollAndHighlight(
+                        recyclerView = b.list,
+                        position = highlightTargetPos,
+                        scrollContainer = b.scrollView,
+                    )
+                }
             }
         }})
 
@@ -164,24 +183,45 @@ class AttendanceSummaryFragment : BaseFragment<AttendanceSummaryFragmentBinding,
         }
     }
 
-    private fun expandSubject(adapter: AttendanceAdapter) {
-        var expandSubjectModel: GradesSubject? = null
-        if (expandSubjectId != 0L) {
-            expandSubjectModel = adapter.items.firstOrNull { it is GradesSubject && it.subjectId == expandSubjectId } as? GradesSubject
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
+    }
+
+    private fun expandSubjectAndFindHighlightPos(adapter: AttendanceAdapter): Int {
+        val targetAttendanceId = highlightAttendanceId
+        val targetSubjectId = expandSubjectId
+        expandSubjectId = 0L
+        highlightAttendanceId = null
+        if (targetAttendanceId == null && targetSubjectId == 0L)
+            return -1
+
+        val subjectModel = adapter.items.filterIsInstance<AttendanceSubject>().firstOrNull { subject ->
+            (targetAttendanceId != null && subject.items.any { it.id == targetAttendanceId }) ||
+                (targetSubjectId != 0L && subject.subjectId == targetSubjectId)
+        } ?: return -1
+
+        if (subjectModel.state == AttendanceAdapter.STATE_CLOSED) {
             adapter.expandModel(
-                    model = expandSubjectModel,
-                    view = null,
-                    notifyAdapter = false
+                model = subjectModel,
+                view = null,
+                notifyAdapter = false,
             )
         }
 
-        startCoroutineTimer(500L) {
-            if (expandSubjectModel != null) {
-                b.list.smoothScrollToPosition(
-                        adapter.items.indexOf(expandSubjectModel) + expandSubjectModel.semesters.size + (expandSubjectModel.semesters.firstOrNull()?.grades?.size ?: 0)
-                )
+        if (targetAttendanceId != null) {
+            val attendancePos = adapter.items.indexOfFirst {
+                it is AttendanceFull && it.id == targetAttendanceId
             }
+            if (attendancePos >= 0) return attendancePos
         }
+
+        return adapter.items.indexOf(subjectModel)
     }
 
     private fun processAttendance(): MutableList<Any> {

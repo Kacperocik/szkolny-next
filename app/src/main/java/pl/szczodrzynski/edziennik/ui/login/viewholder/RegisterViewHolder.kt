@@ -25,28 +25,35 @@ class RegisterViewHolder(
     val b: LoginChooserItemBinding = LoginChooserItemBinding.inflate(inflater, parent, false)
 ) : RecyclerView.ViewHolder(b.root), BindableViewHolder<LoginInfo.Register, LoginChooserAdapter> {
 
+    init {
+        b.chevron.setImageDrawable(
+            CommunityMaterial.Icon.cmd_chevron_down.toDrawable(b.root.context, colorAttr = android.R.attr.textColorSecondary)
+        )
+    }
+
     override fun onBind(activity: AppCompatActivity, app: App, item: LoginInfo.Register, position: Int, adapter: LoginChooserAdapter) {
         b.logo.setImageResource(item.registerLogo)
         b.name.setText(item.registerName)
         b.description.isVisible = false
 
-        if (item.loginModes.size > 1) {
+        val visibleModesCount = item.loginModes.count { App.devMode || !it.isDevOnly }
+        b.chevron.animate().cancel()
+        if (visibleModesCount > 1) {
             b.chevron.isVisible = true
-            b.chevron.setImageDrawable(
-                CommunityMaterial.Icon.cmd_chevron_down.toDrawable(activity, colorAttr = android.R.attr.textColorSecondary)
-            )
-            val isOpened = item.state == LoginChooserAdapter.STATE_OPENED
-            val targetRotation = if (isOpened) 180f else 0f
-            if (b.chevron.rotation != targetRotation) {
-                b.chevron.animate()
-                    .rotation(targetRotation)
-                    .setDuration(200)
-                    .start()
-            }
+            b.chevron.rotation = if (item.state == LoginChooserAdapter.STATE_OPENED) 180f else 0f
         } else {
             b.chevron.isVisible = false
+            b.chevron.rotation = 0f
         }
 
         b.card.enableExpressiveCardShapeMorph()
+    }
+
+    fun animateChevron(opened: Boolean) {
+        b.chevron.animate().cancel()
+        b.chevron.animate()
+            .rotation(if (opened) 180f else 0f)
+            .setDuration(200L)
+            .start()
     }
 }

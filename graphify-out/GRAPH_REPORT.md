@@ -1,74 +1,74 @@
-# Graph Report - szkolny2  (2026-11-23)
+# Graph Report - szkolny2  (2026-12-20)
 
 ## Corpus Check
-- 944 files · ~286,520 words
+- 945 files · ~289,806 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 21 file(s) not represented in the graph (top: .pro 8, (none) 6, .properties 3)
 
 ## Summary
-- 9487 nodes · 24861 edges · 478 communities (169 shown, 309 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 970 edges (avg confidence: 0.85)
+- 9562 nodes · 25092 edges · 494 communities (159 shown, 335 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 976 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `59b4a010`
+- Built from commit: `00b6655f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- ErrorSnackbar.kt
-- LessonDetailsDialog
+- LessonChangesEvent
+- App
 - ProfileExtensions.kt
 - LessonFull
 - Profile
 - DataLibrus
-- VulcanWebMain
-- ProfileConfigDialog
-- LabJsonAdapter
-- Data
-- BottomSheetPrimaryItem
+- BetterLink
+- AttendanceAdapter
+- SettingsFragment.kt
+- android.view.View
+- NavDrawer.kt
 - TextStylingManager.kt
 - UsosApi
 - androidx.room.Query
 - currentTimeUnix
-- HomeTimetableCard.kt
+- GradesManager
 - _utils.py
 - LibrusWebMessages
-- LibrusWebMessages.kt
 - FeatureType
-- DataPodlasie
+- NoteListAdapter
+- LabJsonAdapter
 - NavBottomSheet
-- ViewExtensions.kt
+- TextInputDropDown
 - LoginSyncFragment.kt
 - Date
 - BaseSettingsFragment
 - AgendaFragmentDefault
 - CrashActivity
 - EnumExtensions.kt
-- ApiError
+- Grade
 - SettingsThemeCard.kt
 - Note
-- ColorPickerDialog
+- Override
 - Teacher
-- WidgetUpdater.kt
-- .setupMainEventsList
+- WidgetNotificationsProvider.kt
+- NetworkExtensions.kt
 - NavView
-- NavBottomBar
+- Subject
 - Utils.java
 - MessagesFragment
-- date
+- DataPodlasie
 - AgendaNewFragment
 - TimetableDao
 - BaseDialog
 - LibrusSurvey
 - TimetableFragment
 - Utils
-- Lesson
+- Notification
 - Intent
-- LabPageFragment.kt
-- CardItemTouchHelperCallback
+- LibrusApiExtraTimetables.kt
+- LoginProgressFragment.kt
 - Time
-- LoginFormFragment
+- VulcanHebe.kt
 - PagerFragment
 - PhotoPreviewView.kt
 - LoginChooserFragment.kt
@@ -80,56 +80,56 @@
 - SzkolnyApi
 - EventDao
 - AgendaNewAdapter
-- BetterLink
+- ApiError
 - build
 - PermissionChecker
 - PillTabIndicatorDrawable
 - SzkolnyApi.kt
 - NoticeDao
 - BaseEvent
-- LibrusApiPartialDescriptiveGrades.kt
-- MessagesUtils.kt
+- JsonArrayViewHolder
+- TeacherDao
 - Adapter
 - Config
-- Update
+- Animation
 - Utils.kt
 - SettingsViewTypeManager.kt
 - TimetableDayFragment
 - App.kt
 - GradesConfigDialog.kt
 - ConnectedButtonToggleGroup
-- .onCreate
+- r
 - WidgetCurrentLessonProvider.kt
 - LuckyNumberDao
 - TeacherAbsenceDao
 - ProfileConfig
-- SyncWorker
+- CounterActivity.kt
 - DumbCookieJar
-- HomeworkFragment
+- EventDetailsBinder
 - MessageDao
 - EventManualDialog
 - WidgetTimetableProvider.kt
-- GradeDetailsDialog
+- Noteable
 - AnnouncementFull
 - DebugFragment.java
 - MessagesComposeSuggestionAdapter.kt
-- EventDetailsBinder
+- SystemBarsUtil.kt
 - RecaptchaDialog
 - JsonObject
 - AttendanceDao
 - AnnouncementDao
-- BaseDialog.kt
+- DialogExtensions.kt
 - WidgetLuckyNumberProvider.kt
 - Drawable
 - DevModeDialog
-- EventListAdapter
+- Theme
 - secrets
 - AnnouncementsAdapter
-- BaseFragment
+- Bundle
 - ArrayExtensions.kt
-- Animation
-- init
-- MainActivity
+- EdziennikNotification
+- NavTarget
+- LoginMode
 - HomeCardDragAutoScroller
 - BaseConfig
 - EventTypeDao
@@ -138,54 +138,54 @@
 - with
 - WidgetTimetableFactory
 - Classroom
-- Grade
+- SyncWorker
 - WidgetNotificationsFactory.kt
 - NotesFragment
 - MessageManager
-- Override
+- LoginFormFragment
 - ProfileInformationFragment
 - EndpointTimer
 - LoginChooserAdapter
-- Colors
-- EventColorsAdapter
-- ConverterEnums
-- ThemeChooserDialog.kt
+- android.content.Context
+- ColorPickerDialog
+- LabPageFragment
+- ExpandableItemModel
 - BellSyncConfigDialog
-- AttendanceSummaryFragment
+- Colors
 - StudentDutyDao
 - AttendanceType
-- TeacherDao
+- communitymaterial
+- SzkolnyReceiver.kt
 - HtmlParsers
 - Librus
-- GradesManager
 - GradesAdapter
+- CardItemTouchHelperCallback.kt
 - TemplateFragment.kt
-- index
+- LoginMethod
 - ApiResponse
 - WebPushBrowserAdapter
 - UiManager.kt
 - LoginPlatformAdapter
 - MainActivityRequestHandler.kt
-- ActivityLifecycleCallbacks
-- EdziennikNotification
+- BaseMigration
 - HtmlData.kt
 - MessagesAdapter
-- LessonChangesAdapter
+- FeedbackChatAdapter
 - SearchableAdapter
 - SearchViewHolder
 - SurveyWebActivity
 - SettingsUtil
 - NotificationDao
-- EnumExtensions.kt
+- .onCreateViewHolder
 - BellSyncTimeChooseDialog
-- SettingsAboutCard
-- Profile
+- SettingsAboutCard.kt
+- ProfileInformationFragment.kt
 - env
 - TeacherAbsenceType
 - ColorPickerCustomViews.kt
 - BuildManager
 - PermissionManager.kt
-- summarizeDayLessons
+- GradeDetailsDialog
 - ExpressiveSwipeRefreshLayout
 - LibrusExcuseDao
 - AgendaFragment
@@ -193,152 +193,154 @@
 - UserActionRequiredEvent
 - WidgetConfigActivity
 - TimetableManual
-- MutableLazyImpl
-- Override
+- GradeFull
+- .getItems
 - ExcuseListAdapter
 - EventManager
-- CheckableImageView
+- LoginChooserFragment.kt
 - BundleExtensions.kt
 - GenerateBlockTimetableDialog
+- Searchable
 - RegisterAvailabilityStatus
-- .getItems
+- AttendanceFull
 - NoteDetailsDialog
 - TextInputKeyboardEdit
 - with
 - LoginInfo
 - TimeDropdown
-- OAuthLoginActivity.kt
-- EventTypeDropdown
-- GradeFull
+- GradesListFragment
+- LessonDetailsDialog
+- AttendanceSummaryFragment
 - Notifications
 - LogEntry
-- Vulcan
-- SystemBarsUtil.kt
+- EdziennikCallback
+- MainActivity
 - ProfilesDialog
+- .onCreate
 - LoginSummaryFragment.kt
-- HomeNotesCard
+- LibrusSynergiaSession.kt
 - MaterialAboutCategoryItem.kt
-- App
+- ViewExtensions.kt
 - steps
 - MaterialAboutProfileItem
-- ColorSatValView
+- AttachmentsView
 - Java_pl_szczodrzynski_edziennik_data_api_szkolny_interceptor_Signing_iLoveApple
 - LessonRange
 - Binding
 - Color
-- LessonTopicsListFragment
-- AttendanceFull
+- BaseDialog.kt
+- HtmlModels.kt
 - AttachmentAdapter
 - AnnouncementDetailsDialog
-- ContributorsAdapter.kt
+- ContributorsAdapter
 - .select
 - BadgeDrawable.java
 - MessageFragment
-- LibrusExcuse
+- ConfigDialog
 - TemplateAdapter
 - build
 - Grades
-- MessagesListFragment
-- LabProfileFragment
+- CheckableImageView
+- QrScannerDialog
 - Migration101
-- MobidziennikLoginForm
-- LessonTopicDao
-- MobidziennikHtmlParsingTest.kt
-- EventDetailsDialog
-- Intent
+- Demo
+- LessonTopic
+- EventListAdapter
+- ThemeChooserDialog.kt
+- LoginPrizeFragment.kt
+- VulcanFirstLogin.kt
+- WidgetNotificationsProvider.kt
 - NotificationsAdapter
-- TeacherAbsenceAdapter
+- MarkAllReadTask
+- init
 - Migration72
-- LessonChangesEvent
+- LessonTopicDao
 - MonthCalendarAdapter
 - AgendaEventGroup
-- EventFull
-- LoginPrizeFragment.kt
+- DataMobidziennik
+- TeacherAbsenceAdapter
 - FeedbackMessage
 - StudentDutyEventRenderer
 - RecaptchaActivity.kt
-- MiscExtensions.kt
-- LoginQrDecoder
+- view
+- ApiService
 - ExcuseEditorDialog
 - LoginSummaryAdapter
-- LoginSyncErrorFragment.kt
-- MobidziennikWebTimetable
+- LoginMode
+- LessonChangesAdapter
 - ExcuseDetailsDialog
 - aes.c
-- LibrusLoginSynergia
+- EventDetailsDialog
 - TeachersAdapter
-- ExcusesFragment
+- LessonTopicsListFragment
 - DayDialog
-- GradesListFragment
+- EventColorsAdapter
 - HomeConfigDialog
-- RegistrationConfigDialog
-- moveButtonsToTitleWhenSpaceLimited
+- Icon
+- LibrusExcuse
 - ProfileBackupManager
-- TeacherAbsenceDialog
-- StatsViewHolder
+- EventFull
+- ViewHolderProvider.kt
 - ViewDialog
 - NoteManager.kt
-- TeacherDropdown
-- ConfigDialog
-- DialogExtensions.kt
-- EventManager
+- .handleSwipeUpToOpen
+- BetterHtml
+- Migration92.kt
+- OAuthLoginActivity.kt
 - LoginPlatformListFragment.kt
 - TeamDropdown
 - NoticeType
-- QrScannerDialog
+- FeedbackFragment
 - render.py
-- spanned
-- SettingsAboutCard.kt
-- View
-- AttendanceDetailsDialog
-- SquareFrameLayout
+- MessagesComposeChipCreator.kt
+- .schedulePreDrawHighlight
+- SyncViewListDialog
+- .webGet
 - .fromHtml
 - LoginFinishFragment.kt
 - FirebaseManager.kt
+- MobidziennikHtmlGrades
 - UnknownSubjectViewHolder
-- ViewHolderProvider.kt
 - Migration103
 - Migration60
 - LibrusRecaptchaHelper.kt
 - ConfigDelegate
 - Migration104
 - Migration106
-- .onCreateViewHolder
+- .add
 - MessagesRecipientsView.kt
-- TimetableManager
-- LibrusApiExtraTimetables.kt
-- .handleSwipeUpToOpen
+- HomeCardModel
+- StatsViewHolder
 - DateAdapter.kt
-- TimetableDayFragment.kt
+- AppCropImageActivity
 - SettingsSyncCard.kt
 - Migration99
 - RecyclerView
-- StudentNumberDialog
-- LessonDialogActivity.kt
-- Migration57
-- ConverterListLong.kt
+- Profile
+- AttendanceDetailsDialog
+- LabProfileFragment.kt
 - play-not/java/pl/szczodrzynski/edziennik/network/SSLProviderInstaller.kt
-- HomeAnnouncementsCard
+- ExcusesFragment
 - Migration102
-- LabPageFragment
-- LibrusSynergiaSession.kt
+- ActivityLifecycleCallbacks
+- ItemCornerPositions
 - EventLessonTargetTest.kt
-- Migration81.kt
+- LabFragment
 - Migration82
-- LessonTopicDetailsDialog
-- NavDrawer.kt
+- BigNightUtil
+- Update
 - Migration33
-- .getOutline
-- Migration62
+- NavBottomBar.kt
+- LiTagHandler.kt
+- MobidziennikWebTimetable
 - Migration53
-- JsonArrayViewHolder.kt
-- SubjectColorsAdapter
+- SubjectDropdown
 - Migration17
-- Icon
+- MobidziennikHtmlAttendance
 - Migration18
 - NoteEditorDialog
 - Migration91
-- timber
+- DataExtensions.kt
 - Migration34
 - ReflectionExtensions.kt
 - Migration42
@@ -346,141 +348,153 @@
 - play/java/pl/szczodrzynski/edziennik/network/SSLProviderInstaller.kt
 - StyledTextDialog.kt
 - AdapterDataObserver
-- OnAttachStateChangeListener
+- AgendaConfigDialog
 - Migration29
 - AttendanceBar
 - Migration39
 - Migration79
 - Migration21
-- GradeViewHolder
+- FragmentStateAdapter
 - Migration47
-- NotificationManager
+- View
 - Migration69
 - Migration59
-- NotificationType
+- Migration32
 - Migration94.kt
 - android.widget.TextView
 - Migration63
-- Migration22
-- LinearLayout
-- MessagesComposeChipCreator.kt
+- NumberStepperView
+- LabJsonObject
 - Migration28
 - Migration49
 - Migration30
 - Status
-- Migration37
+- ColorSatValView
 - Migration55
 - ImprovedBulletSpan.kt
-- Migration35
+- TimetableManager
 - Migration50
 - Migration78
 - Migration38.kt
 - Migration73
 - Migration40
-- Migration41
-- .buildDatabase
-- Migration43
 - Migration44
+- .buildDatabase
+- EdziennikCallback
 - Migration45
-- OnPageChangeListener
+- BottomSheetAdapter
 - Migration56
+- WindowInsetsCompat
 - TextExtensions.kt
-- LabFragment
+- EdziennikCallback
 - Migration51
 - ToolbarProfileImageView.kt
-- Callback
+- NotificationType
 - ProfileRemoveDialog
 - Migration64
-- Bundle
-- Migration67
-- Migration87
+- LessonTopicDetailsDialog
+- .getOutline
 - Migration85.kt
 - .onCreate
-- SubjectDropdown
-- ServerMessageDialog
-- Migration88
+- TeacherDropdown
+- Migration35
+- OnHierarchyChangeListener
+- ConverterListString.kt
 - Migration66
 - SimpleDialog
 - SettingsLicenseActivity.kt
 - Migration12
+- Migration36
+- TimeAdapter.kt
+- Migration37
 - Week
-- ConverterListString.kt
-- .onCreate
-- ErrorDetailsDialog
-- Migration98
+- Profile.kt
 - WeekDaysAdapter
-- SettingsCategoryDialog
+- MiniDrawerSliderView
 - Migration27
-- .onDraw
-- AnimatorListenerAdapter
-- UpdateWorker.kt
-- Migration16
-- Migration19
-- UnreadCounter.kt
-- HebeFilterType
+- EventTypeDropdown
+- EdziennikCallback
+- MobidziennikHtmlTimetable
+- MyFirebaseService.kt
+- NavBottomSheet.kt
+- Migration52
+- Migration77
 - Migration86
 - _get_password.py
 - Migration61
+- Migration20
 - Migration90
 - Migration68.kt
-- Event
-- Migration58.kt
+- SuperscriptSizeSpan
+- Type
 - LessonTopicsFragment
-- Migration15
+- Adapter
 - Migration31
-- Migration96
-- BottomSheetAdapter
-- Migration23
-- BottomSheetSeparatorItem
+- Migration43
+- ConverterTime
+- TimetableLessonTarget
+- Migration41
+- Migration100
 - Migration80
 - Migration65
-- Migration52
-- Migration32
-- EdziennikCallback
-- Migration20
+- Migration62
+- Migration74
+- AESCrypt
+- .onCreate
 - HomepageTile.kt
-- Migration70
-- Migration77
+- Migration19
+- Migration84
 - release-firebase
-- Migration83
+- Migration70
 - AttendanceCount.kt
-- Migration36
+- Migration87
+- Migration88
 - Migration24
-- AppManagerDetectedEvent
+- EdziennikCallback
 - Migration95
 - Migration54
 - Migration89
 - Migration26
-- OnPreDrawListener
-- SubscriptSizeSpan
+- Migration83
+- OnAttachStateChangeListener
 - Migration14
+- ServerSyncRequest
 - Migration71.kt
+- .onDraw
 - SearchFilter
 - Migration93
 - Migration76
-- TimetableSubjectTextView
-- Migration48
 - Migration13
-- CornerPosition
+- BottomSheetSeparatorItem
+- TimetableSubjectTextView
+- ServerMessageDialog
+- Migration48
+- SubscriptSizeSpan
+- EdziennikCallback
 - Migration75
-- LessonTopicAdapter
-- Migration74
-- AnimatorListenerAdapter
-- Migration84
+- Migration23
+- Migration58.kt
+- RecyclerView
+- ContributorsResponse.kt
 - Events
-- SemesterViewHolder
-- .onCreate
-- AESCrypt
-- .generateMiniDrawerItem
+- AnimatorListenerAdapter
+- Migration22
+- NotificationFilterDialog
+- Migration57
+- DrawerPrimaryItem
+- OnPreDrawListener
 - Migration25
-- OnHierarchyChangeListener
-- .addListener
+- Migration46
+- Migration97
+- LinearSmoothScroller
+- SettingsCategoryDialog
+- WorkerUtils.kt
 
 ## God Nodes (most connected - your core abstractions)
-1. `App` - 356 edges
+1. `App` - 355 edges
 2. `MainActivity` - 194 edges
-3. `ApiError` - 191 edges
-4. `Bundle()` - 191 edges
+3. `Bundle()` - 192 edges
+4. `ApiError` - 191 edges
 5. `JsonObject()` - 181 edges
 6. `DataLibrus` - 156 edges
 7. `Profile` - 150 edges
@@ -493,101 +507,105 @@
   app/src/main/java/pl/szczodrzynski/edziennik/MainActivity.kt → navlib/src/main/java/pl/szczodrzynski/navlib/bottomsheet/NavBottomSheet.kt
 - `MainActivity` --references--> `NavView`  [EXTRACTED]
   app/src/main/java/pl/szczodrzynski/edziennik/MainActivity.kt → navlib/src/main/java/pl/szczodrzynski/navlib/NavView.kt
-- `Attendance` --calls--> `config()`  [INFERRED]
-  app/src/main/java/pl/szczodrzynski/edziennik/data/config/ProfileConfig.kt → app/src/main/java/pl/szczodrzynski/edziennik/data/config/Delegate.kt
 - `Grades` --calls--> `config()`  [INFERRED]
-  app/src/main/java/pl/szczodrzynski/edziennik/data/config/ProfileConfig.kt → app/src/main/java/pl/szczodrzynski/edziennik/data/config/Delegate.kt
-- `Sync` --calls--> `config()`  [INFERRED]
-  app/src/main/java/pl/szczodrzynski/edziennik/data/config/ProfileConfig.kt → app/src/main/java/pl/szczodrzynski/edziennik/data/config/Delegate.kt
+  app/src/main/java/pl/szczodrzynski/edziennik/data/config/Config.kt → app/src/main/java/pl/szczodrzynski/edziennik/data/config/Delegate.kt
+- `Profile` --implements--> `IDrawerProfile`  [EXTRACTED]
+  app/src/main/java/pl/szczodrzynski/edziennik/data/db/entity/Profile.kt → navlib/src/main/java/pl/szczodrzynski/navlib/drawer/IDrawerProfile.kt
+- `OnGestureListener` --inherits--> `SimpleOnGestureListener`  [EXTRACTED]
+  navlib/src/main/java/pl/szczodrzynski/navlib/bottomsheet/NavBottomSheet.kt → app/src/main/java/pl/szczodrzynski/edziennik/ui/agenda/AgendaNewFragment.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (478 total, 309 thin omitted)
+## Communities (494 total, 335 thin omitted)
+
+### Community 0 - "LessonChangesEvent"
+Cohesion: 0.11
+Nodes (4): groupLessonChanges(), LessonChangesEvent, MonthDayCell, TeacherAbsenceEvent
+
+### Community 1 - "App"
+Cohesion: 0.05
+Nodes (18): App, NoteManager, concat(), listOfNotEmpty(), asColoredSpannable(), applyExpressiveShapeMorphToButtons(), enableExpressiveCardShapeMorph(), onClick() (+10 more)
 
 ### Community 2 - "ProfileExtensions.kt"
 Cohesion: 0.09
 Nodes (10): colorFromName(), toImageHolder(), getDrawable(), getHolder(), getSchoolYearConstrains(), isBeforeYear(), set(), shouldArchive() (+2 more)
 
 ### Community 3 - "LessonFull"
-Cohesion: 0.10
-Nodes (6): LessonFull, takePositive(), EventLessonTarget, ShiftedLessonTarget, DayData, TimetableLessonTarget
+Cohesion: 0.07
+Nodes (9): Lesson, LessonFull, takePositive(), DayLessonSummary, summarizeDayLessons(), EventLessonTarget, ShiftedLessonTarget, DayLessonSummaryTest (+1 more)
 
 ### Community 4 - "Profile"
-Cohesion: 0.04
-Nodes (15): HomeArchiveCard, HomeAvailabilityCard, HomeDebugCard, HomeEventsCard, HomeGradesCard, HomeLuckyNumberCard, HomeSurveysCard, HomeTemplateCard (+7 more)
+Cohesion: 0.03
+Nodes (25): SzkolnyLibrusFirebase, SzkolnyMobidziennikFirebase, SzkolnyVulcanFirebase, filterTimetableLessons(), ProfileArchiver, Profile, StudentNumberDialog, HomeAnnouncementsCard (+17 more)
 
 ### Community 5 - "DataLibrus"
 Cohesion: 0.03
-Nodes (44): LibrusApiAnnouncements, LibrusApiAttendances, LibrusApiAttendanceTypes, LibrusApiBehaviourGradeCategories, LibrusApiBehaviourGradeComments, LibrusApiBehaviourGrades, LibrusApiClasses, LibrusApiClassrooms (+36 more)
+Nodes (60): LibrusApiAnnouncementMarkAsRead, LibrusApiAnnouncements, LibrusApiAttendances, LibrusApiAttendanceTypes, LibrusApiBehaviourGradeCategories, LibrusApiBehaviourGradeComments, LibrusApiBehaviourGrades, LibrusApiClasses (+52 more)
 
-### Community 6 - "VulcanWebMain"
-Cohesion: 0.09
-Nodes (7): VulcanWebMain, TextCallbackHandler, TextCallbackHandler, TextCallbackHandler, CufsCertificate, VulcanLogin, VulcanLoginWebMain
+### Community 7 - "AttendanceAdapter"
+Cohesion: 0.08
+Nodes (6): AttendanceAdapter, AttendanceEmpty, AttendanceViewHolder, DayRangeViewHolder, EmptyViewHolder, MonthViewHolder
 
-### Community 7 - "ProfileConfigDialog"
-Cohesion: 0.09
-Nodes (5): ProfileConfigDialog, ProfileSyncScopeDialog, SettingsProfileCard, SettingsFragment, navigateSettingsHierarchy()
+### Community 8 - "SettingsFragment.kt"
+Cohesion: 0.19
+Nodes (3): SettingsProfileCard, SettingsFragment, navigateSettingsHierarchy()
 
-### Community 8 - "LabJsonAdapter"
-Cohesion: 0.09
-Nodes (6): LabJsonAdapter, LabJsonElement, LabJsonObject, JsonElementViewHolder, JsonObjectViewHolder, JsonSubObjectViewHolder
+### Community 9 - "android.view.View"
+Cohesion: 0.13
+Nodes (7): Anim, Animation, Animation, Animation.AnimationListener, Animation.AnimationListener, Animation.AnimationListener, ResizeAnimation
 
-### Community 9 - "Data"
-Cohesion: 0.05
-Nodes (19): FirstLoginRequest, Data, LoginStore, LoginMode, DEMO, LIBRUS_EMAIL, LIBRUS_JST, LIBRUS_SYNERGIA (+11 more)
-
-### Community 10 - "BottomSheetPrimaryItem"
-Cohesion: 0.07
-Nodes (7): AttendanceFragment, AttendanceConfigDialog, BottomSheetGroup, ACTIONS, CONTEXTUAL, FOOTER, BottomSheetPrimaryItem
+### Community 10 - "NavDrawer.kt"
+Cohesion: 0.08
+Nodes (4): decideDrawerMode(), fixedDrawerAvailable(), init(), onMenuButtonClick()
 
 ### Community 11 - "TextStylingManager.kt"
-Cohesion: 0.13
-Nodes (10): HtmlMode, COMPATIBLE, MARKDOWN, ORIGINAL, SIMPLE, Style, StylingConfig, StylingConfigBase (+2 more)
+Cohesion: 0.12
+Nodes (11): HtmlMode, COMPATIBLE, MARKDOWN, ORIGINAL, SIMPLE, Style, StylingConfig, StylingConfigBase (+3 more)
 
 ### Community 12 - "UsosApi"
-Cohesion: 0.04
-Nodes (23): UsosApiCourses, UsosApiEctsPoints, UsosApiExamReports, UsosApiExams, UsosApiTerms, UsosApiTimetable, UsosApiUser, ResponseType (+15 more)
+Cohesion: 0.03
+Nodes (40): createLibrusExcusePayload(), UsosApiCourses, UsosApiEctsPoints, UsosApiExamReports, UsosApiExams, UsosApiTerms, UsosApiTimetable, UsosApiUser (+32 more)
 
 ### Community 13 - "androidx.room.Query"
-Cohesion: 0.03
-Nodes (17): MobidziennikApiSubjects, MobidziennikApiTeams, htmlSubject(), GradeCategoryDao, LoginStoreDao, MessageRecipientDao, MetadataDao, SubjectDao (+9 more)
+Cohesion: 0.05
+Nodes (9): GradeCategoryDao, LoginStoreDao, MessageRecipientDao, MetadataDao, TeamDao, GradeCategory, MessageRecipient, Metadata (+1 more)
 
 ### Community 14 - "currentTimeUnix"
 Cohesion: 0.06
-Nodes (13): TemplateApiSample, TemplateApi, TemplateData, TemplateWeb, TemplateWebSample2, TemplateWebSample, DataTemplate, TemplateFirstLogin (+5 more)
+Nodes (14): TemplateApiSample, TemplateApi, TemplateData, TemplateWeb, TemplateWebSample2, TemplateWebSample, DataTemplate, TemplateFirstLogin (+6 more)
 
-### Community 15 - "HomeTimetableCard.kt"
-Cohesion: 0.08
-Nodes (10): AttendanceManager, filterTimetableLessons(), startCoroutineTimer(), compareTo(), formatDate(), getSyncInterval(), timeLeft(), timeTill() (+2 more)
+### Community 15 - "GradesManager"
+Cohesion: 0.12
+Nodes (3): GradesManager, ifNotNull(), GradesAverages
 
 ### Community 16 - "_utils.py"
 Cohesion: 0.21
 Nodes (11): save_version(), sign(), build_version_code(), get_changelog(), get_commit_log(), get_project_dir(), read_gradle_version(), write_gradle_version() (+3 more)
 
 ### Community 17 - "LibrusWebMessages"
-Cohesion: 0.25
-Nodes (4): LibrusWebMessages, TextCallbackHandler, TextCallbackHandler, webMessagePayload()
+Cohesion: 0.12
+Nodes (9): LibrusWebMessages, TextCallbackHandler, TextCallbackHandler, secureWebMessageLoginUrl(), webMessageDiagnostic(), webMessageLoginPageFlags(), webMessagePayload(), InformationException (+1 more)
 
-### Community 18 - "LibrusWebMessages.kt"
-Cohesion: 0.22
-Nodes (9): freeWebRecipientId(), mergeWebRecipients(), parseWebRecipients(), secureWebMessageLoginUrl(), webMessageDiagnostic(), webMessageLoginPageFlags(), WebRecipient, webRecipientType() (+1 more)
+### Community 18 - "FeatureType"
+Cohesion: 0.05
+Nodes (36): SyncProfileRequest, Feature, FeatureType, AGENDA, ALWAYS_NEEDED, ANNOUNCEMENTS, ATTENDANCE, BEHAVIOUR (+28 more)
 
-### Community 19 - "FeatureType"
-Cohesion: 0.03
-Nodes (60): Demo, SyncProfileRequest, MobidziennikFirstLogin, MobidziennikHtmlFirstLogin, MobidziennikLogin, MobidziennikLoginWeb, prepare(), prepareFor() (+52 more)
+### Community 19 - "NoteListAdapter"
+Cohesion: 0.16
+Nodes (3): NoteCategoryViewHolder, NoteListAdapter, NoteViewHolder
 
-### Community 20 - "DataPodlasie"
-Cohesion: 0.06
-Nodes (17): PodlasieApiEvents, PodlasieApiFinalGrades, PodlasieApiGrades, PodlasieApiHomework, PodlasieApiLuckyNumber, PodlasieApiMain, PodlasieApiTimetable, PodlasieApi (+9 more)
+### Community 20 - "LabJsonAdapter"
+Cohesion: 0.12
+Nodes (4): LabJsonAdapter, LabJsonElement, JsonElementViewHolder, JsonObjectViewHolder
 
-### Community 22 - "ViewExtensions.kt"
-Cohesion: 0.08
-Nodes (15): addExpressiveTouchCallback(), appendView(), detachToastHint(), findParentById(), getTextPosition(), isViewAndChildrenEnabled(), onChange(), onLongClick() (+7 more)
+### Community 22 - "TextInputDropDown"
+Cohesion: 0.13
+Nodes (3): Item, RotatingDrawable, TextInputDropDown
 
 ### Community 23 - "LoginSyncFragment.kt"
-Cohesion: 0.11
-Nodes (4): SyncProfileListRequest, ApiTaskProgressEvent, ApiTaskStartedEvent, LoginSyncFragment
+Cohesion: 0.06
+Nodes (7): ApiTaskProgressEvent, ApiTaskStartedEvent, setupLoginActivity(), FeedbackActivity, LoginActivity, OnBackPressedCallback, LoginSyncFragment
 
 ### Community 25 - "BaseSettingsFragment"
 Cohesion: 0.11
@@ -597,140 +615,140 @@ Nodes (3): AppBarColorAnimator, BaseSettingsFragment, OnChildAttachStateChangeLi
 Cohesion: 0.16
 Nodes (8): asFeatureType(), asLoginMethod(), asLoginMode(), asLoginType(), asMetadataType(), asNavTarget(), asNotificationType(), toEnum()
 
-### Community 29 - "ApiError"
-Cohesion: 0.03
-Nodes (25): OneDriveDownloadAttachment, FileCallbackHandler, onFailure(), onSuccess(), JsonCallbackHandler, TextCallbackHandler, TextCallbackHandler, JsonCallbackHandler (+17 more)
+### Community 29 - "Grade"
+Cohesion: 0.21
+Nodes (4): MobidziennikApiGrades, Grade, Keepable, getSemesterStart()
 
 ### Community 30 - "SettingsThemeCard.kt"
 Cohesion: 0.05
 Nodes (9): AppLanguageDialog, DrawerMenuConfigDialog, MiniMenuConfigDialog, SettingsThemeCard, ThemeNightMode, DARK, LIGHT, SYSTEM (+1 more)
 
 ### Community 31 - "Note"
-Cohesion: 0.13
+Cohesion: 0.11
 Nodes (3): ServerSyncResponse, NoteDao, Note
 
+### Community 32 - "Override"
+Cohesion: 0.16
+Nodes (3): notEmptyOrNull(), SeekBar.OnSeekBarChangeListener, ListAdapter
+
 ### Community 33 - "Teacher"
-Cohesion: 0.11
-Nodes (6): MessageSendRequest, getRecipientId(), htmlTeacher(), RecipientListGetEvent, Teacher, getNameInitials()
+Cohesion: 0.05
+Nodes (15): LibrusMessages, LibrusMessagesGetAttachment, LibrusMessagesGetRecipientList, LibrusMessagesSendMessage, LibrusMessagesTemplate, freeWebRecipientId(), mergeWebRecipients(), parseWebRecipients() (+7 more)
 
-### Community 35 - ".setupMainEventsList"
-Cohesion: 0.14
-Nodes (5): OnScrollListener, SimpleOnItemTouchListener, SimpleOnGestureListener, SimpleOnItemTouchListener, OnScrollListener
-
-### Community 37 - "NavBottomBar"
+### Community 35 - "NetworkExtensions.kt"
 Cohesion: 0.11
-Nodes (5): ViewHolder, NavBottomBar, NavMenuBarBase, colorAttr(), getColorFromAttr()
+Nodes (5): Error, ErrorReportRequest, SzkolnyApiException, bodyToString(), toErrorCode()
+
+### Community 37 - "Subject"
+Cohesion: 0.13
+Nodes (4): htmlSubject(), SubjectDao, Subject, ItemGradesSubjectModel
 
 ### Community 38 - "Utils.java"
 Cohesion: 0.05
 Nodes (4): base64Decode(), base64Encode(), crc16(), sha256()
 
-### Community 40 - "date"
-Cohesion: 0.03
-Nodes (54): MobidziennikApi, MobidziennikApiAttendance, MobidziennikApiDates, MobidziennikApiEvents, MobidziennikApiGradeCategories, MobidziennikApiHomework, MobidziennikApiLessons, MobidziennikApiNotices (+46 more)
+### Community 39 - "MessagesFragment"
+Cohesion: 0.06
+Nodes (3): HomeworkFragment, MessagesFragment, MessagesListFragment
 
-### Community 41 - "AgendaNewFragment"
-Cohesion: 0.10
-Nodes (3): AgendaNewFragment, LinearSmoothScroller, MonthDayCell
+### Community 40 - "DataPodlasie"
+Cohesion: 0.08
+Nodes (16): PodlasieApiEvents, PodlasieApiFinalGrades, PodlasieApiGrades, PodlasieApiHomework, PodlasieApiLuckyNumber, PodlasieApiMain, PodlasieApiTeachers, PodlasieApiTimetable (+8 more)
 
 ### Community 46 - "Utils"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (3): Utils, VulcanQrEncryptionUtils, VulcanRequestEncryptionUtils
 
-### Community 47 - "Lesson"
-Cohesion: 0.10
-Nodes (8): LibrusExtraLesson, LibrusExtraTimetableSource, ONE_TO_ONE, OTHER_ACTIVITIES, parseExtraLessonTime(), parseLibrusExtraTimetable(), stageLibrusExtraTimetable(), Lesson
+### Community 47 - "Notification"
+Cohesion: 0.13
+Nodes (3): SzkolnyAppFirebase, PostNotifications, Notification
 
 ### Community 48 - "Intent"
 Cohesion: 0.07
-Nodes (5): FirebaseSendException, FirebaseService, Message, MyFirebaseService, SzkolnyLibrusFirebase
+Nodes (6): FirebaseSendException, FirebaseService, Message, Intent(), WidgetNotificationsService, UpdateDownloaderService
 
-### Community 49 - "LabPageFragment.kt"
-Cohesion: 0.10
-Nodes (5): listOfNotEmpty(), asItalicSpannable(), asStrikethroughSpannable(), asUnderlineSpannable(), BuildInvalidActivity
+### Community 49 - "LibrusApiExtraTimetables.kt"
+Cohesion: 0.18
+Nodes (7): LibrusExtraLesson, LibrusExtraTimetableSource, ONE_TO_ONE, OTHER_ACTIVITIES, parseExtraLessonTime(), parseLibrusExtraTimetable(), stageLibrusExtraTimetable()
 
-### Community 51 - "Time"
-Cohesion: 0.08
-Nodes (3): MobiLesson, ConverterTime, Time
-
-### Community 53 - "PagerFragment"
-Cohesion: 0.11
-Nodes (3): PagerFragment, FragmentStateAdapter, OnPageChangeCallback
+### Community 52 - "VulcanHebe.kt"
+Cohesion: 0.09
+Nodes (11): fetchLessons(), LibrusApiPartialDescriptiveGrades, parseLibrusPartialGrades(), partialGradeId(), requiredPartialGradeLessons(), HebeFilterType, BY_MESSAGEBOX, BY_PERIOD (+3 more)
 
 ### Community 56 - "LoginEggsFragment.kt"
-Cohesion: 0.15
-Nodes (3): LoginEggsFragment, Any, WebViewClient
+Cohesion: 0.10
+Nodes (4): LoginEggsFragment, Any, WebViewClient, LoginSyncErrorFragment
 
 ### Community 58 - "AppDb"
-Cohesion: 0.09
-Nodes (4): AppDb, ConverterDate, ConverterDateInt, ConverterJsonObject
+Cohesion: 0.07
+Nodes (7): AppDb, ConverterDate, ConverterDateInt, ConverterListLong, TypeToken, LibrusLessonDao, LibrusLesson
 
 ### Community 61 - "SzkolnyApi"
-Cohesion: 0.20
-Nodes (5): Device, EventShareRequest, NoteShareRequest, WebPushRequest, SzkolnyApi
+Cohesion: 0.17
+Nodes (7): AppUserRequest, Device, EventShareRequest, FeedbackMessageRequest, NoteShareRequest, WebPushRequest, SzkolnyApi
 
 ### Community 63 - "AgendaNewAdapter"
 Cohesion: 0.10
 Nodes (16): AgendaListItem, AgendaNewAdapter, Counter, CounterType, LESSON_CHANGES, TEACHER_ABSENCE, CounterViewHolder, DayHeader (+8 more)
 
+### Community 64 - "ApiError"
+Cohesion: 0.02
+Nodes (36): OneDriveDownloadAttachment, FileCallbackHandler, onFailure(), onSuccess(), JsonCallbackHandler, TextCallbackHandler, TextCallbackHandler, JsonCallbackHandler (+28 more)
+
 ### Community 65 - "build"
 Cohesion: 0.06
 Nodes (32): if, name, needs, secrets, uses, with, name, outputs (+24 more)
 
-### Community 66 - "PermissionChecker"
-Cohesion: 0.08
-Nodes (3): UserPresentReceiver, WidgetTimetableService, PermissionChecker
-
 ### Community 67 - "PillTabIndicatorDrawable"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (3): applyPillRipple(), applyPillTabIndicator(), PillTabIndicatorDrawable
 
 ### Community 68 - "SzkolnyApi.kt"
 Cohesion: 0.07
-Nodes (5): ApiCacheInterceptor, SignatureInterceptor, md5(), bodyToString(), toErrorCode()
+Nodes (5): ApiCacheInterceptor, SignatureInterceptor, md5(), toApiError(), ErrorDetailsDialog
 
 ### Community 69 - "NoticeDao"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (3): NoticeDao, Notice, NoticeFull
 
-### Community 71 - "LibrusApiPartialDescriptiveGrades.kt"
-Cohesion: 0.12
-Nodes (10): LibrusApiLessonTopics, load(), parseLibrusLessonTopics(), ref(), fetchLessons(), LibrusApiPartialDescriptiveGrades, parseLibrusPartialGrades(), partialGradeId() (+2 more)
-
 ### Community 73 - "Adapter"
-Cohesion: 0.13
-Nodes (5): Adapter, OnPageChangeCallback, OnScrollListener, RecyclerTabLayout, TabViewHolder
+Cohesion: 0.17
+Nodes (3): OnPageChangeCallback, OnScrollListener, RecyclerTabLayout
 
 ### Community 74 - "Config"
-Cohesion: 0.14
-Nodes (14): Config, Grades, Sync, Timetable, UI, config(), TypeToken, TypeToken (+6 more)
+Cohesion: 0.16
+Nodes (7): Config, Grades, Sync, ConfigMigration11, ConfigMigration14, ConfigMigration15, ConfigMigration16
 
-### Community 75 - "Update"
-Cohesion: 0.06
-Nodes (12): UpdateManager, UpdateStateEvent, Type, BETA, DEV, NIGHTLY, RC, RELEASE (+4 more)
+### Community 75 - "Animation"
+Cohesion: 0.11
+Nodes (7): Anim, Animation, Animation, AnimationListener, AnimationListener, AnimationListener, ResizeAnimation
 
 ### Community 76 - "Utils.kt"
-Cohesion: 0.07
-Nodes (21): enableExpressiveChipShapeMorph(), enableExpressiveFabShapeMorph(), animateCardMorph(), applyCornerRadius(), applyImageCornerRadius(), ViewOutlineProvider, cancelExpressiveCardShapeMorph(), cancelExpressiveImageShapeMorph() (+13 more)
+Cohesion: 0.08
+Nodes (22): enableExpressiveChipShapeMorph(), enableExpressiveFabShapeMorph(), animateCardMorph(), applyCornerRadius(), applyImageCornerRadius(), ViewOutlineProvider, cancelExpressiveCardShapeMorph(), cancelExpressiveImageShapeMorph() (+14 more)
 
 ### Community 77 - "SettingsViewTypeManager.kt"
 Cohesion: 0.18
 Nodes (5): ItemType, Material3ActionItemViewHolder, Material3ActionSwitchItemViewHolder, Material3SwitchItemViewHolder, SettingsViewTypeManager
 
-### Community 80 - "GradesConfigDialog.kt"
+### Community 78 - "TimetableDayFragment"
 Cohesion: 0.09
-Nodes (3): setOnSelectedListener(), GradesConfigDialog, Snapshot
+Nodes (4): TimetableDayFragment, mutableLazy(), MutableLazyImpl, UNINITIALIZED_VALUE
 
-### Community 82 - ".onCreate"
-Cohesion: 0.13
-Nodes (4): Signing, AppData, EventType, UIConfig
+### Community 81 - "ConnectedButtonToggleGroup"
+Cohesion: 0.12
+Nodes (3): ConnectedButtonToggleGroup, AnimatorListenerAdapter, CornerSizes
+
+### Community 82 - "r"
+Cohesion: 0.03
+Nodes (13): EdziennikTask, SyncProfileListRequest, ApiTaskAllFinishedEvent, ApiTaskErrorEvent, toBundle(), copyToClipboard(), resolveString(), LessonChangesDialog (+5 more)
 
 ### Community 83 - "WidgetCurrentLessonProvider.kt"
-Cohesion: 0.21
-Nodes (5): pendingIntentFlag(), bellSyncDiffMillis(), todayLessons(), WidgetCurrentLessonProvider, WidgetConfig
+Cohesion: 0.23
+Nodes (3): pendingIntentFlag(), WidgetCurrentLessonProvider, WidgetConfig
 
 ### Community 84 - "LuckyNumberDao"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (3): LuckyNumberDao, LuckyNumber, LuckyNumberFull
 
 ### Community 85 - "TeacherAbsenceDao"
@@ -738,72 +756,60 @@ Cohesion: 0.14
 Nodes (3): TeacherAbsenceDao, TeacherAbsence, TeacherAbsenceFull
 
 ### Community 86 - "ProfileConfig"
-Cohesion: 0.12
-Nodes (14): BaseMigration, ProfileConfigMigration2, ProfileConfigMigration3, ProfileConfigMigration4, ProfileConfigMigration5, ProfileConfigMigration6, Attendance, Grades (+6 more)
+Cohesion: 0.20
+Nodes (13): Timetable, UI, config(), TypeToken, TypeToken, TypeToken, TypeToken, ProfileConfigMigration2 (+5 more)
 
-### Community 87 - "SyncWorker"
-Cohesion: 0.10
-Nodes (7): Outcome, FAILED, NEEDS_USER, RETRY, SUCCESS, SyncWorker, EdziennikCallback
+### Community 87 - "CounterActivity.kt"
+Cohesion: 0.19
+Nodes (4): compareTo(), timeLeft(), timeTill(), CounterActivity
+
+### Community 93 - "Noteable"
+Cohesion: 0.13
+Nodes (3): Noteable, Observer, NoteDetailsBinder
 
 ### Community 94 - "AnnouncementFull"
-Cohesion: 0.17
+Cohesion: 0.21
 Nodes (3): AnnouncementGetRequest, AnnouncementGetEvent, AnnouncementFull
-
-### Community 95 - "DebugFragment.java"
-Cohesion: 0.11
-Nodes (3): filterOutArchived(), DebugFragment, SimpleObj
-
-### Community 97 - "EventDetailsBinder"
-Cohesion: 0.13
-Nodes (3): Observer, EventDetailsBinder, NoteDetailsBinder
 
 ### Community 98 - "RecaptchaDialog"
 Cohesion: 0.09
 Nodes (5): RecaptchaDialog, Callback, Callback, Callback, RecaptchaPromptDialog
 
 ### Community 99 - "JsonObject"
-Cohesion: 0.04
-Nodes (25): PodlasieApiTeachers, VulcanHebeAddressbook2, VulcanHebeAddressbook, VulcanHebeAttendance, VulcanHebeExams, VulcanHebeGrades, VulcanHebeGradeSummary, VulcanHebeHomework (+17 more)
+Cohesion: 0.03
+Nodes (25): VulcanHebeAddressbook2, VulcanHebeAddressbook, VulcanHebeAttendance, VulcanHebeExams, VulcanHebeGrades, VulcanHebeGradeSummary, VulcanHebeHomework, VulcanHebeLuckyNumber (+17 more)
 
-### Community 102 - "BaseDialog.kt"
-Cohesion: 0.10
-Nodes (3): restoreTitleSizeOnConfigurationChanges(), setupPredictiveBackAnimation(), OnBackAnimationCallback
-
-### Community 104 - "Drawable"
+### Community 102 - "DialogExtensions.kt"
 Cohesion: 0.11
-Nodes (3): Drawable, Item, IDrawerProfile
+Nodes (13): allowTallerHeight(), applyPickerDialogStyle(), createIconButton(), DialogArea, findActivity(), getDialogArea(), getScrollableOverflow(), getVisibleTitleTemplate() (+5 more)
 
-### Community 106 - "EventListAdapter"
-Cohesion: 0.12
-Nodes (3): EventListAdapter, EventViewHolder, HomeworkListFragment
+### Community 106 - "Theme"
+Cohesion: 0.10
+Nodes (18): Mode, CLASSIC, DAYNIGHT, FULL, Theme, BLUE, BROWN, DEFAULT (+10 more)
 
 ### Community 107 - "secrets"
 Cohesion: 0.08
 Nodes (24): APK_SERVER_NIGHTLY, APK_SERVER_RELEASE, DB_HOST, DB_NAME, DB_PASS, DB_USER, FIREBASE_APP_ID, FIREBASE_GROUPS_NIGHTLY (+16 more)
 
-### Community 109 - "BaseFragment"
-Cohesion: 0.07
-Nodes (6): registerSafe(), unregisterSafe(), setupMainActivity(), BaseFragment, dispatchCanRefresh(), ProfileManagerFragment
+### Community 109 - "Bundle"
+Cohesion: 0.03
+Nodes (18): ContributorsResponse, Bundle(), registerSafe(), unregisterSafe(), setupMainActivity(), BaseFragment, dispatchCanRefresh(), BehaviourFragment (+10 more)
 
 ### Community 110 - "ArrayExtensions.kt"
 Cohesion: 0.18
 Nodes (4): averageOrNull(), filter(), ifNotEmpty(), toSparseArray()
 
-### Community 111 - "Animation"
-Cohesion: 0.11
-Nodes (7): Anim, Animation, Animation, AnimationListener, AnimationListener, AnimationListener, ResizeAnimation
-
-### Community 112 - "init"
-Cohesion: 0.23
-Nodes (5): attachExpressiveShapeMorph(), SimpleOnItemTouchListener, decideDrawerMode(), init(), SimpleOnItemTouchListener
-
-### Community 113 - "MainActivity"
+### Community 112 - "NavTarget"
 Cohesion: 0.02
-Nodes (53): Shortcut, ShortcutManager, ApiTaskAllFinishedEvent, NavTarget, AGENDA, AGENDA_NEW, ANNOUNCEMENTS, ATTENDANCE (+45 more)
+Nodes (52): Shortcut, ShortcutManager, NavTarget, AGENDA, AGENDA_NEW, ANNOUNCEMENTS, ATTENDANCE, BEHAVIOUR (+44 more)
 
 ### Community 115 - "BaseConfig"
 Cohesion: 0.15
 Nodes (3): BaseConfig, ConfigDao, ConfigEntry
+
+### Community 117 - "MessagesComposeFragment"
+Cohesion: 0.08
+Nodes (4): MessageSendRequest, RecipientListGetRequest, MessagesComposeChipTokenizer, MessagesComposeFragment
 
 ### Community 118 - "inputs"
 Cohesion: 0.09
@@ -813,157 +819,145 @@ Nodes (22): default, type, default, type, build-aab, build-apk, nightly, release
 Cohesion: 0.09
 Nodes (22): with, appId, body_path, clean, distribution, fetch-depth, file, files (+14 more)
 
-### Community 122 - "Grade"
-Cohesion: 0.25
-Nodes (3): MobidziennikApiGrades, Grade, getSemesterStart()
-
-### Community 123 - "WidgetNotificationsFactory.kt"
-Cohesion: 0.11
-Nodes (3): WidgetNotificationsFactory, resolveWidgetTheme(), WidgetThemeColors
-
-### Community 125 - "MessageManager"
-Cohesion: 0.15
-Nodes (3): MessageManager, UIConfig, ItalicSpan
-
-### Community 126 - "Override"
-Cohesion: 0.17
-Nodes (3): notEmptyOrNull(), SeekBar.OnSeekBarChangeListener, ListAdapter
+### Community 122 - "SyncWorker"
+Cohesion: 0.09
+Nodes (6): Outcome, FAILED, NEEDS_USER, RETRY, SUCCESS, SyncWorker
 
 ### Community 129 - "LoginChooserAdapter"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (3): LoginChooserAdapter, ModeViewHolder, RegisterViewHolder
 
-### Community 131 - "EventColorsAdapter"
-Cohesion: 0.16
-Nodes (6): ColorRow, Event, EventColorsAdapter, Quad, Special, ViewHolder
+### Community 131 - "ColorPickerDialog"
+Cohesion: 0.07
+Nodes (6): ColorFamily, ColorPickerDialog, TimetableConfigDialog, SubjectColorsAdapter, ViewHolder, SubjectColorsDialog
 
-### Community 140 - "HtmlParsers"
-Cohesion: 0.13
-Nodes (12): HtmlCalendarEvent, HtmlExam, HtmlFinalGrade, HtmlGrade, HtmlMessage, HtmlMessageRow, HtmlSchoolCalendarRow, HtmlSubjectGrades (+4 more)
+### Community 133 - "ExpandableItemModel"
+Cohesion: 0.14
+Nodes (5): AttendanceSubject, AttendanceTypeGroup, SubjectViewHolder, TypeViewHolder, ExpandableItemModel
 
-### Community 141 - "Librus"
+### Community 138 - "communitymaterial"
+Cohesion: 0.03
+Nodes (23): StudentDuty, after(), join(), consumeLongArg(), getLongOrInt(), hideKeyboard(), resolveAttr(), resolveColor() (+15 more)
+
+### Community 139 - "SzkolnyReceiver.kt"
+Cohesion: 0.18
+Nodes (5): OngoingLessonNotificationManager, SzkolnyReceiver, SyncRequest, ServiceCloseRequest, TaskCancelRequest
+
+### Community 142 - "GradesAdapter"
+Cohesion: 0.11
+Nodes (5): GradesAdapter, SimulatorSnapshot, SimulatorStatSnapshot, GradesSemester, GradesSubject
+
+### Community 145 - "LoginMethod"
 Cohesion: 0.04
-Nodes (22): LibrusApiAnnouncementMarkAsRead, LibrusApiSendJustification, LibrusData, LibrusMessages, LibrusSynergia, TextCallbackHandler, TextCallbackHandler, LibrusMessagesGetAttachment (+14 more)
-
-### Community 142 - "GradesManager"
-Cohesion: 0.11
-Nodes (3): GradesManager, ifNotNull(), GradesAverages
-
-### Community 143 - "GradesAdapter"
-Cohesion: 0.11
-Nodes (3): GradesAdapter, SimulatorSnapshot, SimulatorStatSnapshot
-
-### Community 144 - "TemplateFragment.kt"
-Cohesion: 0.10
-Nodes (5): HomeworkDate, TemplateFragment, TemplateListFragment, TemplateListPageFragment, TemplatePageFragment
+Nodes (23): LibrusLogin, htmlTeacher(), MobidziennikLogin, VulcanLogin, prepareFor(), Data, LoginStore, LoginMethod (+15 more)
 
 ### Community 146 - "ApiResponse"
-Cohesion: 0.10
-Nodes (13): AppUserRequest, Error, ErrorReportRequest, FeedbackMessageRequest, Notification, ServerSyncRequest, User, ApiResponse (+5 more)
+Cohesion: 0.27
+Nodes (3): ApiResponse, Error, SzkolnyService
 
 ### Community 147 - "WebPushBrowserAdapter"
-Cohesion: 0.18
-Nodes (3): ViewHolder, WebPushBrowserAdapter, WebPushFragment
+Cohesion: 0.15
+Nodes (5): Browser, WebPushResponse, ViewHolder, WebPushBrowserAdapter, WebPushFragment
+
+### Community 152 - "BaseMigration"
+Cohesion: 0.15
+Nodes (7): BaseMigration, ProfileConfigMigration4, ProfileConfigMigration5, ProfileConfigMigration6, SchoolType, STANDARD, UNIVERSITY
 
 ### Community 153 - "HtmlData.kt"
-Cohesion: 0.06
-Nodes (20): HtmlAttachment, htmlAttachments(), htmlDate(), htmlDateTimeMillis(), htmlGradeValue(), htmlId(), HtmlListDates, HtmlPlaceholder (+12 more)
+Cohesion: 0.13
+Nodes (13): HtmlAttachment, htmlAttachments(), htmlDate(), htmlDateTimeMillis(), htmlGradeValue(), HtmlListDates, htmlSetClassName(), htmlTeamClass() (+5 more)
+
+### Community 155 - "FeedbackChatAdapter"
+Cohesion: 0.21
+Nodes (3): FeedbackChatAdapter, ReceivedViewHolder, SentViewHolder
 
 ### Community 157 - "SearchViewHolder"
-Cohesion: 0.11
-Nodes (4): SearchField, SearchTextWatcher, onStateChanged(), SearchViewHolder
+Cohesion: 0.15
+Nodes (3): SearchTextWatcher, onStateChanged(), SearchViewHolder
 
 ### Community 158 - "SurveyWebActivity"
 Cohesion: 0.10
 Nodes (4): SurveyOpenRequest, SurveySessionEvent, SurveyWebActivity, WebViewClient
 
-### Community 161 - "EnumExtensions.kt"
-Cohesion: 0.10
-Nodes (18): Mode, CLASSIC, DAYNIGHT, FULL, Theme, BLUE, BROWN, DEFAULT (+10 more)
+### Community 159 - "SettingsUtil"
+Cohesion: 0.13
+Nodes (3): onChange(), OnCalendarDayClickListener, SettingsUtil
 
-### Community 163 - "SettingsAboutCard"
+### Community 161 - ".onCreateViewHolder"
 Cohesion: 0.12
-Nodes (8): SettingsAboutCard, CornerPosition, FIRST, LAST, MIDDLE, SINGLE, ItemCornerPositions, SettingsAboutFragment
+Nodes (4): SimulatorToggleViewHolder, EmptyViewHolder, SemesterViewHolder, SubjectViewHolder
 
-### Community 164 - "Profile"
-Cohesion: 0.03
-Nodes (14): SzkolnyMobidziennikFirebase, SzkolnyVulcanFirebase, ProfileArchiver, EdziennikCallback, ErrorReportTask, IApiTask, MarkAllReadTask, EdziennikCallback (+6 more)
+### Community 163 - "SettingsAboutCard.kt"
+Cohesion: 0.16
+Nodes (3): SettingsAboutCard, SettingsAboutFragment, SettingsCard
 
 ### Community 165 - "env"
 Cohesion: 0.11
 Nodes (18): APK_FILE, APK_SERVER_NIGHTLY, APK_SERVER_RELEASE, DB_HOST, DB_NAME, DB_PASS, DB_USER, DOWNLOAD_URL (+10 more)
 
+### Community 167 - "ColorPickerCustomViews.kt"
+Cohesion: 0.13
+Nodes (3): ColorHueBar, getOutline(), SquareFrameLayout
+
 ### Community 168 - "BuildManager"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (9): BuildManager, InvalidBuildReason, DEBUG, NO_COMMIT_HASH, NO_REMOTE_REPO, OFFICIAL_UNSIGNED, REMOTE_NO_COMMIT, UNSTAGED_CHANGES (+1 more)
 
-### Community 170 - "summarizeDayLessons"
-Cohesion: 0.37
-Nodes (3): DayLessonSummary, summarizeDayLessons(), DayLessonSummaryTest
-
 ### Community 175 - "UserActionRequiredEvent"
-Cohesion: 0.20
+Cohesion: 0.17
 Nodes (8): UserActionCallback, UserActionManager, object@L161, object@L128, Type, OAUTH, RECAPTCHA, UserActionRequiredEvent
 
 ### Community 176 - "WidgetConfigActivity"
 Cohesion: 0.17
 Nodes (3): PreviewRow, WidgetConfigActivity, ViewOutlineProvider
 
-### Community 178 - "MutableLazyImpl"
-Cohesion: 0.24
-Nodes (3): mutableLazy(), MutableLazyImpl, UNINITIALIZED_VALUE
-
-### Community 179 - "Override"
-Cohesion: 0.13
-Nodes (7): Anim, Animation, Animation, Animation.AnimationListener, Animation.AnimationListener, Animation.AnimationListener, ResizeAnimation
+### Community 181 - "EventManager"
+Cohesion: 0.11
+Nodes (3): EventManager, AgendaEvent, AgendaEventRenderer
 
 ### Community 183 - "BundleExtensions.kt"
 Cohesion: 0.18
 Nodes (9): getEnum(), getFloat(), getInt(), getIntOrNull(), getLong(), getString(), putEnum(), set() (+1 more)
 
 ### Community 184 - "GenerateBlockTimetableDialog"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (5): TimetableImageFormat, PNG, WEBP, ExportRequest, GenerateBlockTimetableDialog
 
 ### Community 186 - "RegisterAvailabilityStatus"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (7): AvailabilityManager, Error, Type, API_ERROR, NO_API_ACCESS, NOT_AVAILABLE, RegisterAvailabilityStatus
 
-### Community 187 - ".getItems"
-Cohesion: 0.19
-Nodes (3): SettingsRegisterCard, SettingsCard, SettingsRegisterFragment
-
-### Community 188 - "NoteDetailsDialog"
-Cohesion: 0.11
-Nodes (3): Noteable, overlayBackgroundColor(), NoteDetailsDialog
+### Community 187 - "AttendanceFull"
+Cohesion: 0.06
+Nodes (11): AttendanceManager, AttendanceFull, startCoroutineTimer(), takeValue(), asBoldSpannable(), asItalicSpannable(), asStrikethroughSpannable(), asUnderlineSpannable() (+3 more)
 
 ### Community 190 - "with"
 Cohesion: 0.12
 Nodes (15): name, secrets, uses, with, jobs, build, name, tags (+7 more)
 
 ### Community 191 - "LoginInfo"
-Cohesion: 0.17
-Nodes (11): BaseCredential, CaseMode, LOWER_CASE, UNCHANGED, UPPER_CASE, FormCheckbox, FormField, LoginInfo (+3 more)
+Cohesion: 0.10
+Nodes (14): BaseCredential, CaseMode, LOWER_CASE, UNCHANGED, UPPER_CASE, FormCheckbox, FormField, LoginInfo (+6 more)
 
-### Community 193 - "OAuthLoginActivity.kt"
-Cohesion: 0.23
-Nodes (3): OAuthLoginActivity, WebViewClient, OAuthLoginResult
+### Community 199 - "MainActivity"
+Cohesion: 0.04
+Nodes (7): ProfileListEmptyEvent, RegisterAvailabilityEvent, hasFeature(), hasUIFeature(), MainActivity, OnBackPressedCallback, ProfileConfigDialog
 
-### Community 195 - "GradeFull"
-Cohesion: 0.17
-Nodes (3): GradeFull, GradesSemester, GradesSubject
+### Community 203 - "LibrusSynergiaSession.kt"
+Cohesion: 0.18
+Nodes (10): classifySynergiaErrorPage(), exchangeSynergiaToken(), TextCallbackHandler, refreshSynergiaSession(), JsonCallbackHandler, SynergiaPageIssue, ACCESS_DENIED, MAINTENANCE (+2 more)
 
-### Community 203 - "HomeNotesCard"
-Cohesion: 0.11
-Nodes (4): HomeNotesCard, NoteCategoryViewHolder, NoteListAdapter, NoteViewHolder
-
-### Community 205 - "App"
+### Community 205 - "ViewExtensions.kt"
 Cohesion: 0.07
-Nodes (16): App, NoteManager, concat(), join(), dismissWithAnimation(), toDrawable(), asBoldSpannable(), asColoredSpannable() (+8 more)
+Nodes (15): addExpressiveTouchCallback(), addOnPageSelectedListener(), OnPageChangeListener, appendView(), detachToastHint(), findParentById(), getTextPosition(), isViewAndChildrenEnabled() (+7 more)
 
 ### Community 206 - "steps"
 Cohesion: 0.13
 Nodes (14): runs-on, steps, jobs, build, name, permissions, contents, id (+6 more)
+
+### Community 208 - "AttachmentsView"
+Cohesion: 0.20
+Nodes (3): AttachmentGetRequest, hmacSHA1(), AttachmentsView
 
 ### Community 210 - "LessonRange"
 Cohesion: 0.23
@@ -973,233 +967,213 @@ Nodes (3): findExtraLessonNumber(), LessonRangeDao, LessonRange
 Cohesion: 0.14
 Nodes (14): Color, BLACK, BLUE, BROWN, DARK_BLUE, GREEN, GREY, NONE (+6 more)
 
-### Community 214 - "AttendanceFull"
-Cohesion: 0.05
-Nodes (12): AttendanceFull, AttendanceAdapter, AttendanceListFragment, AttendanceDayRange, AttendanceMonth, AttendanceSubject, AttendanceTypeGroup, AttendanceViewHolder (+4 more)
-
-### Community 215 - "AttachmentAdapter"
+### Community 213 - "BaseDialog.kt"
 Cohesion: 0.09
-Nodes (5): AttachmentGetRequest, hmacSHA1(), AttachmentAdapter, ViewHolder, AttachmentsView
+Nodes (3): restoreTitleSizeOnConfigurationChanges(), setupPredictiveBackAnimation(), OnBackAnimationCallback
 
-### Community 217 - "ContributorsAdapter.kt"
-Cohesion: 0.16
-Nodes (4): ContributorsResponse, Item, ContributorsAdapter, ViewHolder
-
-### Community 221 - "LibrusExcuse"
-Cohesion: 0.27
-Nodes (3): toLibrusExcuse(), ExcuseSentEvent, LibrusExcuse
+### Community 214 - "HtmlModels.kt"
+Cohesion: 0.24
+Nodes (10): HtmlCalendarEvent, HtmlExam, HtmlGrade, HtmlMessage, HtmlMessageRow, HtmlSchoolCalendarRow, HtmlSubjectGrades, HtmlTimetable (+2 more)
 
 ### Community 223 - "build"
 Cohesion: 0.14
 Nodes (13): name, secrets, uses, with, jobs, build, name, branches (+5 more)
 
-### Community 228 - "MobidziennikLoginForm"
-Cohesion: 0.27
-Nodes (3): MobidziennikLoginForm, TextCallbackHandler, TextCallbackHandler
+### Community 225 - "CheckableImageView"
+Cohesion: 0.23
+Nodes (3): setOnSelectedListener(), CheckableImageView, OnCheckedChangeListener
 
-### Community 229 - "LessonTopicDao"
-Cohesion: 0.17
-Nodes (4): LessonTopicDao, LessonTopic, groupLessonTopics(), LessonTopicDay
+### Community 226 - "QrScannerDialog"
+Cohesion: 0.08
+Nodes (6): ViewDialog, BellSyncLayout, QrScannerDialog, LinearLayout, BarcodeCallback, TimetablePagerLayout
 
-### Community 233 - "Intent"
+### Community 229 - "LessonTopic"
+Cohesion: 0.21
+Nodes (5): LessonTopic, groupLessonTopics(), Holder, LessonTopicAdapter, LessonTopicDay
+
+### Community 230 - "EventListAdapter"
 Cohesion: 0.10
-Nodes (8): OngoingLessonNotificationManager, SzkolnyReceiver, ServiceCloseRequest, TaskCancelRequest, Intent(), putExtras(), WidgetNotificationsService, UpdateDownloaderService
+Nodes (3): EventListAdapter, EventViewHolder, HomeworkListFragment
+
+### Community 233 - "VulcanFirstLogin.kt"
+Cohesion: 0.11
+Nodes (6): VulcanWebMain, TextCallbackHandler, TextCallbackHandler, TextCallbackHandler, CufsCertificate, VulcanLoginWebMain
+
+### Community 237 - "init"
+Cohesion: 0.36
+Nodes (3): attachExpressiveShapeMorph(), SimpleOnItemTouchListener, SimpleOnItemTouchListener
 
 ### Community 241 - "AgendaEventGroup"
 Cohesion: 0.23
 Nodes (3): Group, AgendaEventGroup, AgendaEventGroupRenderer
 
-### Community 242 - "EventFull"
-Cohesion: 0.04
-Nodes (13): EventGetRequest, MessageGetRequest, LibrusSynergiaGetMessage, MobidziennikData, MobidziennikHtmlGetHomework, MobidziennikHtmlGetMessage, Mobidziennik, EdziennikCallback (+5 more)
+### Community 242 - "DataMobidziennik"
+Cohesion: 0.03
+Nodes (67): MobidziennikApi2Main, MobidziennikApi, MobidziennikApiAttendance, MobidziennikApiDates, MobidziennikApiEvents, MobidziennikApiGradeCategories, MobidziennikApiHomework, MobidziennikApiLessons (+59 more)
 
 ### Community 244 - "FeedbackMessage"
-Cohesion: 0.07
-Nodes (9): FeedbackMessageEvent, FeedbackMessageResponse, FeedbackMessageDao, FeedbackMessage, WithCount, FeedbackChatAdapter, ReceivedViewHolder, SentViewHolder (+1 more)
+Cohesion: 0.17
+Nodes (5): FeedbackMessageEvent, FeedbackMessageResponse, FeedbackMessageDao, FeedbackMessage, WithCount
 
 ### Community 246 - "RecaptchaActivity.kt"
-Cohesion: 0.16
+Cohesion: 0.13
 Nodes (4): CaptchaCallbackInterface, RecaptchaActivity, CaptchaCallbackInterface, RecaptchaResult
 
-### Community 247 - "MiscExtensions.kt"
-Cohesion: 0.10
-Nodes (4): LoggingManager, hasSet(), ignore(), observeOnce()
-
-### Community 248 - "LoginQrDecoder"
-Cohesion: 0.17
-Nodes (3): LoginLibrusQrDecoder, LoginQrDecoder, LoginVulcanQrDecoder
+### Community 247 - "view"
+Cohesion: 0.04
+Nodes (10): SzkolnyTask, putExtras(), ignore(), observeOnce(), pendingIntentMutable(), IconicsMaterialButton, bellSyncDiffMillis(), todayLessons() (+2 more)
 
 ### Community 250 - "LoginSummaryAdapter"
 Cohesion: 0.20
 Nodes (3): Item, LoginSummaryAdapter, ViewHolder
 
-### Community 252 - "MobidziennikWebTimetable"
-Cohesion: 0.24
-Nodes (3): MobidziennikLuckyNumberExtractor, MobidziennikWebAttendance, MobidziennikWebTimetable
+### Community 251 - "LoginMode"
+Cohesion: 0.15
+Nodes (12): LoginMode, DEMO, LIBRUS_EMAIL, LIBRUS_JST, LIBRUS_SYNERGIA, MOBIDZIENNIK_FORM, MOBIDZIENNIK_WEB, PODLASIE_API (+4 more)
 
 ### Community 254 - "aes.c"
 Cohesion: 0.31
 Nodes (10): crowded(), death(), hot(), numerous(), please(), punishment(), scale(), stoprightnow() (+2 more)
 
-### Community 260 - "HomeConfigDialog"
-Cohesion: 0.11
-Nodes (3): HomeConfigDialog, HomeCardModel, HomeCardsDialog
+### Community 259 - "EventColorsAdapter"
+Cohesion: 0.16
+Nodes (6): ColorRow, Event, EventColorsAdapter, Quad, Special, ViewHolder
 
-### Community 262 - "moveButtonsToTitleWhenSpaceLimited"
-Cohesion: 0.42
-Nodes (6): createIconButton(), getVisibleTitleTemplate(), isDialogSpaceLimited(), moveButtonsToTitleWhenSpaceLimited(), updateMessageBottomSpacing(), useCloseIconWhenSpaceLimited()
+### Community 261 - "Icon"
+Cohesion: 0.11
+Nodes (10): Icon, nav_dots_vertical, nav_menu, nav_sort_ascending, nav_sort_descending, NavLibFont, ViewHolder, NavMenuBarBase (+2 more)
+
+### Community 262 - "LibrusExcuse"
+Cohesion: 0.31
+Nodes (3): toLibrusExcuse(), ExcuseSentEvent, LibrusExcuse
 
 ### Community 263 - "ProfileBackupManager"
-Cohesion: 0.12
-Nodes (4): Migration92, ColumnSchema, ProfileBackupManager, TableSchema
+Cohesion: 0.33
+Nodes (3): ColumnSchema, ProfileBackupManager, TableSchema
+
+### Community 264 - "EventFull"
+Cohesion: 0.03
+Nodes (21): DownloadAttachment, LibrusMessagesGetMessage, LibrusSynergiaGetHomework, LibrusSynergiaGetMessage, getRecipientId(), MobidziennikHtmlFirstLogin, MobidziennikHtmlGetHomework, MobidziennikHtmlGetMessage (+13 more)
 
 ### Community 267 - "NoteManager.kt"
-Cohesion: 0.10
+Cohesion: 0.13
 Nodes (12): OwnerType, ANNOUNCEMENT, ATTENDANCE, BEHAVIOR, DAY, EVENT, EVENT_SUBJECT, GRADE (+4 more)
 
-### Community 270 - "DialogExtensions.kt"
-Cohesion: 0.03
-Nodes (22): StudentDuty, allowTallerHeight(), DialogArea, findActivity(), getDialogArea(), getScrollableOverflow(), showTaller(), resolveAttr() (+14 more)
+### Community 269 - "BetterHtml"
+Cohesion: 0.12
+Nodes (4): ChangelogDialog, MessageInfo, MessagesUtils, BetterHtml
 
-### Community 275 - "QrScannerDialog"
-Cohesion: 0.11
-Nodes (3): ViewDialog, QrScannerDialog, BarcodeCallback
+### Community 271 - "OAuthLoginActivity.kt"
+Cohesion: 0.23
+Nodes (3): OAuthLoginActivity, WebViewClient, OAuthLoginResult
 
 ### Community 276 - "render.py"
 Cohesion: 0.14
 Nodes (9): find_icon_font(), find_text_fonts(), load_font(), main(), render_previews(), card(), icon(), rect() (+1 more)
 
-### Community 278 - "SettingsAboutCard.kt"
-Cohesion: 0.05
-Nodes (6): after(), ChangelogDialog, AgendaConfigDialog, TimetableConfigDialog, EventColorsDialog, BetterHtml
+### Community 278 - "MessagesComposeChipCreator.kt"
+Cohesion: 0.13
+Nodes (3): toColorStateList(), MessagesComposeChipCreator, elevateSurface()
 
 ### Community 282 - ".fromHtml"
-Cohesion: 0.13
-Nodes (4): getWordBounds(), SuperscriptSizeSpan, UnderlineCustomSpan, blendColors()
-
-### Community 293 - ".onCreateViewHolder"
-Cohesion: 0.16
-Nodes (4): SimulatorToggleViewHolder, GradesEmpty, EmptyViewHolder, SubjectViewHolder
-
-### Community 296 - "LibrusApiExtraTimetables.kt"
-Cohesion: 0.09
-Nodes (18): createLibrusExcusePayload(), get(), getBoolean(), getChar(), getEnum(), getFloat(), getInt(), getJsonArray() (+10 more)
-
-### Community 297 - ".handleSwipeUpToOpen"
-Cohesion: 0.20
-Nodes (3): OnGestureListener, onSlide(), onStateChanged()
+Cohesion: 0.18
+Nodes (4): BoldSpan, ItalicSpan, UnderlineCustomSpan, blendColors()
 
 ### Community 300 - "SettingsSyncCard.kt"
+Cohesion: 0.09
+Nodes (5): getSyncInterval(), QuietHoursConfigDialog, SyncIntervalDialog, SettingsSyncCard, SettingsSyncFragment
+
+### Community 311 - "ItemCornerPositions"
+Cohesion: 0.24
+Nodes (6): CornerPosition, FIRST, LAST, MIDDLE, SINGLE, ItemCornerPositions
+
+### Community 316 - "Update"
 Cohesion: 0.07
-Nodes (5): NotificationFilterDialog, QuietHoursConfigDialog, SyncIntervalDialog, SettingsSyncCard, SettingsSyncFragment
-
-### Community 311 - "LibrusSynergiaSession.kt"
-Cohesion: 0.18
-Nodes (10): classifySynergiaErrorPage(), exchangeSynergiaToken(), TextCallbackHandler, refreshSynergiaSession(), JsonCallbackHandler, SynergiaPageIssue, ACCESS_DENIED, MAINTENANCE (+2 more)
-
-### Community 316 - "NavDrawer.kt"
-Cohesion: 0.03
-Nodes (8): setupLoginActivity(), IconicsMaterialButton, applyPillTabBackground(), FeedbackActivity, GradeView, LoginActivity, fixedDrawerAvailable(), onMenuButtonClick()
-
-### Community 322 - "JsonArrayViewHolder.kt"
-Cohesion: 0.22
-Nodes (3): LabJsonArray, JsonArrayViewHolder, ExpandableItemModel
-
-### Community 325 - "Icon"
-Cohesion: 0.23
-Nodes (6): Icon, nav_dots_vertical, nav_menu, nav_sort_ascending, nav_sort_descending, NavLibFont
-
-### Community 329 - "timber"
-Cohesion: 0.04
-Nodes (10): WorkerUtils, DownloadAttachment, finish(), LibrusLoginMessages, MobidziennikApi2Main, MobidziennikLoginApi2, JsonCallbackHandler, isMobidziennikLoginPage() (+2 more)
+Nodes (7): UpdateManager, UpdateStateEvent, Update, UpdateAvailableDialog, UpdateProgressDialog, DownloadProgressReceiver, UpdateDownloaderService
 
 ### Community 331 - "ReflectionExtensions.kt"
 Cohesion: 0.40
 Nodes (3): getDeclaredField(), invokeDeclaredMethod(), setDeclaredField()
 
-### Community 335 - "StyledTextDialog.kt"
-Cohesion: 0.11
-Nodes (3): StyledTextDialog, MessagesComposeChipTokenizer, DefaultTextStyles
-
-### Community 348 - "NotificationType"
-Cohesion: 0.06
-Nodes (25): SzkolnyAppFirebase, PostNotifications, Notification, NotificationType, ANNOUNCEMENT, ATTENDANCE, AUTO_ARCHIVING, ERROR (+17 more)
-
 ### Community 350 - "android.widget.TextView"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (7): BetterLinkMovementMethod, LongPressTimer.OnTimerReachedListener, ClickableSpanWithText, LongPressTimer, OnLinkClickListener, OnLinkLongClickListener, OnTimerReachedListener
 
-### Community 353 - "LinearLayout"
-Cohesion: 0.16
-Nodes (4): NumberStepperView, BellSyncLayout, LinearLayout, TimetablePagerLayout
-
-### Community 354 - "MessagesComposeChipCreator.kt"
-Cohesion: 0.13
-Nodes (3): toColorStateList(), MessagesComposeChipCreator, elevateSurface()
+### Community 354 - "LabJsonObject"
+Cohesion: 0.17
+Nodes (3): LabJsonObject, JsonSubObjectViewHolder, BindableViewHolder
 
 ### Community 358 - "Status"
 Cohesion: 0.40
 Nodes (5): Status, ACCEPT, REJECT, SEND, UNKNOWN
 
 ### Community 369 - ".buildDatabase"
-Cohesion: 0.16
-Nodes (3): Migration100, Migration46, Migration97
+Cohesion: 0.09
+Nodes (6): Migration15, Migration16, Migration67, Migration81, Migration96, Migration98
 
 ### Community 376 - "TextExtensions.kt"
 Cohesion: 0.09
-Nodes (14): appendSpan(), appendText(), asSpannable(), changeStringCase(), cleanDiacritics(), fromQueryString(), getShortName(), replaceSpan() (+6 more)
+Nodes (15): appendSpan(), appendText(), asSpannable(), changeStringCase(), cleanDiacritics(), fromQueryString(), getShortName(), getWordBounds() (+7 more)
 
-### Community 383 - "Bundle"
-Cohesion: 0.04
-Nodes (19): EdziennikTask, SyncRequest, ApiTaskErrorEvent, Bundle(), hideKeyboard(), toBundle(), takeValue(), copyToClipboard() (+11 more)
+### Community 380 - "NotificationType"
+Cohesion: 0.07
+Nodes (24): Channel, NotificationManager, NotificationType, ANNOUNCEMENT, ATTENDANCE, AUTO_ARCHIVING, ERROR, EVENT (+16 more)
 
-### Community 398 - ".onCreate"
-Cohesion: 0.08
-Nodes (4): ProfileListEmptyEvent, OnBackPressedCallback, SyncViewListDialog, BigNightUtil
+### Community 393 - "SimpleDialog"
+Cohesion: 0.07
+Nodes (3): showStudentDutyDetails(), SimpleDialog, RegistrationConfigDialog
 
 ### Community 401 - "WeekDaysAdapter"
 Cohesion: 0.19
 Nodes (3): ViewHolder, WeekDayPill, WeekDaysAdapter
 
-### Community 410 - "HebeFilterType"
+### Community 402 - "MiniDrawerSliderView"
 Cohesion: 0.33
-Nodes (5): HebeFilterType, BY_MESSAGEBOX, BY_PERIOD, BY_PERSON, BY_PUPIL
+Nodes (3): MiniDrawerSliderView, OnPostBindViewListener, setItems()
 
-### Community 417 - "Event"
-Cohesion: 0.08
-Nodes (5): MobidziennikHtmlAttendance, Attendance, Event, Keepable, Message
+### Community 408 - "NavBottomSheet.kt"
+Cohesion: 0.14
+Nodes (7): CornerPosition, FIRST, LAST, MIDDLE, SINGLE, onSlide(), onStateChanged()
+
+### Community 418 - "Type"
+Cohesion: 0.33
+Nodes (6): Type, BETA, DEV, NIGHTLY, RC, RELEASE
+
+### Community 433 - ".onCreate"
+Cohesion: 0.13
+Nodes (4): Signing, AppData, EventType, UIConfig
 
 ### Community 437 - "release-firebase"
 Cohesion: 0.67
 Nodes (3): release-firebase, default, type
 
-### Community 468 - "CornerPosition"
-Cohesion: 0.33
-Nodes (5): CornerPosition, FIRST, LAST, MIDDLE, SINGLE
+### Community 456 - "ServerSyncRequest"
+Cohesion: 0.40
+Nodes (3): Notification, ServerSyncRequest, User
 
-### Community 481 - ".generateMiniDrawerItem"
-Cohesion: 0.33
-Nodes (3): MiniDrawerSliderView, OnPostBindViewListener, setItems()
+### Community 474 - "RecyclerView"
+Cohesion: 0.16
+Nodes (4): SimpleOnItemTouchListener, SimpleOnGestureListener, SimpleOnItemTouchListener, OnScrollListener
 
 ## Knowledge Gaps
 - **236 isolated node(s):** `NOT_AVAILABLE`, `API_ERROR`, `NO_API_ACCESS`, `NO_REMOTE_REPO`, `NO_COMMIT_HASH` (+231 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 1971 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **309 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 1977 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **335 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppDb` connect `AppDb` to `EndpointTimer`, `ConverterEnums`, `SubjectDropdown`, `ProfileBackupManager`, `StudentDutyDao`, `Data`, `AttendanceType`, `TeacherDropdown`, `androidx.room.Query`, `ConverterListString.kt`, `DialogExtensions.kt`, `index`, `NoticeType`, `TeamDropdown`, `Note`, `NotificationDao`, `Teacher`, `Profile`, `TeacherAbsenceType`, `TimetableDao`, `LibrusExcuseDao`, `LibrusSurvey`, `Lesson`, `TimetableManual`, `ConverterListLong.kt`, `Time`, `LabPageFragment.kt`, `LoginEggsFragment.kt`, `GradeDao`, `EventDao`, `TimeDropdown`, `EventTypeDropdown`, `LogEntry`, `NoticeDao`, `timber`, `App`, `App.kt`, `.onCreate`, `LessonRange`, `LuckyNumberDao`, `TeacherAbsenceDao`, `ProfileConfig`, `MessageDao`, `.select`, `LibrusExcuse`, `AttendanceDao`, `AnnouncementDao`, `LessonTopicDao`, `.buildDatabase`, `BaseConfig`, `EventTypeDao`, `FeedbackMessage`, `Classroom`, `Grade`, `Bundle`?**
-  _High betweenness centrality (0.183) - this node is a cross-community bridge._
+- **Why does `AppDb` connect `AppDb` to `EndpointTimer`, `App`, `LessonFull`, `Profile`, `TeacherDropdown`, `LibrusExcuse`, `ConverterListString.kt`, `StudentDutyDao`, `AttendanceType`, `communitymaterial`, `ProfileBackupManager`, `androidx.room.Query`, `LoginMethod`, `NoticeType`, `TeamDropdown`, `EventTypeDropdown`, `BaseMigration`, `Grade`, `Note`, `NotificationDao`, `Teacher`, `Subject`, `TeacherAbsenceType`, `ConverterTime`, `TimetableDao`, `LibrusExcuseDao`, `LibrusSurvey`, `Profile`, `.onCreate`, `TimetableManual`, `LoginEggsFragment.kt`, `GradeDao`, `EventDao`, `TimeDropdown`, `SubjectDropdown`, `LogEntry`, `NoticeDao`, `TeacherDao`, `App.kt`, `LessonRange`, `r`, `LuckyNumberDao`, `TeacherAbsenceDao`, `MessageDao`, `.select`, `JsonObject`, `AttendanceDao`, `AnnouncementDao`, `LessonTopic`, `LessonTopicDao`, `.buildDatabase`, `LoginMode`, `BaseConfig`, `EventTypeDao`, `FeedbackMessage`, `Classroom`?**
+  _High betweenness centrality (0.164) - this node is a cross-community bridge._
 - **What connects `NOT_AVAILABLE`, `API_ERROR`, `NO_API_ACCESS` to the rest of the system?**
   _236 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `LessonChangesEvent` be split into smaller, more focused modules?**
+  _Cohesion score 0.11462450592885376 - nodes in this community are weakly interconnected._
+- **Why does `App` connect `App` to `ProfileExtensions.kt`, `Profile`, `DataLibrus`, `AttendanceAdapter`, `TextStylingManager.kt`, `UsosApi`, `currentTimeUnix`, `GradesManager`, `NoteListAdapter`, `LabJsonAdapter`, `LoginSyncFragment.kt`, `BaseSettingsFragment`, `AgendaFragmentDefault`, `WidgetNotificationsProvider.kt`, `TimetableDao`, `Notification`, `Intent`, `LoginProgressFragment.kt`, `LoginEggsFragment.kt`, `ApiService.kt`, `AppDb`, `GradeDao`, `SzkolnyApi`, `EventDao`, `AgendaNewAdapter`, `ApiError`, `SzkolnyApi.kt`, `NoticeDao`, `JsonArrayViewHolder`, `Config`, `App.kt`, `GradesConfigDialog.kt`, `r`, `WidgetCurrentLessonProvider.kt`, `LuckyNumberDao`, `TeacherAbsenceDao`, `CounterActivity.kt`, `DumbCookieJar`, `MessageDao`, `WidgetTimetableProvider.kt`, `Noteable`, `JsonObject`, `AttendanceDao`, `AnnouncementDao`, `WidgetLuckyNumberProvider.kt`, `Bundle`, `EdziennikNotification`, `NavTarget`, `BaseConfig`, `SyncWorker`, `WidgetNotificationsFactory.kt`, `MessageManager`, `LoginFormFragment`, `LoginChooserAdapter`, `ExpandableItemModel`, `communitymaterial`, `SzkolnyReceiver.kt`, `Librus`, `LoginMethod`, `UiManager.kt`, `LoginPlatformAdapter`, `MessagesAdapter`, `.onCreateViewHolder`, `SettingsAboutCard.kt`, `ProfileInformationFragment.kt`, `BuildManager`, `PermissionManager.kt`, `UserActionRequiredEvent`, `GradeFull`, `ExcuseListAdapter`, `EventManager`, `LoginChooserFragment.kt`, `RegisterAvailabilityStatus`, `AttendanceFull`, `Notifications`, `MainActivity`, `.onCreate`, `LoginSummaryFragment.kt`, `BaseDialog.kt`, `TemplateAdapter`, `Demo`, `EventListAdapter`, `LoginPrizeFragment.kt`, `VulcanFirstLogin.kt`, `MarkAllReadTask`, `DataMobidziennik`, `view`, `EventFull`, `BetterHtml`, `LoginPlatformListFragment.kt`, `LoginFinishFragment.kt`, `FirebaseManager.kt`, `UnknownSubjectViewHolder`, `StatsViewHolder`, `SettingsSyncCard.kt`, `ActivityLifecycleCallbacks`, `Update`, `StyledTextDialog.kt`, `LabJsonObject`, `TimetableManager`, `HomeCardsDialog.kt`, `NotificationType`, `SimpleDialog`, `Profile.kt`, `MyFirebaseService.kt`, `.onCreate`, `WorkerUtils.kt`?**
+  _High betweenness centrality (0.161) - this node is a cross-community bridge._
+- **Should `App` be split into smaller, more focused modules?**
+  _Cohesion score 0.046606193306224585 - nodes in this community are weakly interconnected._
+- **Why does `Profile` connect `Profile` to `App`, `ProfileExtensions.kt`, `DataLibrus`, `EventFull`, `SimpleDialog`, `communitymaterial`, `UsosApi`, `Librus`, `currentTimeUnix`, `Profile.kt`, `LoginMethod`, `FeatureType`, `MainActivityRequestHandler.kt`, `LoginSyncFragment.kt`, `SyncViewListDialog`, `SettingsUtil`, `Override`, `Teacher`, `ProfileInformationFragment.kt`, `DataPodlasie`, `Notification`, `Profile`, `.onCreate`, `ApiService.kt`, `RegisterAvailabilityStatus`, `AppDb`, `SzkolnyApi`, `ApiError`, `Notifications`, `MobidziennikHtmlAttendance`, `MainActivity`, `ProfilesDialog`, `DataExtensions.kt`, `NoteEditorDialog`, `App.kt`, `r`, `AnnouncementDetailsDialog`, `EventManualDialog`, `JsonObject`, `Demo`, `LoginSummaryAdapter`, `MarkAllReadTask`, `NavTarget`, `DataMobidziennik`, `EventTypeDao`, `view`, `SyncWorker`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `ProfileExtensions.kt` be split into smaller, more focused modules?**
   _Cohesion score 0.09475806451612903 - nodes in this community are weakly interconnected._
-- **Why does `App` connect `App` to `ProfileExtensions.kt`, `Profile`, `DataLibrus`, `VulcanWebMain`, `LabJsonAdapter`, `Data`, `TextStylingManager.kt`, `UsosApi`, `currentTimeUnix`, `HomeTimetableCard.kt`, `FeatureType`, `DataPodlasie`, `LoginSyncFragment.kt`, `BaseSettingsFragment`, `AgendaFragmentDefault`, `ApiError`, `WidgetUpdater.kt`, `date`, `TimetableDao`, `Intent`, `LabPageFragment.kt`, `LoginFormFragment`, `LoginChooserFragment.kt`, `LoginEggsFragment.kt`, `AppDb`, `GradeDao`, `SzkolnyApi`, `EventDao`, `AgendaNewAdapter`, `SzkolnyApi.kt`, `NoticeDao`, `MessagesUtils.kt`, `Config`, `Update`, `App.kt`, `GradesConfigDialog.kt`, `.onCreate`, `WidgetCurrentLessonProvider.kt`, `LuckyNumberDao`, `TeacherAbsenceDao`, `SyncWorker`, `DumbCookieJar`, `MessageDao`, `WidgetTimetableProvider.kt`, `EventDetailsBinder`, `JsonObject`, `AttendanceDao`, `AnnouncementDao`, `BaseDialog.kt`, `WidgetLuckyNumberProvider.kt`, `EventListAdapter`, `BaseFragment`, `MainActivity`, `BaseConfig`, `WidgetNotificationsFactory.kt`, `MessageManager`, `LoginChooserAdapter`, `Librus`, `GradesManager`, `UiManager.kt`, `LoginPlatformAdapter`, `EdziennikNotification`, `MessagesAdapter`, `Profile`, `BuildManager`, `PermissionManager.kt`, `UserActionRequiredEvent`, `ExcuseListAdapter`, `EventManager`, `RegisterAvailabilityStatus`, `.getItems`, `Notifications`, `Vulcan`, `LoginSummaryFragment.kt`, `HomeNotesCard`, `AttendanceFull`, `TemplateAdapter`, `Intent`, `EventFull`, `LoginPrizeFragment.kt`, `MiscExtensions.kt`, `LoginSyncErrorFragment.kt`, `RegistrationConfigDialog`, `StatsViewHolder`, `DialogExtensions.kt`, `EventManager`, `LoginPlatformListFragment.kt`, `SettingsAboutCard.kt`, `LoginFinishFragment.kt`, `FirebaseManager.kt`, `UnknownSubjectViewHolder`, `.onCreateViewHolder`, `TimetableManager`, `LibrusApiExtraTimetables.kt`, `TimetableDayFragment.kt`, `SettingsSyncCard.kt`, `LessonDialogActivity.kt`, `HomeAnnouncementsCard`, `NavDrawer.kt`, `JsonArrayViewHolder.kt`, `timber`, `StyledTextDialog.kt`, `GradeViewHolder`, `NotificationManager`, `NotificationType`, `Bundle`, `HomeCardsDialog.kt`, `SimpleDialog`, `UpdateWorker.kt`, `SemesterViewHolder`?**
-  _High betweenness centrality (0.175) - this node is a cross-community bridge._
-- **Should `LessonFull` be split into smaller, more focused modules?**
-  _Cohesion score 0.10317460317460317 - nodes in this community are weakly interconnected._
-- **Why does `Profile` connect `Profile` to `ProfileExtensions.kt`, `Profile`, `DataLibrus`, `RegistrationConfigDialog`, `ProfileConfigDialog`, `Data`, `UsosApi`, `Librus`, `currentTimeUnix`, `.onCreate`, `DialogExtensions.kt`, `HomeTimetableCard.kt`, `FeatureType`, `DataPodlasie`, `MainActivityRequestHandler.kt`, `LoginSyncFragment.kt`, `SettingsAboutCard.kt`, `ApiError`, `SettingsUtil`, `Event`, `date`, `StudentNumberDialog`, `Intent`, `HomeAnnouncementsCard`, `AppDb`, `DataExtensions.kt`, `SzkolnyApi`, `Notifications`, `Vulcan`, `NoteEditorDialog`, `ProfilesDialog`, `timber`, `HomeNotesCard`, `App`, `App.kt`, `.onCreate`, `AnnouncementDetailsDialog`, `EventManualDialog`, `NotificationType`, `JsonObject`, `Drawable`, `MainActivity`, `EventFull`, `EventTypeDao`, `LoginSummaryAdapter`, `Bundle`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **Should `Profile` be split into smaller, more focused modules?**
-  _Cohesion score 0.03893178893178893 - nodes in this community are weakly interconnected._

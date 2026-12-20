@@ -26,12 +26,14 @@ import pl.szczodrzynski.edziennik.data.enums.LoginType
 import pl.szczodrzynski.edziennik.data.enums.MetadataType
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
 import pl.szczodrzynski.edziennik.databinding.FragmentAnnouncementsBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.copyToClipboard
 import pl.szczodrzynski.edziennik.ext.enableExpressiveCardShapeMorph
 import pl.szczodrzynski.edziennik.ext.hideKeyboard
 import pl.szczodrzynski.edziennik.ext.enableExpressiveShapeMorph
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.toDrawable
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.messages.MessagesUtils
 import pl.szczodrzynski.edziennik.ui.notes.setupNotesButton
@@ -94,8 +96,11 @@ class AnnouncementsFragment : BaseFragment<FragmentAnnouncementsBinding, MainAct
     }
 
     private var adapter: AnnouncementsAdapter? = null
+    private val itemHighlighter = ItemHighlighter()
+    private var pendingHighlightAnnouncementId: Long? = null
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        pendingHighlightAnnouncementId = arguments.consumeLongArg("announcementId")
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, detailBackCallback)
 
         val barColor = R.attr.colorSurface.resolveAttr(activity)
@@ -114,6 +119,7 @@ class AnnouncementsFragment : BaseFragment<FragmentAnnouncementsBinding, MainAct
         if (savedInstanceState != null && savedInstanceState.containsKey("selectedAnnouncementId")) {
             selectedAnnouncementId = savedInstanceState.getLong("selectedAnnouncementId")
         }
+        val initialSearchText = savedInstanceState?.getString("searchText")
 
         adapter = AnnouncementsAdapter(activity) { _, announcement ->
             activity.hideKeyboard()
@@ -147,8 +153,25 @@ class AnnouncementsFragment : BaseFragment<FragmentAnnouncementsBinding, MainAct
                 b.announcementsView.isVisible = false
                 b.announcementsNoData.isVisible = true
             } else {
-                adapter?.setAllItems(announcements, null, true)
-                adapter?.filter?.filter("")
+                val currentAdapter = adapter
+                currentAdapter?.setAllItems(announcements, initialSearchText, true)
+                currentAdapter?.getSearchField()?.applyTo(currentAdapter) {
+                    if (!isAdded || view == null) return@applyTo
+                    val targetId = pendingHighlightAnnouncementId ?: return@applyTo
+                    val targetPos = (currentAdapter.items as List<*>).indexOfFirst {
+                        it is AnnouncementFull && it.id == targetId
+                    }
+                    pendingHighlightAnnouncementId = null
+                    if (targetPos >= 0) {
+                        itemHighlighter.scrollAndHighlight(
+                            recyclerView = b.announcementsView,
+                            position = targetPos,
+                            targetViewExtractor = {
+                                (it as? AnnouncementsAdapter.ViewHolder)?.b?.announcementsItemCard ?: it.itemView
+                            },
+                        )
+                    }
+                }
                 b.announcementsView.isVisible = true
                 b.announcementsNoData.isVisible = false
             }
@@ -244,7 +267,7 @@ class AnnouncementsFragment : BaseFragment<FragmentAnnouncementsBinding, MainAct
             launch(Dispatchers.IO) {
                 app.db.metadataDao().setSeen(app.profile.id, announcement, true)
             }
-            adapter?.notifyDataSetChanged()
+            adapter?.notifyContentChanged()
         }
     }
 
@@ -299,7 +322,7 @@ class AnnouncementsFragment : BaseFragment<FragmentAnnouncementsBinding, MainAct
             activity = activity,
             announcement = announcement,
             onSeen = {
-                adapter?.notifyDataSetChanged()
+                adapter?.notifyContentChanged()
             },
             onDismiss = {
                 activeDialog = null
@@ -330,8 +353,19 @@ class AnnouncementsFragment : BaseFragment<FragmentAnnouncementsBinding, MainAct
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         selectedAnnouncementId?.let { outState.putLong("selectedAnnouncementId", it) }
+        outState.putString("searchText", adapter?.getSearchField()?.searchText?.toString())
     }
 }

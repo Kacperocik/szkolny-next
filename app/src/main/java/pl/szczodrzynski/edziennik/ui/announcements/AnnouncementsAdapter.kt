@@ -33,7 +33,7 @@ class AnnouncementsAdapter(
     fun setActiveAnnouncement(id: Long?) {
         if (activeAnnouncementId == id) return
         activeAnnouncementId = id
-        notifyDataSetChanged()
+        notifyContentChanged()
     }
 
     override fun getItemViewType(item: AnnouncementFull) = ITEM_TYPE_ANNOUNCEMENT
@@ -85,9 +85,14 @@ class AnnouncementsAdapter(
             b.announcementsItemCard.setOnClickListener(null)
         }
 
-        b.announcementsItemSender.text = item.teacherName
-        b.announcementsItemTitle.text = item.subject
-        b.announcementsItemText.text = item.text
+        val colorHighlight = R.attr.colorControlHighlight.resolveAttr(activity)
+        b.announcementsItemSender.text = item.teacherName?.let {
+            highlightSearchText(item, it, colorHighlight)
+        }
+        b.announcementsItemTitle.text = highlightSearchText(item, item.subject, colorHighlight)
+        b.announcementsItemText.text = item.text?.let {
+            highlightSearchText(item, it, colorHighlight)
+        }
 
         if (item.endDate == null && item.startDate != null) {
             b.announcementsItemDate.text = item.startDate?.getFormattedString()

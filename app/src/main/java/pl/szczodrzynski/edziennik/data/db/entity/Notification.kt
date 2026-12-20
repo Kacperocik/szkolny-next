@@ -18,6 +18,7 @@ import pl.szczodrzynski.edziennik.data.enums.NotificationType
 import pl.szczodrzynski.edziennik.ext.pendingIntentFlag
 import pl.szczodrzynski.edziennik.ext.putExtras
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
+import pl.szczodrzynski.edziennik.ui.home.HomeCard
 import timber.log.Timber
 
 @Entity(tableName = "notifications")
@@ -77,6 +78,17 @@ data class Notification(
             }
         } catch (e: Exception) {
             Timber.e(e)
+        }
+        when (type) {
+            NotificationType.TEACHER_ABSENCE -> {
+                if (!intent.hasExtra("highlightTeacherAbsence"))
+                    intent.putExtra("highlightTeacherAbsence", 1L)
+            }
+            NotificationType.LUCKY_NUMBER -> {
+                if (!intent.hasExtra("highlightCardId"))
+                    intent.putExtra("highlightCardId", HomeCard.CARD_LUCKY_NUMBER.toLong())
+            }
+            else -> Unit
         }
     }
 

@@ -4,7 +4,6 @@
 
 package pl.szczodrzynski.edziennik.ui.attendance
 
-import android.animation.ObjectAnimator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -43,6 +42,7 @@ class AttendanceAdapter(
         private const val ITEM_TYPE_EMPTY = 5
         const val STATE_CLOSED = 0
         const val STATE_OPENED = 1
+        private const val PAYLOAD_EXPAND_TOGGLE = "expand_toggle"
     }
 
     private val app = activity.applicationContext as App
@@ -123,25 +123,6 @@ class AttendanceAdapter(
         if (position == -1)
             return
 
-        view?.findViewById<View>(R.id.dropdownIcon)?.let { dropdownIcon ->
-            ObjectAnimator.ofFloat(
-                    dropdownIcon,
-                    View.ROTATION,
-                    if (model.state == STATE_CLOSED) 0f else 180f,
-                    if (model.state == STATE_CLOSED) 180f else 0f
-            ).setDuration(200).start();
-        }
-
-        if (model is AttendanceDayRange || model is AttendanceMonth || model is AttendanceTypeGroup) {
-            // hide the preview, show summary
-            val preview = view?.findViewById<View>(R.id.previewContainer)
-            val summary = view?.findViewById<View>(R.id.summaryContainer)
-            val percentage = view?.findViewById<View>(R.id.percentage)
-            preview?.isInvisible = model.state == STATE_CLOSED
-            summary?.isInvisible = model.state != STATE_CLOSED
-            percentage?.isVisible = model.state != STATE_CLOSED
-        }
-
         if (model.state == STATE_CLOSED) {
 
             val subItems = when {
@@ -152,7 +133,7 @@ class AttendanceAdapter(
             model.state = STATE_OPENED
             items.addAll(position + 1, subItems.filterNotNull())
             if (notifyAdapter) {
-                notifyItemChanged(position)
+                notifyItemChanged(position, PAYLOAD_EXPAND_TOGGLE)
                 notifyItemRangeInserted(position + 1, subItems.size)
             }
         }
@@ -178,8 +159,37 @@ class AttendanceAdapter(
             }
 
             model.state = STATE_CLOSED
-            if (notifyAdapter) notifyItemChanged(position)
+            if (notifyAdapter) notifyItemChanged(position, PAYLOAD_EXPAND_TOGGLE)
         }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (PAYLOAD_EXPAND_TOGGLE in payloads) {
+            val item = items[position]
+            bindGroupShape(holder.itemView, item, position)
+            if (item is ExpandableItemModel<*>) {
+                val targetRotation = if (item.state == STATE_CLOSED) 0f else 180f
+                holder.itemView.findViewById<View>(R.id.dropdownIcon)?.let { dropdownIcon ->
+                    dropdownIcon.animate().cancel()
+                    dropdownIcon.animate()
+                        .rotation(targetRotation)
+                        .setDuration(200L)
+                        .start()
+                }
+                if (item is AttendanceDayRange || item is AttendanceMonth || item is AttendanceTypeGroup) {
+                    holder.itemView.findViewById<View>(R.id.previewContainer)?.isInvisible = item.state != STATE_CLOSED
+                    val hideZeroMonthStats = item is AttendanceMonth && item.percentage == 0f
+                    holder.itemView.findViewById<View>(R.id.summaryContainer)?.let { summary ->
+                        if (hideZeroMonthStats) summary.isVisible = false
+                        else summary.isInvisible = item.state == STATE_CLOSED
+                    }
+                    holder.itemView.findViewById<View>(R.id.percentage)?.isVisible =
+                        !hideZeroMonthStats && item.state == STATE_CLOSED
+                }
+            }
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

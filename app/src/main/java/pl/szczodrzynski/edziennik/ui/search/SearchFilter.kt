@@ -17,11 +17,6 @@ class SearchFilter<T : Searchable<T>>(
         private const val NO_MATCH = 1000
     }
 
-    private var prevCount = -1
-
-    private val allItems
-        get() = adapter.allItems
-
     private fun getMatchWeight(name: CharSequence?, prefix: CharSequence): Int {
         if (name == null)
             return NO_MATCH
@@ -45,24 +40,22 @@ class SearchFilter<T : Searchable<T>>(
 
     override fun performFiltering(prefix: CharSequence?): FilterResults {
         val results = FilterResults()
-
-        if (prevCount == -1)
-            prevCount = allItems.size
+        val snapshot = synchronized(adapter.allItems) { adapter.allItems.toList() }
 
         if (prefix.isNullOrBlank()) {
-            allItems.forEach {
+            snapshot.forEach {
                 it.searchPriority = NO_MATCH
                 it.searchHighlightText = null
             }
-            results.values = allItems.toList()
-            results.count = allItems.size
+            results.values = snapshot
+            results.count = snapshot.size
             return results
         }
 
         // 1. Evaluate matching content items (non-header, non-SearchField)
         val matchingContentItems = mutableListOf<T>()
-        allItems.forEach { item ->
-            if (item is SearchField || item.isCategoryHeader) return@forEach
+        snapshot.forEach { item ->
+            if ((item as Any?) is SearchField || item.isCategoryHeader) return@forEach
             val searchKeywords = item.searchKeywords
             if (searchKeywords.isEmpty()) return@forEach
 
@@ -92,9 +85,9 @@ class SearchFilter<T : Searchable<T>>(
 
         // 2. Build final list: SearchField + matching Category Headers + matching Content Items
         val finalItems = mutableListOf<T>()
-        allItems.forEach { item ->
+        snapshot.forEach { item ->
             when {
-                item is SearchField -> {
+                (item as Any?) is SearchField -> {
                     finalItems.add(item)
                 }
                 item.isCategoryHeader -> {
@@ -113,36 +106,57 @@ class SearchFilter<T : Searchable<T>>(
             }
         }
 
-        results.values = finalItems.sorted()
+        results.values = finalItems
         results.count = finalItems.size
         return results
     }
 
     override fun publishResults(constraint: CharSequence?, results: FilterResults) {
+        val prevSize = adapter.items.size
+        val hadSearchField = prevSize > 0 && (adapter.items[0] as Any?) is SearchField
+
         results.values?.let {
             @Suppress("UNCHECKED_CAST") // yes I know it's checked.
             adapter.setFilteredItems(it as List<T>)
         }
-        // do not re-bind the search box
-        val count = results.count - 1
 
-        // this tries to update every item except the search field
+        val newSize = adapter.items.size
+        val hasSearchField = newSize > 0 && (adapter.items[0] as Any?) is SearchField
+
         with(adapter) {
             when {
-                count > prevCount -> {
-                    notifyItemRangeInserted(prevCount + 1, count - prevCount)
-                    notifyItemRangeChanged(1, prevCount)
+                prevSize == 0 -> {
+                    if (newSize > 0) notifyItemRangeInserted(0, newSize)
                 }
-                count < prevCount -> {
-                    notifyItemRangeRemoved(prevCount + 1, prevCount - count)
-                    notifyItemRangeChanged(1, count)
+                newSize == 0 -> {
+                    notifyItemRangeRemoved(0, prevSize)
+                }
+                hadSearchField != hasSearchField -> {
+                    notifyDataSetChanged()
                 }
                 else -> {
-                    notifyItemRangeChanged(1, count)
+                    // Do not re-bind the search box at index 0 when present
+                    val startOffset = if (hasSearchField) 1 else 0
+                    val prevContentCount = prevSize - startOffset
+                    val newContentCount = newSize - startOffset
+                    when {
+                        newContentCount > prevContentCount -> {
+                            notifyItemRangeInserted(prevContentCount + startOffset, newContentCount - prevContentCount)
+                            if (prevContentCount > 0)
+                                notifyItemRangeChanged(startOffset, prevContentCount)
+                        }
+                        newContentCount < prevContentCount -> {
+                            notifyItemRangeRemoved(newContentCount + startOffset, prevContentCount - newContentCount)
+                            if (newContentCount > 0)
+                                notifyItemRangeChanged(startOffset, newContentCount)
+                        }
+                        else -> {
+                            if (newContentCount > 0)
+                                notifyItemRangeChanged(startOffset, newContentCount)
+                        }
+                    }
                 }
             }
         }
-
-        prevCount = count
     }
 }

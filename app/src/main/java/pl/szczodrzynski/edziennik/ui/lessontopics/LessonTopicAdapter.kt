@@ -28,7 +28,17 @@ internal class LessonTopicAdapter(
 ) : ListAdapter<LessonTopicDay, LessonTopicAdapter.Holder>(object : DiffUtil.ItemCallback<LessonTopicDay>() {
     override fun areItemsTheSame(a: LessonTopicDay, b: LessonTopicDay) = a.date == b.date
     override fun areContentsTheSame(a: LessonTopicDay, b: LessonTopicDay) = a == b
+    override fun getChangePayload(oldItem: LessonTopicDay, newItem: LessonTopicDay): Any? =
+        if (oldItem.expanded != newItem.expanded && oldItem.topics == newItem.topics) {
+            PAYLOAD_EXPAND_TOGGLE
+        } else {
+            null
+        }
 }) {
+    companion object {
+        private const val PAYLOAD_EXPAND_TOGGLE = "expand_toggle"
+    }
+
     private var topics = emptyList<LessonTopic>()
     private var initialSelectionPending = restoredExpandedDays == null
     val expandedDays = restoredExpandedDays.orEmpty().toMutableSet()
@@ -57,6 +67,14 @@ internal class LessonTopicAdapter(
         return holder
     }
 
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (PAYLOAD_EXPAND_TOGGLE in payloads) {
+            bindExpandedState(holder, getItem(position), animate = true)
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val day = getItem(position)
         val b = holder.binding
@@ -64,8 +82,22 @@ internal class LessonTopicAdapter(
         val date = Date.fromY_m_d(day.date)
         b.date.text = "${Week.getFullDayName(date.weekDay)}, ${date.formattedString}"
         b.count.text = context.resources.getQuantityString(R.plurals.lesson_topics_day_count, day.topics.size, day.topics.size)
+        bindExpandedState(holder, day, animate = false)
+    }
+
+    private fun bindExpandedState(holder: Holder, day: LessonTopicDay, animate: Boolean) {
+        val b = holder.binding
+        val context = b.root.context
+        val targetRotation = if (day.expanded) 180f else 0f
         b.arrow.animate().cancel()
-        b.arrow.rotation = if (day.expanded) 180f else 0f
+        if (animate) {
+            b.arrow.animate()
+                .rotation(targetRotation)
+                .setDuration(200L)
+                .start()
+        } else {
+            b.arrow.rotation = targetRotation
+        }
         b.topics.isVisible = day.expanded
         ViewCompat.setStateDescription(b.root, context.getString(
             if (day.expanded) R.string.lesson_topics_expanded else R.string.lesson_topics_collapsed,

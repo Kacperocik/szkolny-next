@@ -30,6 +30,23 @@ fun Bundle?.getIntOrNull(key: String): Int? {
     return this?.get(key) as? Int
 }
 
+fun Bundle?.getLongOrInt(key: String): Long? {
+    if (this == null || !containsKey(key)) return null
+    @Suppress("DEPRECATION")
+    return when (val raw = get(key)) {
+        is Long -> raw
+        is Int -> raw.toLong()
+        is String -> raw.toLongOrNull()
+        else -> null
+    }
+}
+
+fun Bundle?.consumeLongArg(key: String): Long? {
+    val value = getLongOrInt(key)
+    this?.remove(key)
+    return value
+}
+
 @Suppress("UNCHECKED_CAST")
 operator fun Bundle.set(key: String, value: Any) = when (value) {
     is String -> putString(key, value as String?)

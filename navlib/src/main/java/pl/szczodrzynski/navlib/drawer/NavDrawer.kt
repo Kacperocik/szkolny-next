@@ -56,6 +56,8 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import pl.szczodrzynski.navlib.*
 import pl.szczodrzynski.navlib.drawer.items.DrawerPrimaryItem
+import java.util.Collections
+import java.util.IdentityHashMap
 
 class NavDrawer(
     val context: Context,
@@ -312,14 +314,18 @@ class NavDrawer(
                 val items = mutableListOf<IDrawerItem<*>>()
                 val mainDrawer = drawer
                 if (mainDrawer != null) {
+                    val seenItems = Collections.newSetFromMap(IdentityHashMap<IDrawerItem<*>, Boolean>())
+                    val seenIds = mutableSetOf<Long>()
                     fun collectItems(itemList: List<*>) {
                         for (rawItem in itemList) {
                             val item = rawItem as? IDrawerItem<*> ?: continue
+                            if (!seenItems.add(item)) continue
                             if (item is ProfileDrawerItem) continue
                             if (item is ExpandableDrawerItem) {
                                 item.subItems?.let { collectItems(it) }
                                 continue
                             }
+                            if (item.identifier > 0L && !seenIds.add(item.identifier)) continue
                             val miniItem = generateMiniDrawerItem(item)
                             if (miniItem != null) {
                                 items.add(miniItem)

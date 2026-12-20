@@ -7,8 +7,8 @@ package pl.szczodrzynski.edziennik.ui.search
 import android.animation.ValueAnimator
 import android.text.Editable
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
@@ -34,51 +34,40 @@ class SearchViewHolder(
     private var isSearchActive: Boolean? = null
     private var marginAnimator: ValueAnimator? = null
 
-    init {
-        // Setup initial search icon
-        b.searchLayout.startIconDrawable = CommunityMaterial.Icon3.cmd_magnify.toDrawable(
-            b.searchLayout.context,
-            colorAttr = R.attr.colorOnSurfaceVariant
-        )
-        b.searchLayout.setStartIconContentDescription(R.string.messages_search)
+    private val magnifyDrawable = CommunityMaterial.Icon3.cmd_magnify.toDrawable(
+        b.root.context,
+        colorAttr = R.attr.colorOnSurfaceVariant,
+    )
+    private val backDrawable = CommunityMaterial.Icon.cmd_chevron_left.toDrawable(
+        b.root.context,
+        colorAttr = R.attr.colorOnSurfaceVariant,
+    )
+    private val closeDrawable = CommunityMaterial.Icon.cmd_close.toDrawable(
+        b.root.context,
+        colorAttr = R.attr.colorOnSurfaceVariant,
+    )
 
-        // Setup clear button (end icon) using CommunityMaterial cmd_close
-        b.searchLayout.endIconDrawable = CommunityMaterial.Icon.cmd_close.toDrawable(
-            b.searchLayout.context,
-            colorAttr = R.attr.colorOnSurfaceVariant
-        )
-        b.searchLayout.setEndIconOnClickListener {
+    init {
+        b.searchStartIcon.setImageDrawable(magnifyDrawable)
+        b.searchStartIcon.contentDescription = b.root.context.getString(R.string.messages_search)
+
+        b.searchEndIcon.setImageDrawable(closeDrawable)
+        b.searchEndIcon.contentDescription = b.root.context.getString(R.string.search_clear)
+        b.searchEndIcon.setOnClickListener {
             b.searchEdit.text?.clear()
         }
-        b.searchLayout.setEndIconContentDescription(R.string.search_clear)
 
-        // Setup start icon (search / back) click listener
-        b.searchLayout.setStartIconOnClickListener {
+        b.searchStartIcon.setOnClickListener {
             if (isSearchActive == true) {
                 b.searchEdit.text?.clear()
                 b.root.requestFocus()
                 b.searchEdit.clearFocus()
-                b.searchLayout.clearFocus()
                 b.searchEdit.hideKeyboard()
                 updateSearchActiveState(animate = true)
             } else {
                 b.searchEdit.requestFocus()
                 updateSearchActiveState(animate = true)
             }
-            val startIconView = b.searchLayout.findViewById<View>(com.google.android.material.R.id.text_input_start_icon)
-            startIconView?.isPressed = false
-            startIconView?.clearFocus()
-            startIconView?.jumpDrawablesToCurrentState()
-            startIconView?.post {
-                startIconView.isPressed = false
-                startIconView.clearFocus()
-                startIconView.jumpDrawablesToCurrentState()
-            }
-        }
-
-        disableIconFocus()
-        b.searchLayout.post {
-            disableIconFocus()
         }
 
         // Focus listener for expanding/narrowing
@@ -98,27 +87,21 @@ class SearchViewHolder(
         })
     }
 
-    private fun disableIconFocus() {
-        val startIconView = b.searchLayout.findViewById<View>(com.google.android.material.R.id.text_input_start_icon)
-        startIconView?.isFocusable = false
-        startIconView?.isFocusableInTouchMode = false
-
-        val endIconView = b.searchLayout.findViewById<View>(com.google.android.material.R.id.text_input_end_icon)
-        endIconView?.isFocusable = false
-        endIconView?.isFocusableInTouchMode = false
+    internal fun setHelperText(text: CharSequence) {
+        b.searchHelperText.text = text
     }
 
     internal fun onTextChanged(s: Editable?) {
-        val hasText = !s.isNullOrEmpty()
-        b.searchLayout.isEndIconVisible = hasText
+        b.searchEndIcon.isVisible = !s.isNullOrEmpty()
         updateSearchActiveState(animate = true)
     }
 
     fun updateSearchActiveState(animate: Boolean) {
         val shouldBeActive = b.searchEdit.hasFocus() || !b.searchEdit.text.isNullOrEmpty()
-        b.searchLayout.isEndIconVisible = !b.searchEdit.text.isNullOrEmpty()
+        b.searchEndIcon.isVisible = !b.searchEdit.text.isNullOrEmpty()
 
-        if (isSearchActive == shouldBeActive && !animate) {
+        val stateChanged = isSearchActive != shouldBeActive
+        if (!stateChanged && !animate) {
             return
         }
         isSearchActive = shouldBeActive
@@ -128,21 +111,16 @@ class SearchViewHolder(
         val activeMarginPx = (4 * density).toInt()
         val targetMarginPx = if (shouldBeActive) activeMarginPx else inactiveMarginPx
 
-        // 1. Icon update
-        if (shouldBeActive) {
-            b.searchLayout.startIconDrawable = CommunityMaterial.Icon.cmd_chevron_left.toDrawable(
-                b.searchLayout.context,
-                colorAttr = R.attr.colorOnSurfaceVariant
-            )
-            b.searchLayout.setStartIconContentDescription(R.string.search_back)
-        } else {
-            b.searchLayout.startIconDrawable = CommunityMaterial.Icon3.cmd_magnify.toDrawable(
-                b.searchLayout.context,
-                colorAttr = R.attr.colorOnSurfaceVariant
-            )
-            b.searchLayout.setStartIconContentDescription(R.string.messages_search)
+        // 1. Icon update (only swap when state changes)
+        if (stateChanged) {
+            if (shouldBeActive) {
+                b.searchStartIcon.setImageDrawable(backDrawable)
+                b.searchStartIcon.contentDescription = b.root.context.getString(R.string.search_back)
+            } else {
+                b.searchStartIcon.setImageDrawable(magnifyDrawable)
+                b.searchStartIcon.contentDescription = b.root.context.getString(R.string.messages_search)
+            }
         }
-        disableIconFocus()
 
         // 2. Smooth width expansion animation
         val lp = b.searchLayout.layoutParams as? ViewGroup.MarginLayoutParams ?: return
@@ -163,7 +141,7 @@ class SearchViewHolder(
                 }
                 start()
             }
-        } else {
+        } else if (currentMargin != targetMarginPx) {
             lp.marginStart = targetMarginPx
             lp.marginEnd = targetMarginPx
             b.searchLayout.layoutParams = lp
@@ -176,12 +154,16 @@ class SearchViewHolder(
 
         val count = adapter.getMatchingContentCount()
         if (adapter.items.isEmpty() || adapter.items.size == adapter.allItems.size || count == 0) {
-            b.searchLayout.helperText = " "
+            setHelperText(" ")
         } else {
             val resId = adapter.searchResultsPluralRes
-            b.searchLayout.helperText = b.root.context.resources.getQuantityString(resId, count, count)
+            setHelperText(b.root.context.resources.getQuantityString(resId, count, count))
         }
-        b.searchEdit.setText(item.searchText)
+        val expectedText = item.searchText.toString()
+        if (b.searchEdit.text?.toString() != expectedText) {
+            b.searchEdit.setText(expectedText)
+            b.searchEdit.setSelection(expectedText.length)
+        }
 
         b.searchEdit.addTextChangedListener(watcher)
 

@@ -90,7 +90,7 @@ class TeachersAdapter(
                     Intent.ACTION_MAIN,
                     "fragmentId" to NavTarget.MESSAGE_COMPOSE,
                     "messageRecipientId" to item.id
-                )
+                ).setPackage(activity.packageName)
                 activity.sendBroadcast(intent)
             }
             b.sendMessage.attachToastHint(R.string.send_message)

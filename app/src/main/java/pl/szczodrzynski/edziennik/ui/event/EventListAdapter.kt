@@ -39,7 +39,7 @@ class EventListAdapter(
         set(value) {
             if (field == value) return
             field = value
-            notifyDataSetChanged()
+            notifyContentChanged()
         }
 
     override val searchResultsPluralRes = R.plurals.search_results_events

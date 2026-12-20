@@ -48,12 +48,15 @@ abstract class EventDao : BaseDao<Event, EventFull> {
 
     private val selective by lazy { EventDaoSelective(App.db) }
 
+    @Transaction
     @RawQuery(observedEntities = [Event::class])
     abstract override fun getRaw(query: SupportSQLiteQuery): LiveData<List<EventFull>>
 
+    @Transaction
     @RawQuery(observedEntities = [Event::class, Metadata::class])
     protected abstract fun getRawObservingMetadata(query: SupportSQLiteQuery): LiveData<List<EventFull>>
 
+    @Transaction
     @RawQuery(observedEntities = [Event::class])
     abstract override fun getOne(query: SupportSQLiteQuery): LiveData<EventFull?>
 

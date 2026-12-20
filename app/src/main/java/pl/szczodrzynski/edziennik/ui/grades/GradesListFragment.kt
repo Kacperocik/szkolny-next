@@ -24,8 +24,9 @@ import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.data.enums.MetadataType
 import pl.szczodrzynski.edziennik.ext.getStudentData
 import pl.szczodrzynski.edziennik.databinding.GradesListFragmentBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.isNotNullNorEmpty
-import pl.szczodrzynski.edziennik.ext.startCoroutineTimer
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.GradesConfigDialog
 import pl.szczodrzynski.edziennik.ui.grades.models.GradesAverages
@@ -56,6 +57,7 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
                 GradesConfigDialog(activity, true).show()
             },
         BottomSheetPrimaryItem(true)
+            .withId(ITEM_ID_SIMULATOR)
             .withTitle(if (gradesAdapter?.simulatorMode == true) R.string.grades_simulator_exit else R.string.menu_grades_editor)
             .withIcon(CommunityMaterial.Icon.cmd_calculator)
             .withOnClickListener {
@@ -64,6 +66,10 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
             },
     )
 
+    companion object {
+        private const val ITEM_ID_SIMULATOR = 1
+    }
+
     private val manager
         get() = app.gradesManager
     private val dontCountEnabled
@@ -71,11 +77,14 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
     private val dontCountGrades
         get() = manager.dontCountGrades
     private var expandSubjectId = 0L
+    private var highlightGradeId: Long? = null
+    private val itemHighlighter = ItemHighlighter()
     private var lastGrades: List<GradeFull> = emptyList()
     private var gradesAdapter: GradesAdapter? = null
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
-        expandSubjectId = arguments?.getLong("gradesSubjectId") ?: 0L
+        expandSubjectId = arguments.consumeLongArg("gradesSubjectId") ?: 0L
+        highlightGradeId = arguments.consumeLongArg("gradeId")
 
         val adapter = GradesAdapter(activity).also { gradesAdapter = it }
         var firstRun = true
@@ -144,12 +153,14 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
                     layoutManager = LinearLayoutManager(context)
                 }
             }
-            adapter.notifyDataSetChanged()
 
-            if (firstRun) {
-                expandSubject(adapter)
+            val highlightTargetPos = if (firstRun) {
                 firstRun = false
+                expandSubjectAndFindHighlightPos(adapter, items)
+            } else {
+                -1
             }
+            adapter.notifyDataSetChanged()
 
             // show/hide relevant views
             b.progressBar.isVisible = false
@@ -159,6 +170,9 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
             } else {
                 b.list.isVisible = true
                 b.noData.isVisible = false
+                if (highlightTargetPos >= 0) {
+                    itemHighlighter.scrollAndHighlight(b.list, highlightTargetPos)
+                }
             }
         }})
 
@@ -184,17 +198,27 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
             adapter.snapshotSimulatorAverages()
             ensureSimulatorSemesters(adapter)
             b.simulatorBorder.isVisible = true
+            updateSimulatorBottomSheetItem(true)
             adapter.notifyDataSetChanged()
         } else {
             adapter.simulatorMode = false
             adapter.simSnapshot = null
             adapter.clearSimulatorSnapshots()
             b.simulatorBorder.isVisible = false
+            updateSimulatorBottomSheetItem(false)
             adapter.restoreSimulatorGrades(lastGrades)
             this@GradesListFragment.launch {
                 adapter.items = withContext(Dispatchers.Default) { processGrades(lastGrades) }
                 adapter.notifyDataSetChanged()
             }
+        }
+    }
+
+    private fun updateSimulatorBottomSheetItem(enabled: Boolean) {
+        activity.bottomSheet.getItemById(ITEM_ID_SIMULATOR) { item ->
+            (item as? BottomSheetPrimaryItem)?.withTitle(
+                if (enabled) R.string.grades_simulator_exit else R.string.menu_grades_editor
+            )
         }
     }
 
@@ -245,24 +269,64 @@ class GradesListFragment : BaseFragment<GradesListFragmentBinding, MainActivity>
         adapter.items.add(insertPos, semester)
     }
 
-    private fun expandSubject(adapter: GradesAdapter) {
-        var expandSubjectModel: GradesSubject? = null
-        if (expandSubjectId != 0L) {
-            expandSubjectModel = adapter.items.firstOrNull { it is GradesSubject && it.subjectId == expandSubjectId } as? GradesSubject
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
+    }
+
+    private fun expandSubjectAndFindHighlightPos(
+        adapter: GradesAdapter,
+        grades: List<GradeFull>,
+    ): Int {
+        val targetGradeId = highlightGradeId
+        val targetGrade = targetGradeId?.let { id -> grades.firstOrNull { it.id == id } }
+        val subjectIdToExpand = expandSubjectId.takeIf { it != 0L } ?: targetGrade?.subjectId ?: 0L
+        expandSubjectId = 0L
+        highlightGradeId = null
+        if (subjectIdToExpand == 0L && targetGradeId == null)
+            return -1
+
+        val expandSubjectModel = adapter.items.firstOrNull {
+            it is GradesSubject && it.subjectId == subjectIdToExpand
+        } as? GradesSubject ?: return -1
+
+        if (expandSubjectModel.state == GradesAdapter.STATE_CLOSED) {
             adapter.expandModel(
-                    model = expandSubjectModel,
-                    view = null,
-                    notifyAdapter = false
+                model = expandSubjectModel,
+                view = null,
+                notifyAdapter = false,
             )
         }
 
-        startCoroutineTimer(500L) {
-            if (expandSubjectModel != null) {
-                b.list.smoothScrollToPosition(
-                        adapter.items.indexOf(expandSubjectModel) + expandSubjectModel.semesters.size + (expandSubjectModel.semesters.firstOrNull()?.grades?.size ?: 0)
+        if (targetGradeId != null) {
+            val targetSemester = expandSubjectModel.semesters.firstOrNull { semester ->
+                semester.grades.any { it.id == targetGradeId } ||
+                    semester.proposedGrade?.id == targetGradeId ||
+                    semester.finalGrade?.id == targetGradeId
+            }
+            if (targetSemester != null && targetSemester.state == GradesAdapter.STATE_CLOSED) {
+                adapter.expandModel(
+                    model = targetSemester,
+                    view = null,
+                    notifyAdapter = false,
                 )
             }
+
+            val gradePos = adapter.items.indexOfFirst { it is GradeFull && it.id == targetGradeId }
+            if (gradePos >= 0) return gradePos
+
+            if (targetSemester != null) {
+                val semesterPos = adapter.items.indexOf(targetSemester)
+                if (semesterPos >= 0) return semesterPos
+            }
         }
+
+        return adapter.items.indexOf(expandSubjectModel)
     }
 
     @Suppress("SuspendFunctionOnCoroutineScope")

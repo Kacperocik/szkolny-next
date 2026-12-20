@@ -16,6 +16,8 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
 import eu.szkolny.font.SzkolnyFont
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.MainActivity
 import pl.szczodrzynski.edziennik.R
@@ -25,16 +27,18 @@ import pl.szczodrzynski.edziennik.data.enums.MetadataType
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
 import pl.szczodrzynski.edziennik.databinding.FragmentHomeworkBinding
 import pl.szczodrzynski.edziennik.ext.Bundle
-import pl.szczodrzynski.edziennik.ext.hideKeyboard
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.hideKeyboard
 import pl.szczodrzynski.edziennik.ext.enableExpressiveShapeMorph
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.toDrawable
+import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.base.fragment.PagerFragment
 import pl.szczodrzynski.edziennik.ui.base.fragment.setupFabHideOnScroll
 import pl.szczodrzynski.edziennik.ui.event.EventDetailsBinder
 import pl.szczodrzynski.edziennik.ui.event.EventDetailsDialog
 import pl.szczodrzynski.edziennik.ui.event.EventManualDialog
+import pl.szczodrzynski.edziennik.utils.models.Date
 import pl.szczodrzynski.navlib.bottomsheet.items.BottomSheetPrimaryItem
 import pl.szczodrzynski.navlib.bottomsheet.items.IBottomSheetItem
 
@@ -48,6 +52,8 @@ class HomeworkFragment : PagerFragment<FragmentHomeworkBinding, MainActivity>(
         private set
     private var activeDialog: EventDetailsDialog? = null
     private var detailBinder: EventDetailsBinder? = null
+    private var pendingHighlightEventId: Long? = null
+    private var pendingHighlightTab: Int? = null
 
     val isTwoColumnMode: Boolean
         get() = isAdded &&
@@ -87,20 +93,52 @@ class HomeworkFragment : PagerFragment<FragmentHomeworkBinding, MainActivity>(
 
     override fun getTabLayout() = b.tabLayout
     override fun getViewPager() = b.viewPager
-    override suspend fun onCreatePages() = listOf(
-        HomeworkListFragment().apply {
-            arguments = Bundle("homeworkDate" to HomeworkDate.CURRENT)
-        } to getString(R.string.homework_tab_current),
-        HomeworkListFragment().apply {
-            arguments = Bundle("homeworkDate" to HomeworkDate.PAST)
-        } to getString(R.string.homework_tab_past)
-    )
+    override suspend fun onCreatePages(): List<Pair<BaseFragment<*, *>, String>> {
+        val currentArgs = Bundle("homeworkDate" to HomeworkDate.CURRENT)
+        val pastArgs = Bundle("homeworkDate" to HomeworkDate.PAST)
+        val targetEventId = pendingHighlightEventId
+        val targetTab = pendingHighlightTab
+        if (targetEventId != null && targetTab != null) {
+            if (targetTab == HomeworkDate.PAST) {
+                pastArgs.putLong("eventId", targetEventId)
+            } else {
+                currentArgs.putLong("eventId", targetEventId)
+            }
+            pendingHighlightEventId = null
+            pendingHighlightTab = null
+        }
+        return listOf(
+            HomeworkListFragment().apply {
+                arguments = currentArgs
+            } to getString(R.string.homework_tab_current),
+            HomeworkListFragment().apply {
+                arguments = pastArgs
+            } to getString(R.string.homework_tab_past),
+        )
+    }
 
     override suspend fun onFabClick() {
         EventManualDialog(activity, App.profileId, defaultType = Event.TYPE_HOMEWORK).show()
     }
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        val targetEventId = arguments.consumeLongArg("eventId")
+        val targetEventDate = arguments.consumeLongArg("eventDate")
+        if (targetEventId != null) {
+            val event = withContext(Dispatchers.IO) {
+                app.db.eventDao().getByIdNow(App.profileId, targetEventId)
+            }
+            val today = Date.getToday()
+            val targetTab = when {
+                event != null -> if (event.date < today || event.isDone) HomeworkDate.PAST else HomeworkDate.CURRENT
+                targetEventDate != null -> if (Date.fromValue(targetEventDate.toInt()) < today) HomeworkDate.PAST else HomeworkDate.CURRENT
+                else -> HomeworkDate.CURRENT
+            }
+            pendingHighlightEventId = targetEventId
+            pendingHighlightTab = targetTab
+            savedPageSelection = targetTab
+        }
+
         super.onViewReady(savedInstanceState)
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, detailBackCallback)
 

@@ -34,6 +34,7 @@ class TypeViewHolder(
         val type = item.type
         b.title.text = type.typeName
 
+        b.dropdownIcon.animate().cancel()
         b.dropdownIcon.rotation = when (item.state) {
             AttendanceAdapter.STATE_CLOSED -> 0f
             else -> 180f

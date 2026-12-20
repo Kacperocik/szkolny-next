@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.Transaction
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import eu.szkolny.selectivedao.annotation.SelectiveDao
@@ -49,11 +50,14 @@ abstract class TimetableDao : BaseDao<Lesson, LessonFull> {
 
     private val selective by lazy { TimetableDaoSelective(App.db) }
 
+    @Transaction
     @RawQuery(observedEntities = [Lesson::class])
     abstract override fun getRaw(query: SupportSQLiteQuery): LiveData<List<LessonFull>>
 
+    @Transaction
     @RawQuery(observedEntities = [Lesson::class, Metadata::class])
     protected abstract fun getRawObservingMetadata(query: SupportSQLiteQuery): LiveData<List<LessonFull>>
+    @Transaction
     @RawQuery(observedEntities = [Lesson::class])
     abstract override fun getOne(query: SupportSQLiteQuery): LiveData<LessonFull?>
 

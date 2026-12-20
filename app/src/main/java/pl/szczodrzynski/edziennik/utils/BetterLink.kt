@@ -15,7 +15,6 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.URLSpan
 import android.text.util.Linkify
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -33,31 +32,10 @@ import pl.szczodrzynski.edziennik.utils.models.Date
 @SuppressLint("RestrictedApi")
 object BetterLink {
 
-    /**
-     * Used in conjunction with the item's ID to execute the
-     * [attach]'s onActionSelected listener when the item is
-     * clicked.
-     */
-    private const val FLAG_ACTION = 0x8000
-
     private fun MenuBuilder.setTitle(title: CharSequence): MenuBuilder {
         this::class.java.getDeclaredMethod("setHeaderTitleInt", CharSequence::class.java).let {
             it.isAccessible = true
             it.invoke(this, title)
-        }
-        return this
-    }
-
-    private fun MenuItem.addListener(listener: (item: MenuItem) -> Boolean): MenuItem {
-        this::class.java.getDeclaredField("mClickListener").let {
-            it.isAccessible = true
-            val oldListener = it.get(this) as? MenuItem.OnMenuItemClickListener
-            it.set(this, object : MenuItem.OnMenuItemClickListener {
-                override fun onMenuItemClick(item: MenuItem): Boolean {
-                    oldListener?.onMenuItemClick(item)
-                    return listener(item)
-                }
-            })
         }
         return this
     }
@@ -93,12 +71,17 @@ object BetterLink {
         }
     }
 
-    private fun createDateItems(menu: MenuBuilder, context: Context, date: Date?) {
+    private fun createDateItems(
+        menu: MenuBuilder,
+        context: Context,
+        date: Date?,
+        onActionSelected: (() -> Unit)?
+    ) {
         date ?: return
         menu.setTitle(date.formattedString)
         menu.add(
             1,
-            4 or FLAG_ACTION,
+            4,
             4,
             "Utwórz wydarzenie"
         ).apply {
@@ -108,20 +91,27 @@ object BetterLink {
                     Intent.ACTION_MAIN,
                     "action" to "createManualEvent",
                     "eventDate" to date.stringY_m_d
-                )
+                ).setPackage(context.packageName)
                 context.sendBroadcast(intent)
+                onActionSelected?.invoke()
                 true
             }
         }
     }
 
-    private fun createTeacherItems(menu: MenuBuilder, context: Context, teacherId: Long, fullName: String) {
+    private fun createTeacherItems(
+        menu: MenuBuilder,
+        context: Context,
+        teacherId: Long,
+        fullName: String,
+        onActionSelected: (() -> Unit)?
+    ) {
         menu.setTitle(fullName)
         if (!(context.applicationContext as App).profile.hasFeature(FeatureType.MESSAGES_INBOX))
             return
         menu.add(
             1,
-            5 or FLAG_ACTION,
+            5,
             5,
             "Napisz wiadomość"
         ).apply {
@@ -131,8 +121,9 @@ object BetterLink {
                     Intent.ACTION_MAIN,
                     "fragmentId" to NavTarget.MESSAGE_COMPOSE,
                     "messageRecipientId" to teacherId
-                )
+                ).setPackage(context.packageName)
                 context.sendBroadcast(intent)
+                onActionSelected?.invoke()
                 true
             }
         }
@@ -178,15 +169,16 @@ object BetterLink {
         // create appropriate items for spans
         when {
             spanUrl.startsWith("mailto:") -> createMailtoItems(menu, context, spanUrl)
-            spanUrl.startsWith("dateYmd:") -> createDateItems(menu, context, parseDateYmd(spanParameter))
-            spanUrl.startsWith("dateDmy:") -> createDateItems(menu, context, parseDateDmy(spanParameter))
-            spanUrl.startsWith("dateAbs:") -> createDateItems(menu, context, parseDateAbs(spanParameter))
-            spanUrl.startsWith("dateRel:") -> createDateItems(menu, context, parseDateRel(spanParameter))
+            spanUrl.startsWith("dateYmd:") -> createDateItems(menu, context, parseDateYmd(spanParameter), onActionSelected)
+            spanUrl.startsWith("dateDmy:") -> createDateItems(menu, context, parseDateDmy(spanParameter), onActionSelected)
+            spanUrl.startsWith("dateAbs:") -> createDateItems(menu, context, parseDateAbs(spanParameter), onActionSelected)
+            spanUrl.startsWith("dateRel:") -> createDateItems(menu, context, parseDateRel(spanParameter), onActionSelected)
             spanUrl.startsWith("teacher:") -> createTeacherItems(
                 menu,
                 context,
                 teacherId = spanParameter.toLongOrNull() ?: -1,
-                fullName = spanText
+                fullName = spanText,
+                onActionSelected = onActionSelected
             )
             else -> createUrlItems(menu, context, spanUrl)
         }
@@ -199,15 +191,6 @@ object BetterLink {
         }
 
         helper.setOnDismissListener { parent.removeView(popupView) }
-
-        menu.visibleItems.forEach { item ->
-            if ((item.itemId and FLAG_ACTION) != FLAG_ACTION)
-                return@forEach
-            item.addListener {
-                onActionSelected?.invoke()
-                true
-            }
-        }
 
         popup::class.java.getDeclaredField("mShowTitle").let {
             it.isAccessible = true
@@ -237,21 +220,12 @@ object BetterLink {
         val helper = MenuPopupHelper(context, menu, view)
         helper.setForceShowIcon(true)
 
-        createTeacherItems(menu, context, teacherId, teacherName)
+        createTeacherItems(menu, context, teacherId, teacherName, onActionSelected)
 
         menu.add(1, 1000, 1000, "Kopiuj tekst").apply {
             icon = CommunityMaterial.Icon.cmd_clipboard_text_multiple_outline.toDrawable(context)
             setOnMenuItemClickListener {
                 teacherName.copyToClipboard(context)
-                true
-            }
-        }
-
-        menu.visibleItems.forEach { item ->
-            if ((item.itemId and FLAG_ACTION) != FLAG_ACTION)
-                return@forEach
-            item.addListener {
-                onActionSelected?.invoke()
                 true
             }
         }

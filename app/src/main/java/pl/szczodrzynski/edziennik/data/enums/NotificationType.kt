@@ -66,7 +66,7 @@ enum class NotificationType(
     ANNOUNCEMENT(
         id = 15,
         icon = CommunityMaterial.Icon.cmd_bullhorn_outline,
-        titleRes = R.string.notification_type_feedback_message,
+        titleRes = R.string.notification_type_new_announcement,
         pluralRes = R.plurals.notification_new_announcements_format,
     ),
     SHARED_EVENT(
@@ -88,10 +88,12 @@ enum class NotificationType(
     ),
     REMOVED_SHARED_EVENT(
         id = 18,
+        icon = CommunityMaterial.Icon.cmd_calendar_minus,
         titleRes = R.string.notification_type_removed_shared_event,
     ),
     TEACHER_ABSENCE(
         id = 19,
+        icon = CommunityMaterial.Icon.cmd_account_off_outline,
         titleRes = R.string.notification_type_new_teacher_absence,
         enabledByDefault = false,
     ),
@@ -103,31 +105,37 @@ enum class NotificationType(
     ),
     UPDATE(
         id = 1,
+        icon = CommunityMaterial.Icon3.cmd_update,
         titleRes = R.string.notification_type_update,
         enabledByDefault = null,
     ),
     ERROR(
         id = 2,
+        icon = CommunityMaterial.Icon.cmd_alert_circle_outline,
         titleRes = R.string.notification_type_error,
         enabledByDefault = null,
     ),
     TIMETABLE_CHANGED(
         id = 3,
+        icon = CommunityMaterial.Icon3.cmd_timetable,
         titleRes = R.string.notification_type_timetable_change,
         enabledByDefault = null,
     ),
     SERVER_MESSAGE(
         id = 11,
+        icon = CommunityMaterial.Icon2.cmd_information_outline,
         titleRes = R.string.notification_type_server_message,
         enabledByDefault = null,
     ),
     FEEDBACK_MESSAGE(
         id = 16,
+        icon = CommunityMaterial.Icon2.cmd_help_circle_outline,
         titleRes = R.string.notification_type_feedback_message,
         enabledByDefault = null,
     ),
     AUTO_ARCHIVING(
         id = 17,
+        icon = CommunityMaterial.Icon.cmd_archive_outline,
         titleRes = R.string.notification_type_auto_archiving,
         enabledByDefault = null,
     );

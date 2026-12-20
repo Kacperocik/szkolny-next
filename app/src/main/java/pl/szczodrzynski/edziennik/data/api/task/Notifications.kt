@@ -10,6 +10,7 @@ import pl.szczodrzynski.edziennik.data.db.entity.*
 import pl.szczodrzynski.edziennik.data.enums.NotificationType
 import pl.szczodrzynski.edziennik.ext.resolveString
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
+import pl.szczodrzynski.edziennik.ui.home.HomeCard
 import pl.szczodrzynski.edziennik.utils.models.Date
 import pl.szczodrzynski.edziennik.utils.models.Week
 
@@ -66,6 +67,7 @@ class Notifications(val app: App, val notifications: MutableList<Notification>, 
                     navTarget = NavTarget.TIMETABLE,
                     addedDate = System.currentTimeMillis()
             ).addExtra("timetableDate", lesson.displayDate?.stringY_m_d ?: "")
+                .addExtra("lessonId", lesson.id)
         }
     }
 
@@ -352,7 +354,7 @@ class Notifications(val app: App, val notifications: MutableList<Notification>, 
                     profileName = profile.name,
                     navTarget = NavTarget.HOME,
                     addedDate = System.currentTimeMillis()
-            )
+            ).addExtra("highlightCardId", HomeCard.CARD_LUCKY_NUMBER.toLong())
         }
     }
 
@@ -372,6 +374,7 @@ class Notifications(val app: App, val notifications: MutableList<Notification>, 
                     navTarget = NavTarget.AGENDA,
                     addedDate = teacherAbsence.addedDate
             ).addExtra("eventDate", teacherAbsence.dateFrom.value.toLong())
+                .addExtra("highlightTeacherAbsence", 1L)
         }
     }
 }

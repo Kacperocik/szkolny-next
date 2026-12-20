@@ -32,6 +32,7 @@ class SubjectViewHolder(
 
         b.title.text = item.subjectName
 
+        b.dropdownIcon.animate().cancel()
         b.dropdownIcon.rotation = when (item.state) {
             STATE_CLOSED -> 0f
             else -> 180f

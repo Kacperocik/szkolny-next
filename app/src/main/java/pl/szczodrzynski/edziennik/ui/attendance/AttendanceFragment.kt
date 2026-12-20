@@ -15,6 +15,7 @@ import pl.szczodrzynski.edziennik.data.enums.NavTarget
 import pl.szczodrzynski.edziennik.ui.excuses.ExcuseEditorDialog
 import pl.szczodrzynski.edziennik.databinding.BasePagerFragmentBinding
 import pl.szczodrzynski.edziennik.ext.Bundle
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ui.base.fragment.PagerFragment
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.AttendanceConfigDialog
 import pl.szczodrzynski.navlib.bottomsheet.items.BottomSheetPrimaryItem
@@ -68,19 +69,35 @@ class AttendanceFragment : PagerFragment<BasePagerFragmentBinding, MainActivity>
 
     override fun getTabLayout() = b.tabLayout
     override fun getViewPager() = b.viewPager
-    override suspend fun onCreatePages() = listOf(
-        AttendanceSummaryFragment() to getString(R.string.attendance_tab_summary),
-        AttendanceListFragment().apply {
-            arguments = Bundle("viewType" to VIEW_DAYS)
-        } to getString(R.string.attendance_tab_days),
-        AttendanceListFragment().apply {
-            arguments = Bundle("viewType" to VIEW_MONTHS)
-        } to getString(R.string.attendance_tab_months),
-        AttendanceListFragment().apply {
-            arguments = Bundle("viewType" to VIEW_TYPES)
-        } to getString(R.string.attendance_tab_types),
-        AttendanceListFragment().apply {
-            arguments = Bundle("viewType" to VIEW_LIST)
-        } to getString(R.string.attendance_tab_list)
-    )
+    override suspend fun onCreatePages(): List<Pair<pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment<*, *>, String>> {
+        val attendanceId = arguments.consumeLongArg("attendanceId")
+        val attendanceSubjectId = arguments.consumeLongArg("attendanceSubjectId")
+        val targetPage = savedPageSelection.coerceIn(0, 4)
+
+        fun applyHighlightArgs(pageIndex: Int, bundle: android.os.Bundle = android.os.Bundle()): android.os.Bundle {
+            if (pageIndex == targetPage) {
+                attendanceId?.let { bundle.putLong("attendanceId", it) }
+                attendanceSubjectId?.let { bundle.putLong("attendanceSubjectId", it) }
+            }
+            return bundle
+        }
+
+        return listOf(
+            AttendanceSummaryFragment().apply {
+                arguments = applyHighlightArgs(VIEW_SUMMARY)
+            } to getString(R.string.attendance_tab_summary),
+            AttendanceListFragment().apply {
+                arguments = applyHighlightArgs(VIEW_DAYS, Bundle("viewType" to VIEW_DAYS))
+            } to getString(R.string.attendance_tab_days),
+            AttendanceListFragment().apply {
+                arguments = applyHighlightArgs(VIEW_MONTHS, Bundle("viewType" to VIEW_MONTHS))
+            } to getString(R.string.attendance_tab_months),
+            AttendanceListFragment().apply {
+                arguments = applyHighlightArgs(VIEW_TYPES, Bundle("viewType" to VIEW_TYPES))
+            } to getString(R.string.attendance_tab_types),
+            AttendanceListFragment().apply {
+                arguments = applyHighlightArgs(VIEW_LIST, Bundle("viewType" to VIEW_LIST))
+            } to getString(R.string.attendance_tab_list),
+        )
+    }
 }

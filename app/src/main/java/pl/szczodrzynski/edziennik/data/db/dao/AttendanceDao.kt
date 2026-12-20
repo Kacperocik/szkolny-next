@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.Transaction
 import androidx.sqlite.db.SupportSQLiteQuery
 import eu.szkolny.selectivedao.annotation.SelectiveDao
 import eu.szkolny.selectivedao.annotation.UpdateSelective
@@ -37,8 +38,10 @@ abstract class AttendanceDao : BaseDao<Attendance, AttendanceFull> {
 
     private val selective by lazy { AttendanceDaoSelective(App.db) }
 
+    @Transaction
     @RawQuery(observedEntities = [Attendance::class])
     abstract override fun getRaw(query: SupportSQLiteQuery): LiveData<List<AttendanceFull>>
+    @Transaction
     @RawQuery(observedEntities = [Attendance::class])
     abstract override fun getOne(query: SupportSQLiteQuery): LiveData<AttendanceFull?>
 

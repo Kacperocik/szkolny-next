@@ -14,8 +14,10 @@ import pl.szczodrzynski.edziennik.data.db.full.NoticeFull
 import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.data.enums.MetadataType
 import pl.szczodrzynski.edziennik.databinding.FragmentBehaviourBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.resolveColor
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import java.util.Locale
 
@@ -29,8 +31,11 @@ class BehaviourFragment : BaseFragment<FragmentBehaviourBinding, MainActivity>(
 
     private var displayMode = MODE_YEAR
     private var noticeList: List<NoticeFull>? = null
+    private val itemHighlighter = ItemHighlighter()
+    private var pendingHighlightNoticeId: Long? = null
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        pendingHighlightNoticeId = arguments.consumeLongArg("noticeId")
         b.toggleGroup.check(when (displayMode) {
             0 -> R.id.allYear
             1 -> R.id.semester1
@@ -76,11 +81,24 @@ class BehaviourFragment : BaseFragment<FragmentBehaviourBinding, MainActivity>(
     }
 
     private fun updateList() {
+        val allNotices = noticeList ?: return
+        val highlightId = pendingHighlightNoticeId
+        if (highlightId != null && displayMode != MODE_YEAR) {
+            val targetNotice = allNotices.firstOrNull { it.id == highlightId }
+            if (targetNotice != null && targetNotice.semester != displayMode) {
+                displayMode = MODE_YEAR
+                if (b.toggleGroup.checkedButtonId != R.id.allYear) {
+                    b.toggleGroup.check(R.id.allYear)
+                    return
+                }
+            }
+        }
+
         var praisesCount = 0
         var warningsCount = 0
         var otherCount = 0
         val filteredList: MutableList<NoticeFull> = ArrayList()
-        for (notice in noticeList!!) {
+        for (notice in allNotices) {
             if (displayMode != MODE_YEAR && notice.semester != displayMode) continue
             filteredList.add(notice)
             when (notice.type) {
@@ -96,6 +114,17 @@ class BehaviourFragment : BaseFragment<FragmentBehaviourBinding, MainActivity>(
             b.noticesView.adapter = adapter
             adapter.noticeList = filteredList
             adapter.notifyDataSetChanged()
+            if (highlightId != null) {
+                val targetPos = filteredList.indexOfFirst { it.id == highlightId }
+                pendingHighlightNoticeId = null
+                if (targetPos >= 0) {
+                    itemHighlighter.scrollAndHighlight(
+                        recyclerView = b.noticesView,
+                        position = targetPos,
+                        targetViewExtractor = { (it as? NoticesAdapter.ViewHolder)?.noticesItemCard ?: it.itemView },
+                    )
+                }
+            }
         } else {
             b.noticesView.visibility = View.GONE
             b.noticesNoData.visibility = View.VISIBLE
@@ -112,6 +141,16 @@ class BehaviourFragment : BaseFragment<FragmentBehaviourBinding, MainActivity>(
 
         b.noticesOtherCount.text = String.format(Locale.getDefault(), "%d", otherCount)
         b.noticesOtherCount.setTextColor(blueColor)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
     }
 
     companion object {

@@ -29,6 +29,7 @@ class SemesterViewHolder(
     override fun onBind(activity: AppCompatActivity, app: App, item: GradesSemester, position: Int, adapter: GradesAdapter) {
         val manager = app.gradesManager
         b.semesterName.setText(R.string.grades_semester_format, item.number)
+        b.dropdownIcon.animate().cancel()
         b.dropdownIcon.rotation = when (item.state) {
             GradesAdapter.STATE_CLOSED -> 0f
             else -> 180f

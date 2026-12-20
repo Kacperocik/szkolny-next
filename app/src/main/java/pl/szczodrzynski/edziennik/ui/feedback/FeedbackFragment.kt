@@ -65,6 +65,10 @@ class FeedbackFragment : BaseFragment<FragmentFeedbackBinding, AppCompatActivity
                 this@FeedbackFragment.launch { loadMessages() }
                 false
             }
+            popupMenu.setOnDismissListener {
+                b.targetDeviceDropDown.animateArrow(false)
+            }
+            b.targetDeviceDropDown.animateArrow(true)
             popupMenu.show()
         }
     }

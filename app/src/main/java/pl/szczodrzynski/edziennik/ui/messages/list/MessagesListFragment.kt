@@ -23,11 +23,13 @@ import pl.szczodrzynski.edziennik.MainActivity
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.data.db.entity.Message
 import pl.szczodrzynski.edziennik.data.db.entity.Teacher
+import pl.szczodrzynski.edziennik.data.db.full.MessageFull
 import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
 import pl.szczodrzynski.edziennik.databinding.MessagesListFragmentBinding
 import pl.szczodrzynski.edziennik.ext.Bundle
 import pl.szczodrzynski.edziennik.ext.attachToastHint
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.hideKeyboard
 import pl.szczodrzynski.edziennik.ext.getInt
@@ -35,6 +37,7 @@ import pl.szczodrzynski.edziennik.ext.onClick
 import pl.szczodrzynski.edziennik.ext.plural
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.toDrawable
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.dialog.SimpleDialog
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.utils.SimpleDividerItemDecoration
@@ -54,13 +57,16 @@ class MessagesListFragment : BaseFragment<MessagesListFragmentBinding, MainActiv
     private val manager
         get() = app.messageManager
     var teachers = listOf<Teacher>()
+    private val itemHighlighter = ItemHighlighter()
+    private var pendingHighlightMessageId: Long? = null
 
-    private val messageType by lazy {
+    internal val messageType by lazy {
         arguments.getInt("messageType", Message.TYPE_RECEIVED)
     }
 
     @SuppressLint("RestrictedApi")
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        pendingHighlightMessageId = arguments.consumeLongArg("highlightMessageId")
         val (emptyText, emptyIllustration) = when (messageType) {
             Message.TYPE_SENT -> R.string.messages_no_sent to R.drawable.illustration_messages_sent
             Message.TYPE_DELETED -> R.string.messages_no_trash to R.drawable.illustration_messages_trash
@@ -150,9 +156,27 @@ class MessagesListFragment : BaseFragment<MessagesListFragmentBinding, MainActiv
 
             // reapply the filter
             adapter.getSearchField()?.applyTo(adapter) {
-                // restore the previously saved scroll position
-                currentScrollState?.let {
-                    layoutManager.onRestoreInstanceState(it)
+                if (!isAdded || view == null) return@applyTo
+                val targetId = pendingHighlightMessageId
+                if (targetId != null) {
+                    val targetPos = (adapter.items as List<*>).indexOfFirst {
+                        it is MessageFull && it.id == targetId
+                    }
+                    pendingHighlightMessageId = null
+                    if (targetPos >= 0) {
+                        itemHighlighter.scrollAndHighlight(
+                            recyclerView = b.list,
+                            position = targetPos,
+                            targetViewExtractor = {
+                                (it as? MessageViewHolder)?.b?.messageItemCard ?: it.itemView
+                            },
+                        )
+                    }
+                } else {
+                    // restore the previously saved scroll position
+                    currentScrollState?.let {
+                        layoutManager.onRestoreInstanceState(it)
+                    }
                 }
                 // restored scroll position above
                 if (adapter.isSelectionMode) {
@@ -273,11 +297,36 @@ class MessagesListFragment : BaseFragment<MessagesListFragmentBinding, MainActiv
         }
     }
 
+    fun highlightMessage(messageId: Long) {
+        pendingHighlightMessageId = messageId
+        if (!isAdded || view == null || !this::adapter.isInitialized || adapter.items.isEmpty())
+            return
+        val targetPos = (adapter.items as List<*>).indexOfFirst {
+            it is MessageFull && it.id == messageId
+        }
+        if (targetPos >= 0) {
+            pendingHighlightMessageId = null
+            itemHighlighter.scrollAndHighlight(
+                recyclerView = b.list,
+                position = targetPos,
+                targetViewExtractor = {
+                    (it as? MessageViewHolder)?.b?.messageItemCard ?: it.itemView
+                },
+            )
+        }
+    }
+
     override fun onPause() {
         super.onPause()
+        itemHighlighter.clear()
         // leaving the page (e.g. switching tabs) ends the selection
         if (this::adapter.isInitialized)
             adapter.clearSelection()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {

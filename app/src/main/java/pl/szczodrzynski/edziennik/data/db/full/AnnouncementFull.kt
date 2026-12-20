@@ -8,7 +8,6 @@ import androidx.room.Relation
 import pl.szczodrzynski.edziennik.data.db.entity.Announcement
 import pl.szczodrzynski.edziennik.data.db.entity.Note
 import pl.szczodrzynski.edziennik.data.db.entity.Noteable
-import pl.szczodrzynski.edziennik.ui.search.SearchField
 import pl.szczodrzynski.edziennik.ui.search.Searchable
 import pl.szczodrzynski.edziennik.utils.models.Date
 
@@ -30,7 +29,7 @@ class AnnouncementFull(
     var notified = false
 
     @Relation(parentColumn = "announcementId", entityColumn = "noteOwnerId", entity = Note::class)
-    override lateinit var notes: MutableList<Note>
+    override var notes: MutableList<Note> = mutableListOf()
     override fun getNoteType() = Note.OwnerType.ANNOUNCEMENT
     override fun getNoteOwnerProfileId() = profileId
     override fun getNoteOwnerId() = id
@@ -53,15 +52,15 @@ class AnnouncementFull(
     }
 
     override fun compareTo(other: Searchable<*>): Int {
-        if (other is SearchField)
-            return 1
+        if (other !is AnnouncementFull)
+            return 0
         if (this.searchPriority != other.searchPriority)
             return this.searchPriority.compareTo(other.searchPriority)
-        if (other is AnnouncementFull) {
-            val d1 = this.startDate ?: Date(0, 0, 0)
-            val d2 = other.startDate ?: Date(0, 0, 0)
-            return d2.compareTo(d1)
-        }
-        return 0
+        val d1 = this.startDate ?: Date(0, 0, 0)
+        val d2 = other.startDate ?: Date(0, 0, 0)
+        val dateCmp = d2.compareTo(d1)
+        if (dateCmp != 0)
+            return dateCmp
+        return other.addedDate.compareTo(this.addedDate)
     }
 }

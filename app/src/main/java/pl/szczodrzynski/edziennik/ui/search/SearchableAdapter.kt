@@ -48,13 +48,20 @@ abstract class SearchableAdapter<T : Searchable<T>>(
 
     /**
      * Set [items] as the currently displayed item list. The [items] are first
-     * sorted appropriately to the [isReversed] property.
+     * sorted appropriately to the [isReversed] property, keeping any [SearchField]
+     * pinned at index 0.
      */
     internal fun setFilteredItems(items: List<T>) {
-        this.items = if (isReversed)
-            items.sortedDescending() // the sort is stable - SearchField should stay at the top
+        val searchField = items.firstOrNull { (it as Any?) is SearchField }
+        val content = items.filter { (it as Any?) !is SearchField }
+        val sortedContent = if (isReversed)
+            content.sortedDescending()
         else
-            items.sorted()
+            content.sorted()
+        this.items = if (searchField != null)
+            listOf(searchField) + sortedContent
+        else
+            sortedContent
     }
 
     /**
@@ -64,21 +71,34 @@ abstract class SearchableAdapter<T : Searchable<T>>(
      * @param addSearchField whether searching should be enabled and visible
      */
     fun setAllItems(items: List<T>, searchText: String? = null, addSearchField: Boolean = false) {
-        if (allItems.isEmpty()) {
-            // items empty - add the search field
-            if (addSearchField) {
-                @Suppress("UNCHECKED_CAST") // what ???
-                allItems += SearchField(searchText ?: "") as T
+        synchronized(allItems) {
+            if (allItems.isEmpty()) {
+                // items empty - add the search field
+                if (addSearchField) {
+                    @Suppress("UNCHECKED_CAST") // what ???
+                    allItems += SearchField(searchText ?: "") as T
+                }
+            } else {
+                // items not empty - remove all except the search field
+                allItems.removeAll { (it as Any?) !is SearchField }
             }
-        } else {
-            // items not empty - remove all except the search field
-            allItems.removeAll { it !is SearchField }
+            // add all new items
+            allItems.addAll(items.sorted())
         }
-        // add all new items
-        allItems.addAll(items.sorted())
         // show all items if searching is disabled
         if (!addSearchField) {
-            setFilteredItems(allItems)
+            setFilteredItems(synchronized(allItems) { allItems.toList() })
+        }
+    }
+
+    /**
+     * Rebinds all non-search items without rebinding [SearchField] at index 0,
+     * preserving focus, cursor position, and IME state.
+     */
+    fun notifyContentChanged() {
+        val start = if (items.isNotEmpty() && getItemViewType(0) == ITEM_TYPE_SEARCH) 1 else 0
+        if (itemCount > start) {
+            notifyItemRangeChanged(start, itemCount - start)
         }
     }
 

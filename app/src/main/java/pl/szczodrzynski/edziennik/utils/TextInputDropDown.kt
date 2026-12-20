@@ -1,9 +1,12 @@
 package pl.szczodrzynski.edziennik.utils
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import androidx.appcompat.graphics.drawable.DrawableWrapperCompat
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.view.menu.MenuPopupHelper
 import androidx.appcompat.widget.PopupMenu
@@ -26,6 +29,8 @@ open class TextInputDropDown : TextInputEditText {
 
     var items = mutableListOf<Item>()
     private var onChangeListener: ((item: Item) -> Boolean)? = null
+    private var arrowDrawable: RotatingDrawable? = null
+    private var arrowAnimator: ValueAnimator? = null
 
     var selected: Item? = null
     val selectedId
@@ -37,7 +42,8 @@ open class TextInputDropDown : TextInputEditText {
 
     @SuppressLint("RestrictedApi")
     open fun create(context: Context) {
-        val drawable = CommunityMaterial.Icon.cmd_chevron_down.toDrawable(this.context)
+        val drawable = RotatingDrawable(CommunityMaterial.Icon.cmd_chevron_down.toDrawable(this.context))
+        arrowDrawable = drawable
 
         setCompoundDrawablesWithIntrinsicBounds(null, null, drawable, null)
         isFocusableInTouchMode = false
@@ -75,9 +81,47 @@ open class TextInputDropDown : TextInputEditText {
             val helper = MenuPopupHelper(context, popup.menu as MenuBuilder, this)
             helper.setForceShowIcon(true)
             helper.setOnDismissListener {
+                animateArrow(false)
                 clearFocus()
             }
+            animateArrow(true)
             helper.show()
+        }
+    }
+
+    fun animateArrow(open: Boolean) {
+        val drawable = arrowDrawable ?: return
+        val target = if (open) 180f else 0f
+        arrowAnimator?.cancel()
+        if (drawable.degrees == target) return
+        arrowAnimator = ValueAnimator.ofFloat(drawable.degrees, target).apply {
+            duration = 150L
+            addUpdateListener { drawable.degrees = it.animatedValue as Float }
+            start()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        arrowAnimator?.cancel()
+        arrowAnimator = null
+        arrowDrawable?.degrees = 0f
+        super.onDetachedFromWindow()
+    }
+
+    private class RotatingDrawable(drawable: Drawable) : DrawableWrapperCompat(drawable) {
+        var degrees: Float = 0f
+            set(value) {
+                if (field == value) return
+                field = value
+                invalidateSelf()
+            }
+
+        override fun draw(canvas: Canvas) {
+            val b = bounds
+            canvas.save()
+            canvas.rotate(degrees, b.exactCenterX(), b.exactCenterY())
+            super.draw(canvas)
+            canvas.restore()
         }
     }
 

@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.data.db.entity.Notification
 import pl.szczodrzynski.edziennik.databinding.NotificationsListItemBinding
@@ -30,7 +29,6 @@ class NotificationsAdapter(
         private const val TAG = "NotificationsAdapter"
     }
 
-    private val app = activity.applicationContext as App
     // optional: place the manager here
 
     private val job = Job()
@@ -64,8 +62,9 @@ class NotificationsAdapter(
         val date = Date.fromMillis(item.addedDate).formattedString
         val colorSecondary = R.attr.colorSecondary.resolveAttr(activity)
 
-        b.notificationIcon.background =
-            item.type.icon.toDrawable(app, colorAttr = R.attr.colorPrimary)
+        b.notificationIcon.setImageDrawable(
+            item.type.icon.toDrawable(activity, colorAttr = R.attr.colorPrimary)
+        )
 
         b.title.text = item.text
         b.profileDate.text = listOf(

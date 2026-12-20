@@ -115,7 +115,7 @@ class EventFull(
         get() = color?.takeIf { it != -1 } ?: typeColor?.takeIf { it != -1 } ?: 0xff2196f3.toInt()
 
     @Relation(parentColumn = "eventId", entityColumn = "noteOwnerId", entity = Note::class)
-    override lateinit var notes: MutableList<Note>
+    override var notes: MutableList<Note> = mutableListOf()
     override fun getNoteType() = Note.OwnerType.EVENT
     override fun getNoteOwnerProfileId() = profileId
     override fun getNoteOwnerId() = id

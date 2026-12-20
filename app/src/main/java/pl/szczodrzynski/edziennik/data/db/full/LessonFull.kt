@@ -139,7 +139,7 @@ class LessonFull(
     var notified: Boolean = false
 
     @Relation(parentColumn = "ownerId", entityColumn = "noteOwnerId", entity = Note::class)
-    override lateinit var notes: MutableList<Note>
+    override var notes: MutableList<Note> = mutableListOf()
     override fun getNoteType() = Note.OwnerType.LESSON
     override fun getNoteOwnerProfileId() = profileId
     override fun getNoteOwnerId() = ownerId

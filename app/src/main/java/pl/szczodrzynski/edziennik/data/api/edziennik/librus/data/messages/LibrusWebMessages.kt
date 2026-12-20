@@ -147,7 +147,10 @@ class LibrusWebMessages(private val data: DataLibrus) {
     fun recipients(done: () -> Unit) = session {
         json("/receivers/types?includeClass=true") { types ->
             val entries = types.getAsJsonObject("data").getAsJsonArray("list")
-            val queue = entries.map { it.asJsonObject.get("id").asString }.toMutableList()
+            val queue = entries.map {
+                val obj = it.asJsonObject
+                obj.get("id").asString to obj.getString("name")
+            }.toMutableList()
             val fetched = mutableListOf<WebRecipient>()
             fun fetchNext() {
                 if (queue.isEmpty()) {
@@ -161,13 +164,14 @@ class LibrusWebMessages(private val data: DataLibrus) {
                     }
                     return
                 }
-                val type = queue.removeAt(0)
+                val (type, typeName) = queue.removeAt(0)
                 if (type == "customGroups") { fetchNext(); return }
-                require(type.matches(Regex("[a-zA-Z]+")))
+                stage = "Preparing web recipients ($type)"
+                require(type.matches(Regex("[a-zA-Z0-9_-]+")))
                 val group = if (type in listOf("parentsCouncil", "students", "classParents", "guardians"))
                     "students-and-attendants" else "school-employees"
                 json("/receivers/groups/$group?receiverType=$type") { response ->
-                    fetched += parseWebRecipients(response, type)
+                    fetched += parseWebRecipients(response, type, typeName)
                     fetchNext()
                 }
             }
@@ -214,9 +218,15 @@ class LibrusWebMessages(private val data: DataLibrus) {
     }
 }
 
-internal data class WebRecipient(val accountId: String, val name: String, val type: String, val group: String?)
+internal data class WebRecipient(
+    val accountId: String,
+    val name: String,
+    val type: String,
+    val group: String?,
+    val typeName: String? = null,
+)
 
-internal fun parseWebRecipients(json: JsonObject, type: String): List<WebRecipient> {
+internal fun parseWebRecipients(json: JsonObject, type: String, typeName: String? = null): List<WebRecipient> {
     require(json.has("receivers") || json.has("classes")) { "Missing recipient collection" }
     val result = mutableListOf<WebRecipient>()
     fun walk(value: com.google.gson.JsonElement, group: String? = null) {
@@ -228,7 +238,7 @@ internal fun parseWebRecipients(json: JsonObject, type: String): List<WebRecipie
                 require(id.matches(Regex("[0-9]+")))
                 val name = obj.getString("label") ?: obj.getString("name")
                 require(!name.isNullOrBlank())
-                result += WebRecipient(id, name, type, group)
+                result += WebRecipient(id, name, type, group, typeName)
             } else if (obj.has("receivers")) walk(obj.get("receivers"), obj.getString("label") ?: group)
             else if (obj.has("classes")) walk(obj.get("classes"), group)
             else error("Unknown recipient group")
@@ -261,7 +271,7 @@ internal fun mergeWebRecipients(profileId: Int, teachers: android.util.LongSpars
             if (resetAccounts.add(key)) it.type = 0
         }
         teacher.loginId = key
-        teacher.setTeacherType(webRecipientType(row.type))
+        teacher.setTeacherType(webRecipientType(row.type, row.typeName))
         if (row.group != null) teacher.typeDescription = row.group
     }
     teachers.filter { it.loginId?.startsWith("web:") == true && it.loginId !in result }.forEach {
@@ -270,7 +280,7 @@ internal fun mergeWebRecipients(profileId: Int, teachers: android.util.LongSpars
     return result.values.toList()
 }
 
-internal fun webRecipientType(type: String): Int = when (type) {
+internal fun webRecipientType(type: String, typeName: String? = null): Int = when (type) {
     "teachers" -> Teacher.TYPE_TEACHER
     "tutors" -> Teacher.TYPE_EDUCATOR
     "headteachers" -> Teacher.TYPE_PRINCIPAL
@@ -288,7 +298,21 @@ internal fun webRecipientType(type: String): Int = when (type) {
     "schoolParentsCouncil" -> Teacher.TYPE_SCHOOL_PARENTS_COUNCIL
     "students" -> Teacher.TYPE_STUDENT
     "classParents", "guardians" -> Teacher.TYPE_PARENT
-    else -> Teacher.TYPE_OTHER
+    else -> if (type.startsWith("specialistRegister_")) {
+        when (typeName?.trim()?.lowercase()) {
+            "doradca zawodowy" -> Teacher.TYPE_CAREER_ADVISOR
+            "pedagog" -> Teacher.TYPE_COUNSELLOR
+            "pedagog specjalny" -> Teacher.TYPE_SPECIAL_COUNSELLOR
+            "psycholog" -> Teacher.TYPE_PSYCHOLOGIST
+            else -> when (type) {
+                "specialistRegister_1" -> Teacher.TYPE_CAREER_ADVISOR
+                "specialistRegister_3" -> Teacher.TYPE_COUNSELLOR
+                "specialistRegister_4" -> Teacher.TYPE_SPECIAL_COUNSELLOR
+                "specialistRegister_5" -> Teacher.TYPE_PSYCHOLOGIST
+                else -> Teacher.TYPE_SPECIALIST
+            }
+        }
+    } else Teacher.TYPE_OTHER
 }
 
 internal fun webMessagePayload(ids: List<String>, subject: String, text: String) = JsonObject().apply {

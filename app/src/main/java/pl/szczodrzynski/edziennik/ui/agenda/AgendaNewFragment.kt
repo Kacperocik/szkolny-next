@@ -1,6 +1,8 @@
 package pl.szczodrzynski.edziennik.ui.agenda
 
-import android.graphics.Color
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.res.Configuration
 import android.os.Bundle
 import android.util.SparseIntArray
@@ -9,14 +11,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import androidx.core.view.updateLayoutParams
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
 import eu.szkolny.font.SzkolnyFont
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,9 @@ import pl.szczodrzynski.edziennik.data.db.full.EventFull
 import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.data.enums.MetadataType
 import pl.szczodrzynski.edziennik.databinding.FragmentAgendaNewBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.dp
+import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ui.agenda.event.AgendaEventGroup
 import pl.szczodrzynski.edziennik.ui.agenda.lessonchanges.LessonChangesDialog
@@ -39,10 +41,12 @@ import pl.szczodrzynski.edziennik.ui.agenda.lessonchanges.LessonChangesEvent
 import pl.szczodrzynski.edziennik.ui.agenda.lessonchanges.groupLessonChanges
 import pl.szczodrzynski.edziennik.ui.agenda.teacherabsence.TeacherAbsenceDialog
 import pl.szczodrzynski.edziennik.ui.agenda.teacherabsence.TeacherAbsenceEvent
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.AgendaConfigDialog
 import pl.szczodrzynski.edziennik.ui.event.EventDetailsDialog
 import pl.szczodrzynski.edziennik.ui.event.EventManualDialog
+import pl.szczodrzynski.edziennik.utils.Colors
 import pl.szczodrzynski.edziennik.utils.models.Date
 import pl.szczodrzynski.navlib.bottomsheet.items.BottomSheetPrimaryItem
 import java.text.SimpleDateFormat
@@ -76,6 +80,14 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
     private val rawEvents = mutableListOf<EventFull>()
     private val rawLessonChanges = mutableListOf<LessonChangesEvent>()
     private val rawTeacherAbsences = mutableListOf<TeacherAbsenceEvent>()
+    private var dutiesLoaded = false
+    private var eventsLoaded = false
+    private var teacherAbsencesLoaded = false
+    private var lessonChangesLoaded = false
+    private var consumedInitialArgs = false
+    private var pendingHighlightEventId: Long? = null
+    private var pendingHighlightTeacherAbsence = false
+    private val itemHighlighter = ItemHighlighter()
     private var viewsReady = false
     private var inflatedOrientation = Configuration.ORIENTATION_UNDEFINED
 
@@ -148,7 +160,38 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
         }
     }
 
+    private fun consumeInitialArguments() {
+        if (consumedInitialArgs) return
+        consumedInitialArgs = true
+        val args = arguments ?: return
+        val argDate = parseEventDateArg(args)
+        val argEventId = args.consumeLongArg("eventId")
+        val highlightAbsence = args.consumeLongArg("highlightTeacherAbsence") != null
+        if (argDate != null) {
+            selectedDate = argDate
+            visibleMonth = argDate
+        }
+        pendingHighlightEventId = argEventId
+        pendingHighlightTeacherAbsence = highlightAbsence
+        args.remove("eventDate")
+    }
+
+    private fun parseEventDateArg(args: Bundle): Date? {
+        if (!args.containsKey("eventDate")) return null
+        @Suppress("DEPRECATION")
+        return when (val raw = args.get("eventDate")) {
+            is Long -> raw.takeIf { it > 0L }?.let { Date.fromValue(it.toInt()) }
+            is Int -> raw.takeIf { it > 0 }?.let { Date.fromValue(it) }
+            is String -> raw.takeIf { it.isNotBlank() }?.let {
+                if (it.contains('-')) Date.fromY_m_d(it)
+                else it.toIntOrNull()?.let { v -> Date.fromValue(v) }
+            }
+            else -> null
+        }
+    }
+
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
+        consumeInitialArguments()
         setupTopCalendar()
         setupMonthCalendar()
         setupMainEventsList()
@@ -162,6 +205,18 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         inflatedOrientation = resources.configuration.orientation
+    }
+
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        monthGridHeightAnimator?.cancel()
+        monthGridHeightAnimator = null
+        super.onDestroyView()
     }
 
     /**
@@ -192,6 +247,7 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
         if (resources.configuration.orientation == inflatedOrientation) return
         val fm = parentFragmentManager
         if (fm.isDestroyed) return
+        itemHighlighter.clear()
         monthGridHeightAnimator?.cancel()
         monthGridHeightAnimator = null
         monthPreviewActive = false
@@ -576,10 +632,16 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
 
     private fun loadData() {
         app.db.studentDutyDao().getAll(app.profileId).observe(viewLifecycleOwner) { duties ->
+            val wasLoaded = dutiesLoaded
+            dutiesLoaded = true
+            val sameRows = rawStudentDuties == duties
+            if (wasLoaded && sameRows && agendaAdapter.itemCount > 0)
+                return@observe
             rawStudentDuties = duties
-            updateData()
+            updateData(sameRows)
         }
         app.db.eventDao().getAll(app.profileId, observeMetadata = true).observe(viewLifecycleOwner) { eventList ->
+            eventsLoaded = true
             val keepListPosition = synchronized(rawEvents) {
                 val sameRows = rawEvents.size == eventList.size && rawEvents.indices.all { index ->
                     val old = rawEvents[index]
@@ -590,34 +652,54 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
                 rawEvents.addAll(eventList)
                 sameRows
             }
+            pendingHighlightEventId?.let { targetEventId ->
+                eventList.firstOrNull { it.id == targetEventId }?.let { targetEvent ->
+                    if (targetEvent.date.stringY_m_d != selectedDate.stringY_m_d) {
+                        selectedDate = targetEvent.date
+                        visibleMonth = targetEvent.date
+                        updateCurrentMonthHeader()
+                        updateMonthHeader()
+                    }
+                }
+            }
             updateData(keepListPosition)
         }
 
         app.db.teacherAbsenceDao().getAll(app.profileId).observe(viewLifecycleOwner) { absenceList ->
-            synchronized(rawTeacherAbsences) {
-                rawTeacherAbsences.clear()
-                val countMap = SparseIntArray()
-                for (absence in absenceList) {
-                    val curr = absence.dateFrom.clone()
-                    while (curr <= absence.dateTo) {
-                        countMap.put(curr.value, countMap.get(curr.value, 0) + 1)
-                        curr.stepForward(0, 0, 1)
-                    }
-                }
-                for (i in 0 until countMap.size()) {
-                    val dateInt = countMap.keyAt(i)
-                    val count = countMap.valueAt(i)
-                    rawTeacherAbsences.add(TeacherAbsenceEvent(app.profileId, Date.fromValue(dateInt), count))
+            val wasLoaded = teacherAbsencesLoaded
+            teacherAbsencesLoaded = true
+            val countMap = SparseIntArray()
+            for (absence in absenceList) {
+                val curr = absence.dateFrom.clone()
+                while (curr <= absence.dateTo) {
+                    countMap.put(curr.value, countMap.get(curr.value, 0) + 1)
+                    curr.stepForward(0, 0, 1)
                 }
             }
-            updateData()
+            val newAbsences = ArrayList<TeacherAbsenceEvent>(countMap.size())
+            for (i in 0 until countMap.size()) {
+                val dateInt = countMap.keyAt(i)
+                val count = countMap.valueAt(i)
+                newAbsences.add(TeacherAbsenceEvent(app.profileId, Date.fromValue(dateInt), count))
+            }
+            val keepListPosition = synchronized(rawTeacherAbsences) {
+                val sameRows = rawTeacherAbsences.map { it.date to it.count } == newAbsences.map { it.date to it.count }
+                if (wasLoaded && sameRows && agendaAdapter.itemCount > 0)
+                    return@observe
+                rawTeacherAbsences.clear()
+                rawTeacherAbsences.addAll(newAbsences)
+                sameRows
+            }
+            updateData(keepListPosition)
         }
 
         app.db.timetableDao().getChanges(app.profileId).observe(viewLifecycleOwner) { changesList ->
+            val wasLoaded = lessonChangesLoaded
+            lessonChangesLoaded = true
             val changesByDate = groupLessonChanges(app.profileId, changesList, app.profile.config.ui.timetableHideClassLessons)
             val keepListPosition = synchronized(rawLessonChanges) {
                 val sameRows = rawLessonChanges.map { it.date to it.count } == changesByDate.map { it.date to it.count }
-                if (sameRows && rawLessonChanges.map { it.showItemBadge } == changesByDate.map { it.showItemBadge })
+                if (wasLoaded && sameRows && rawLessonChanges.map { it.showItemBadge } == changesByDate.map { it.showItemBadge })
                     return@observe
                 rawLessonChanges.clear()
                 rawLessonChanges.addAll(changesByDate)
@@ -1023,14 +1105,86 @@ class AgendaNewFragment : BaseFragment<FragmentAgendaNewBinding, MainActivity>(F
             }
 
             withContext(Dispatchers.Main) {
-                val scrollToSelection = !keepListPosition || agendaAdapter.itemCount == 0
+                if (!isAdded || view == null) return@withContext
+                val allSourcesLoaded = dutiesLoaded && eventsLoaded && teacherAbsencesLoaded && lessonChangesLoaded
+                val hasPendingEventHighlight = pendingHighlightEventId != null && allSourcesLoaded
+                val hasPendingAbsenceHighlight = pendingHighlightTeacherAbsence && allSourcesLoaded
+                val scrollToSelection = !keepListPosition || agendaAdapter.itemCount == 0 ||
+                    hasPendingEventHighlight || hasPendingAbsenceHighlight
                 agendaAdapter.setItems(itemsList)
                 b.progressBar.visibility = View.GONE
                 b.eventsRecyclerView.visibility = View.VISIBLE
-                if (scrollToSelection)
-                    scrollToDate(selectedDate)
+                if (scrollToSelection) {
+                    when {
+                        hasPendingEventHighlight -> scrollToDateAndHighlightPendingEvent(events)
+                        hasPendingAbsenceHighlight -> scrollToDateAndHighlightTeacherAbsence()
+                        else -> scrollToDate(selectedDate)
+                    }
+                }
             }
         }
+    }
+
+    private fun scrollToDateAndHighlightPendingEvent(events: List<EventFull>) {
+        val eventId = pendingHighlightEventId ?: run {
+            scrollToDate(selectedDate)
+            return
+        }
+        val targetEvent = events.firstOrNull { it.id == eventId }
+        val targetDate = targetEvent?.date ?: selectedDate
+        if (targetDate.stringY_m_d != selectedDate.stringY_m_d) {
+            selectedDate = targetDate
+            visibleMonth = targetDate
+            updateCurrentMonthHeader()
+            updateMonthHeader()
+            weekDaysAdapter.selectDate(selectedDate)
+            buildMonthCalendarGrid()
+        }
+
+        val targetPos = agendaAdapter.getPositionForEvent(
+            eventId = eventId,
+            fallbackDate = targetEvent?.date,
+            fallbackTypeId = targetEvent?.type,
+        )
+        scrollToDate(selectedDate)
+        pendingHighlightEventId = null
+        if (targetPos < 0) return
+
+        highlightAgendaCardAt(targetPos)
+    }
+
+    private fun scrollToDateAndHighlightTeacherAbsence() {
+        scrollToDate(selectedDate)
+        pendingHighlightTeacherAbsence = false
+        val targetPos = agendaAdapter.getPositionForCounter(
+            date = selectedDate,
+            type = AgendaListItem.CounterType.TEACHER_ABSENCE,
+        )
+        if (targetPos < 0) return
+        highlightAgendaCardAt(targetPos)
+    }
+
+    private fun highlightAgendaCardAt(targetPos: Int) {
+        itemHighlighter.scrollAndHighlight(
+            recyclerView = b.eventsRecyclerView,
+            position = targetPos,
+            scrollImmediately = false,
+            targetViewExtractor = ::extractHighlightCard,
+            colorProvider = { view ->
+                if (app.profile.config.ui.agendaClassicCards && view is MaterialCardView) {
+                    Colors.legibleTextColor(view.cardBackgroundColor.defaultColor)
+                } else {
+                    R.attr.colorPrimary.resolveAttr(view.context)
+                }
+            },
+        )
+    }
+
+    private fun extractHighlightCard(holder: RecyclerView.ViewHolder): MaterialCardView? = when (holder) {
+        is AgendaNewAdapter.EventViewHolder -> holder.card
+        is AgendaNewAdapter.GroupViewHolder -> holder.card
+        is AgendaNewAdapter.CounterViewHolder -> holder.card
+        else -> null
     }
 
     private fun centerDayPill(date: Date, smooth: Boolean = true) {

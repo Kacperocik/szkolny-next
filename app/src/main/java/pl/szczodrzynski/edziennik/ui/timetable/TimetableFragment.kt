@@ -51,6 +51,7 @@ import pl.szczodrzynski.edziennik.databinding.TimetableLessonBinding
 import pl.szczodrzynski.edziennik.ext.Bundle
 import pl.szczodrzynski.edziennik.ext.JsonObject
 import pl.szczodrzynski.edziennik.ext.applyExpressiveShapeMorphToButtons
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.getSchoolYearConstrains
 import pl.szczodrzynski.edziennik.ext.getStudentData
@@ -463,6 +464,7 @@ class TimetableFragment : PagerFragment<FragmentTimetableV2Binding, MainActivity
         reloadPages()
     }
 
+    @SuppressLint("WrongConstant")
     override fun onResume() {
         super.onResume()
         ContextCompat.registerReceiver(
@@ -572,6 +574,11 @@ class TimetableFragment : PagerFragment<FragmentTimetableV2Binding, MainActivity
         savedPageSelection = positionAtOrAfter(selectedDate ?: today)
         arguments?.let {
             val target = BundleCompat.getParcelable(it, ARG_LESSON_TARGET, TimetableLessonTarget::class.java)
+                ?: it.consumeLongArg("lessonId")?.let { lessonId ->
+                    items.getOrNull(savedPageSelection)?.value?.let { dateValue ->
+                        LessonIdTarget(dateValue = dateValue, lessonId = lessonId)
+                    }
+                }
             if (target != null && target.dateValue == items.getOrNull(savedPageSelection)?.value)
                 pendingLessonHighlight = target
             it.remove(ARG_LESSON_TARGET)

@@ -142,22 +142,35 @@
                 tools:text="2b3T" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.mikepenz.iconics.view.IconicsCheckableTextView
+        <LinearLayout
             android:id="@+id/showMore"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:background="@drawable/dialog_option_ripple"
-            android:paddingStart="32dp"
-            android:paddingEnd="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingVertical="16dp"
-            android:text="@string/dialog_event_manual_more_options"
-            app:iiv_end_checked_color="?android:textColorSecondary"
-            app:iiv_end_checked_icon="cmd-chevron-up"
-            app:iiv_end_checked_size="24dp"
-            app:iiv_end_color="?android:textColorSecondary"
-            app:iiv_end_icon="cmd-chevron-down"
-            app:iiv_end_size="24dp" />
+            android:paddingStart="32dp"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/dialog_event_manual_more_options" />
+
+            <com.mikepenz.iconics.view.IconicsImageView
+                android:id="@+id/showMoreArrow"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                app:iiv_color="?android:textColorSecondary"
+                app:iiv_icon="cmd-chevron-down"
+                app:iiv_size="24dp" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/moreLayout"

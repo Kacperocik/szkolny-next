@@ -23,10 +23,10 @@ class SearchTextWatcher(
         adapter.filter.filter(s) { _ ->
             val count = adapter.getMatchingContentCount()
             if (s.isNullOrBlank() || count == 0) {
-                holder.b.searchLayout.helperText = " "
+                holder.setHelperText(" ")
             } else {
                 val resId = adapter.searchResultsPluralRes
-                holder.b.searchLayout.helperText = holder.b.root.context.resources.getQuantityString(resId, count, count)
+                holder.setHelperText(holder.b.root.context.resources.getQuantityString(resId, count, count))
             }
         }
     }

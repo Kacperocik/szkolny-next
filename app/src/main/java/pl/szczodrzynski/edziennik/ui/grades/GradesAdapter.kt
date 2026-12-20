@@ -4,7 +4,6 @@
 
 package pl.szczodrzynski.edziennik.ui.grades
 
-import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.text.InputType
 import android.view.LayoutInflater
@@ -14,7 +13,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.view.menu.MenuPopupHelper
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -58,6 +59,7 @@ class GradesAdapter(
         private const val ITEM_TYPE_SIMULATOR = 6
         const val STATE_CLOSED = 0
         const val STATE_OPENED = 1
+        private const val PAYLOAD_EXPAND_TOGGLE = "expand_toggle"
 
         private val SIM_GRADE_NAMES = listOf(
             "1-", "1", "1+", "2-", "2", "2+", "3-", "3", "3+",
@@ -173,23 +175,7 @@ class GradesAdapter(
         if (position == -1)
             return
 
-        if (model is GradesSubject || model is GradesSemester) {
-            view?.findViewById<View>(R.id.dropdownIcon)?.let { dropdownIcon ->
-                ObjectAnimator.ofFloat(
-                        dropdownIcon,
-                        View.ROTATION,
-                        if (model.state == STATE_CLOSED) 0f else 180f,
-                        if (model.state == STATE_CLOSED) 180f else 0f
-                ).setDuration(200).start();
-            }
-        }
         if (model is GradesSubject) {
-            // hide the preview, show summary
-            val preview = view?.findViewById<View>(R.id.previewContainer)
-            val summary = view?.findViewById<View>(R.id.yearSummary)
-            preview?.visibility = if (model.state == STATE_CLOSED) View.INVISIBLE else View.VISIBLE
-            summary?.visibility = if (model.state == STATE_CLOSED) View.VISIBLE else View.INVISIBLE
-
             // expanding a subject - mark proposed & final grade as seen
             var unseenChanged = false
             if (model.proposedGrade?.seen == false) {
@@ -255,7 +241,7 @@ class GradesAdapter(
                     if (notifyAdapter) notifyItemRangeInserted(position + semesterIndex, grades.size)
                 }
             }
-            if (notifyAdapter) notifyItemChanged(items.indexOf(model))
+            if (notifyAdapter) notifyItemChanged(items.indexOf(model), PAYLOAD_EXPAND_TOGGLE)
         }
         else {
             val start = position + 1
@@ -279,8 +265,35 @@ class GradesAdapter(
             }
 
             model.state = STATE_CLOSED
-            if (notifyAdapter) notifyItemChanged(position)
+            if (notifyAdapter) notifyItemChanged(position, PAYLOAD_EXPAND_TOGGLE)
         }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (PAYLOAD_EXPAND_TOGGLE in payloads) {
+            val item = items[position]
+            bindGroupShape(holder.itemView, item, position)
+            if (item is ExpandableItemModel<*>) {
+                val targetRotation = if (item.state == STATE_CLOSED) 0f else 180f
+                holder.itemView.findViewById<View>(R.id.dropdownIcon)?.let { dropdownIcon ->
+                    dropdownIcon.animate().cancel()
+                    dropdownIcon.animate()
+                        .rotation(targetRotation)
+                        .setDuration(200L)
+                        .start()
+                }
+            }
+            if (holder is SubjectViewHolder && item is GradesSubject) {
+                holder.b.contentContainer.updatePadding(
+                    bottom = if (item.state == STATE_CLOSED) 8.dp else 0,
+                )
+                holder.b.unread.isVisible = item.hasUnseen
+                holder.b.previewContainer.isInvisible = item.state != STATE_CLOSED
+                holder.b.yearSummary.isInvisible = item.state == STATE_CLOSED
+            }
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

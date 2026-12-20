@@ -85,6 +85,33 @@ class AgendaNewAdapter(
         }
     }
 
+    fun getPositionForEvent(
+        eventId: Long,
+        fallbackDate: Date? = null,
+        fallbackTypeId: Long? = null,
+    ): Int {
+        val directPos = items.indexOfFirst {
+            it is AgendaListItem.Event && it.event.id == eventId
+        }
+        if (directPos >= 0) return directPos
+        if (fallbackDate != null && fallbackTypeId != null) {
+            return items.indexOfFirst {
+                it is AgendaListItem.Group &&
+                    it.group.date.stringY_m_d == fallbackDate.stringY_m_d &&
+                    it.group.typeId == fallbackTypeId
+            }
+        }
+        return -1
+    }
+
+    fun getPositionForCounter(date: Date, type: AgendaListItem.CounterType): Int {
+        return items.indexOfFirst {
+            it is AgendaListItem.Counter &&
+                it.type == type &&
+                it.date.stringY_m_d == date.stringY_m_d
+        }
+    }
+
     override fun getItemViewType(position: Int): Int = when (items[position]) {
         is AgendaListItem.DayHeader -> TYPE_HEADER
         is AgendaListItem.Event -> TYPE_EVENT
@@ -140,7 +167,7 @@ class AgendaNewAdapter(
     }
 
     inner class EventViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        private val card: MaterialCardView = view.findViewById(R.id.card)
+        val card: MaterialCardView = view.findViewById(R.id.card)
         private val title: IconicsTextView = view.findViewById(R.id.title)
         private val subtitle: TextView = view.findViewById(R.id.subtitle)
         private val accentIndicator: View? = view.findViewById(R.id.accentIndicator)
@@ -240,7 +267,7 @@ class AgendaNewAdapter(
     }
 
     inner class GroupViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        private val card: MaterialCardView = view.findViewById(R.id.card)
+        val card: MaterialCardView = view.findViewById(R.id.card)
         private val name: TextView = view.findViewById(R.id.name)
         private val count: TextView = view.findViewById(R.id.count)
         private val badge: View = view.findViewById(R.id.badge)
@@ -292,7 +319,7 @@ class AgendaNewAdapter(
     }
 
     inner class CounterViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        private val card: MaterialCardView = view.findViewById(R.id.card)
+        val card: MaterialCardView = view.findViewById(R.id.card)
         private val name: TextView = view.findViewById(R.id.name)
         private val count: TextView = view.findViewById(R.id.count)
         private val badgeBackground: View = view.findViewById(R.id.badgeBackground)

@@ -8,13 +8,17 @@ import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.MainActivity
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.data.db.entity.Event
+import pl.szczodrzynski.edziennik.data.db.full.EventFull
 import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.databinding.HomeworkListFragmentBinding
+import pl.szczodrzynski.edziennik.ext.consumeLongArg
 import pl.szczodrzynski.edziennik.ext.getInt
 import pl.szczodrzynski.edziennik.ext.hideKeyboard
+import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.event.EventDetailsDialog
 import pl.szczodrzynski.edziennik.ui.event.EventListAdapter
+import pl.szczodrzynski.edziennik.ui.event.EventViewHolder
 import pl.szczodrzynski.edziennik.utils.models.Date
 
 class HomeworkListFragment : BaseFragment<HomeworkListFragmentBinding, MainActivity>(
@@ -25,6 +29,8 @@ class HomeworkListFragment : BaseFragment<HomeworkListFragmentBinding, MainActiv
     override fun getSyncParams() = FeatureType.HOMEWORK to null
 
     private var adapter: EventListAdapter? = null
+    private val itemHighlighter = ItemHighlighter()
+    private var pendingHighlightEventId: Long? = null
 
     fun setActiveEventId(eventId: Long?) {
         adapter?.activeEventId = eventId
@@ -32,6 +38,7 @@ class HomeworkListFragment : BaseFragment<HomeworkListFragmentBinding, MainActiv
 
     override suspend fun onViewReady(savedInstanceState: Bundle?) {
         val homeworkDate = arguments.getInt("homeworkDate", HomeworkDate.CURRENT)
+        pendingHighlightEventId = arguments.consumeLongArg("eventId")
 
         b.noData.setText(when (homeworkDate) {
             HomeworkDate.PAST -> R.string.homework_no_past
@@ -96,7 +103,31 @@ class HomeworkListFragment : BaseFragment<HomeworkListFragmentBinding, MainActiv
             }
 
             // reapply the filter
-            adapter.getSearchField()?.applyTo(adapter)
+            adapter.getSearchField()?.applyTo(adapter) {
+                if (!isAdded || view == null) return@applyTo
+                val targetId = pendingHighlightEventId ?: return@applyTo
+                val targetPos = (adapter.items as List<*>).indexOfFirst {
+                    it is EventFull && it.id == targetId
+                }
+                pendingHighlightEventId = null
+                if (targetPos >= 0) {
+                    itemHighlighter.scrollAndHighlight(
+                        recyclerView = b.list,
+                        position = targetPos,
+                        targetViewExtractor = { (it as? EventViewHolder)?.b?.eventItemCard ?: it.itemView },
+                    )
+                }
+            }
         })
+    }
+
+    override fun onPause() {
+        super.onPause()
+        itemHighlighter.clear()
+    }
+
+    override fun onDestroyView() {
+        itemHighlighter.clear()
+        super.onDestroyView()
     }
 }
