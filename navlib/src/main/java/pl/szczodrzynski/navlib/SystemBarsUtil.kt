@@ -69,6 +69,14 @@ class SystemBarsUtil(private val activity: Activity) {
     var appFullscreen = false
 
     /**
+     * When true (used by Liquid Glass mode), the content draws edge-to-edge behind
+     * transparent status and navigation bars without opaque background strips,
+     * reporting top/bottom system bar insets via [onInsetsChanged].
+     */
+    var edgeToEdge = false
+    var onInsetsChanged: ((top: Int, bottom: Int) -> Unit)? = null
+
+    /**
      * Define the color used to tint the status bar background.
      *
      * Valid values are [COLOR_PRIMARY_DARK] or a color integer.
@@ -147,9 +155,10 @@ class SystemBarsUtil(private val activity: Activity) {
 
     private var keyboardUtil: KeyboardUtil? = null
     private var insetsApplied = false
+    private var attachedListenerView: View? = null
 
     fun commit() {
-        Log.d("NavLib", "SystemBarsUtil applying: appFullscreen=$appFullscreen")
+        Log.d("NavLib", "SystemBarsUtil applying: appFullscreen=$appFullscreen edgeToEdge=$edgeToEdge")
         insetsApplied = false
         if (paddingByKeyboard != null) {
             // thanks mikepenz for this life-saving class
@@ -170,10 +179,15 @@ class SystemBarsUtil(private val activity: Activity) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val targetView = insetsListener ?: marginBySystemBars ?: window.decorView
+        if (attachedListenerView != null && attachedListenerView !== targetView) {
+            ViewCompat.setOnApplyWindowInsetsListener(attachedListenerView!!, null)
+        }
+        attachedListenerView = targetView
 
         ViewCompat.setOnApplyWindowInsetsListener(targetView) { _, windowInsets ->
             val statusBarsInsets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
             val navBarsInsets = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
 
             if (appFullscreen) {
                 // Fullscreen mode: Hide top status bar (clock, battery, wifi, etc.) so nothing overlaps
@@ -189,9 +203,25 @@ class SystemBarsUtil(private val activity: Activity) {
                     window.statusBarColor = Color.TRANSPARENT
                 }
 
-                applyPadding(0, 0, 0, navBarsInsets.bottom)
-                statusBarBgView?.visibility = GONE
-                statusBarDarkView?.visibility = GONE
+                if (edgeToEdge) {
+                    if (SDK_INT >= VERSION_CODES.LOLLIPOP) {
+                        window.navigationBarColor = Color.TRANSPARENT
+                    }
+                    if (SDK_INT >= VERSION_CODES.Q) {
+                        window.isNavigationBarContrastEnforced = false
+                    }
+                    insetsController.isAppearanceLightNavigationBars = targetStatusBarLight
+                    applyPadding(navBarsInsets.left, 0, navBarsInsets.right, imeInsets.bottom)
+                    statusBarBgView?.visibility = GONE
+                    statusBarDarkView?.visibility = GONE
+                    navigationBarBgView?.visibility = GONE
+                    navigationBarDarkView?.visibility = GONE
+                    onInsetsChanged?.invoke(0, navBarsInsets.bottom)
+                } else {
+                    applyPadding(0, 0, 0, navBarsInsets.bottom)
+                    statusBarBgView?.visibility = GONE
+                    statusBarDarkView?.visibility = GONE
+                }
             } else {
                 // Normal mode: Show status bar and add top padding equal to statusBarsInsets.top so app toolbar starts below status bar
                 insetsController.show(WindowInsetsCompat.Type.statusBars())
@@ -208,11 +238,27 @@ class SystemBarsUtil(private val activity: Activity) {
                     window.statusBarColor = Color.TRANSPARENT
                 }
 
-                applyPadding(0, statusBarsInsets.top, 0, navBarsInsets.bottom)
+                if (edgeToEdge) {
+                    if (SDK_INT >= VERSION_CODES.LOLLIPOP) {
+                        window.navigationBarColor = Color.TRANSPARENT
+                    }
+                    if (SDK_INT >= VERSION_CODES.Q) {
+                        window.isNavigationBarContrastEnforced = false
+                    }
+                    insetsController.isAppearanceLightNavigationBars = targetStatusBarLight
+                    applyPadding(navBarsInsets.left, 0, navBarsInsets.right, imeInsets.bottom)
+                    statusBarBgView?.visibility = GONE
+                    statusBarDarkView?.visibility = GONE
+                    navigationBarBgView?.visibility = GONE
+                    navigationBarDarkView?.visibility = GONE
+                    onInsetsChanged?.invoke(statusBarsInsets.top, navBarsInsets.bottom)
+                } else {
+                    applyPadding(0, statusBarsInsets.top, 0, navBarsInsets.bottom)
 
-                statusBarBgView?.visibility = VISIBLE
-                statusBarBgView?.setBackgroundColor(targetStatusBarColor)
-                statusBarDarkView?.visibility = if (targetStatusBarDarker) VISIBLE else GONE
+                    statusBarBgView?.visibility = VISIBLE
+                    statusBarBgView?.setBackgroundColor(targetStatusBarColor)
+                    statusBarDarkView?.visibility = if (targetStatusBarDarker) VISIBLE else GONE
+                }
             }
 
             windowInsets

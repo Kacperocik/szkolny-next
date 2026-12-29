@@ -9,11 +9,13 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import com.danielstone.materialaboutlibrary.items.MaterialAboutItem
+import com.danielstone.materialaboutlibrary.items.MaterialAboutSwitchItem
 import com.danielstone.materialaboutlibrary.model.MaterialAboutCard
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.ui.base.dialog.SimpleDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.AppLanguageDialog
+import pl.szczodrzynski.edziennik.ui.dialogs.settings.BottomNavBarConfigDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.DrawerMenuConfigDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.MiniMenuConfigDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.ThemeChooserDialog
@@ -119,6 +121,20 @@ class SettingsThemeCard(util: SettingsUtil) : SettingsCard(util) {
             }
         )
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            items.add(
+                util.createPropertyItem(
+                    text = R.string.settings_theme_liquid_glass_text,
+                    subText = R.string.settings_theme_liquid_glass_subtext,
+                    icon = CommunityMaterial.Icon.cmd_blur,
+                    value = configGlobal.ui.liquidGlass
+                ) { _, it ->
+                    configGlobal.ui.liquidGlass = it
+                    activity.recreate()
+                }
+            )
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             items.add(
                 util.createPropertyItem(
@@ -135,7 +151,6 @@ class SettingsThemeCard(util: SettingsUtil) : SettingsCard(util) {
         items.add(
             util.createPropertyItem(
                 text = R.string.settings_theme_toolbar_at_bottom_text,
-                subText = R.string.settings_theme_toolbar_at_bottom_subtext,
                 icon = CommunityMaterial.Icon2.cmd_format_vertical_align_bottom,
                 value = configGlobal.ui.toolbarAtBottom
             ) { _, it ->
@@ -145,17 +160,57 @@ class SettingsThemeCard(util: SettingsUtil) : SettingsCard(util) {
             }
         )
 
+        lateinit var bottomNavBarItem: MaterialAboutSwitchItem
+        lateinit var miniDrawerItem: MaterialAboutSwitchItem
+
+        bottomNavBarItem = util.createPropertyItem(
+            text = R.string.settings_theme_bottom_nav_bar_text,
+            subText = R.string.settings_theme_bottom_nav_bar_subtext,
+            icon = CommunityMaterial.Icon.cmd_dock_bottom,
+            value = configGlobal.ui.bottomNavBar
+        ) { _, it ->
+            configGlobal.ui.bottomNavBar = it
+            if (it && configGlobal.ui.miniMenuVisible) {
+                configGlobal.ui.miniMenuVisible = false
+                miniDrawerItem.isChecked = false
+                activity.navView.drawer.miniDrawerVisiblePortrait = false
+                util.refresh()
+            }
+            activity.navView.bottomNavBarEnabled = it
+            activity.recreate()
+        }
+        items.add(bottomNavBarItem)
+
         items.add(
-            util.createPropertyItem(
-                text = R.string.settings_theme_mini_drawer_text,
-                subText = R.string.settings_theme_mini_drawer_subtext,
-                icon = CommunityMaterial.Icon.cmd_dots_vertical,
-                value = configGlobal.ui.miniMenuVisible
-            ) { _, it ->
-                configGlobal.ui.miniMenuVisible = it
-                activity.navView.drawer.miniDrawerVisiblePortrait = it
+            util.createActionItem(
+                text = R.string.settings_theme_bottom_nav_bar_customize_text,
+                subText = R.string.settings_theme_bottom_nav_bar_customize_subtext,
+                icon = CommunityMaterial.Icon2.cmd_format_list_checks
+            ) {
+                BottomNavBarConfigDialog(activity).show()
             }
         )
+
+        miniDrawerItem = util.createPropertyItem(
+            text = R.string.settings_theme_mini_drawer_text,
+            subText = R.string.settings_theme_mini_drawer_subtext,
+            icon = CommunityMaterial.Icon.cmd_dots_vertical,
+            value = configGlobal.ui.miniMenuVisible
+        ) { _, it ->
+            configGlobal.ui.miniMenuVisible = it
+            val wasBottomNavEnabled = it && configGlobal.ui.bottomNavBar
+            if (wasBottomNavEnabled) {
+                configGlobal.ui.bottomNavBar = false
+                bottomNavBarItem.isChecked = false
+                activity.navView.bottomNavBarEnabled = false
+                util.refresh()
+            }
+            activity.navView.drawer.miniDrawerVisiblePortrait = it
+            if (wasBottomNavEnabled) {
+                activity.recreate()
+            }
+        }
+        items.add(miniDrawerItem)
 
         items.add(
             util.createActionItem(

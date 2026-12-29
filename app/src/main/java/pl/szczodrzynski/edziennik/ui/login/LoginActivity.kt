@@ -91,11 +91,6 @@ class LoginActivity : AppCompatActivity(), CoroutineScope {
         nav.navigateUp()
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        handleBackPress()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         app.uiManager.applyTheme(this)
@@ -120,7 +115,9 @@ class LoginActivity : AppCompatActivity(), CoroutineScope {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             ViewCompat.setOnApplyWindowInsetsListener(b.root) { view: View, insets: WindowInsetsCompat ->
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
                 insets
             }

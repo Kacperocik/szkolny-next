@@ -20,6 +20,7 @@ import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrate
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.ext.getDeclaredField
 import pl.szczodrzynski.edziennik.ext.onClick
+import pl.szczodrzynski.navlib.LiquidGlassHelper
 import java.lang.reflect.Method
 
 class RecyclerTabLayout @JvmOverloads constructor(
@@ -85,7 +86,11 @@ class RecyclerTabLayout @JvmOverloads constructor(
             }.getOrNull()
         }
 
-    fun setupWithViewPager(pager: ViewPager2, strategy: TabConfigurationStrategy) {
+    fun setupWithViewPager(
+        pager: ViewPager2,
+        liquidGlass: Boolean = false,
+        strategy: TabConfigurationStrategy,
+    ) {
         linearLayoutManager = LinearLayoutManager(context).also {
             it.orientation = HORIZONTAL
         }
@@ -94,7 +99,7 @@ class RecyclerTabLayout @JvmOverloads constructor(
         tabAdapter = Adapter()
         tabConfigurationStrategy = strategy
         tab = TabLayout.Tab()
-        tabSelectedIndicator = PillTabIndicatorDrawable(this, tabLayout.tabSelectedIndicator)
+        tabSelectedIndicator = PillTabIndicatorDrawable(this, tabLayout.tabSelectedIndicator, liquidGlass)
         tabIndicatorGravity = tabLayout.tabIndicatorGravity
         tabIndicatorInterpolator = tabLayout.getDeclaredField("tabIndicatorInterpolator")
         updateIndicatorMethod = resolveUpdateIndicatorMethod(tabIndicatorInterpolator)
@@ -111,7 +116,9 @@ class RecyclerTabLayout @JvmOverloads constructor(
         setHasFixedSize(true)
         layoutManager = linearLayoutManager
         itemAnimator = null
-        background = tabLayout.background
+        // Keep the background transparent in Liquid Glass mode so the enclosing floating
+        // glass capsule's BlurView remains visible instead of being covered by m3_tabs_background.
+        background = if (liquidGlass && LiquidGlassHelper.isSupported) null else tabLayout.background
 
         // The initial page callback may precede tab measurement.
         // Resync after layout so the indicator has valid bounds.
@@ -135,6 +142,20 @@ class RecyclerTabLayout @JvmOverloads constructor(
             val offset = (width / 2f) - (tabView.width / 2f)
             linearLayoutManager.scrollToPositionWithOffset(position, offset.toInt())
         }
+    }
+
+    override fun getLeftFadingEdgeStrength(): Float {
+        val length = horizontalFadingEdgeLength
+        if (length <= 0) return 0f
+        val offset = computeHorizontalScrollOffset()
+        return if (offset < length) (offset / length.toFloat()).coerceAtLeast(0f) else 1f
+    }
+
+    override fun getRightFadingEdgeStrength(): Float {
+        val length = horizontalFadingEdgeLength
+        if (length <= 0) return 0f
+        val span = computeHorizontalScrollRange() - computeHorizontalScrollExtent() - computeHorizontalScrollOffset()
+        return if (span < length) (span / length.toFloat()).coerceAtLeast(0f) else 1f
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {

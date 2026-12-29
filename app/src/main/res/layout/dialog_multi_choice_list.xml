@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/list"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:fadeScrollbars="true"
+    android:overScrollMode="ifContentScrolls"
+    android:paddingTop="8dp"
+    android:paddingBottom="4dp"
+    android:scrollIndicators="top|bottom"
+    android:scrollbars="vertical"
+    tools:listitem="@layout/dialog_multi_choice_icon_item"
+    tools:targetApi="m" />

@@ -37,6 +37,7 @@ class NavBottomBar @JvmOverloads constructor(
             isVisible = value
             setFabParams()
             navView.setContentMargins()
+            navView.updateBottomBarGlass()
         }
 
     /**
@@ -108,14 +109,23 @@ class NavBottomBar @JvmOverloads constructor(
 
     internal fun setFabParams() {
         fabExtendedView.updateLayoutParams<CoordinatorLayout.LayoutParams> {
-            val margin = (16 * resources.displayMetrics.density).toInt()
-            val toolbarHeight = if (::navView.isInitialized && navView.toolbarAtBottom && navView.toolbar.enable) {
-                navView.toolbar.measure(MATCH_PARENT, WRAP_CONTENT)
-                navView.toolbar.measuredHeight
-            } else 0
-            val bottomMargin = margin + toolbarHeight
+            val density = resources.displayMetrics.density
+            val margin = (16 * density).toInt()
+            val isGlass = ::navView.isInitialized && navView.liquidGlass
+            val isBottomNavEnabled = ::navView.isInitialized && navView.bottomNavBarEnabled
+            val isBottomNavAtBottom = isBottomNavEnabled && !navView.isBottomNavBarSideRail
+            val bottomBarOffset = when {
+                isBottomNavAtBottom -> (NavBottomNavBar.BAR_HEIGHT_DP * density).toInt() + (8 * density).toInt()
+                ::navView.isInitialized && navView.toolbarAtBottom && navView.toolbar.enable -> {
+                    navView.toolbar.measure(MATCH_PARENT, WRAP_CONTENT)
+                    navView.toolbar.measuredHeight + if (isGlass) (8 * density).toInt() else 0
+                }
+                else -> 0
+            }
+            val navBarInset = if (isGlass) navView.systemBarBottomInset else 0
+            val bottomMargin = margin + bottomBarOffset + navBarInset
             setMargins(margin, margin, margin, bottomMargin)
-            if (enable) {
+            if (enable && !isBottomNavEnabled) {
                 anchorId = this@NavBottomBar.id
                 anchorGravity = fabGravity or Gravity.TOP
                 gravity = Gravity.NO_GRAVITY

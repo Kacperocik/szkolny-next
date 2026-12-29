@@ -7,6 +7,7 @@ package pl.szczodrzynski.edziennik.ui.home.cards
 import android.graphics.Typeface
 import android.os.Build
 import android.text.TextUtils
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View.GONE
 import android.view.View.VISIBLE
@@ -135,6 +136,7 @@ class HomeGradesCard(
         subjects.forEach { subject ->
             val gradeItem = LinearLayout(b.gradeList.context)
             gradeItem.orientation = HORIZONTAL
+            gradeItem.gravity = Gravity.CENTER_VERTICAL
 
             var totalWidth = 0
             val maxWidth = if (b.gradeList.width > 0)

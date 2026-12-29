@@ -1081,7 +1081,21 @@
     <string name="settings_theme_mini_drawer_text">Mini-Menü anzeigen</string>
     <string name="settings_theme_open_drawer_on_back_pressed_text">Öffnen Sie das Menü mit der Zurück-Taste</string>
     <string name="settings_theme_toolbar_at_bottom_text">App-Leiste unten</string>
-    <string name="settings_theme_toolbar_at_bottom_subtext">Hauptleiste am unteren Bildschirmrand anzeigen</string>
+    <string name="settings_theme_bottom_nav_bar_text">Navigationsleiste</string>
+    <string name="settings_theme_bottom_nav_bar_subtext">Schwebende untere Navigationsleiste statt App-Leiste</string>
+    <string name="settings_theme_bottom_nav_bar_customize_text">Navigationsleiste anpassen</string>
+    <string name="settings_theme_bottom_nav_bar_customize_subtext">Reihenfolge der Elemente und Profilbild-Schaltfläche</string>
+    <string name="settings_theme_bottom_nav_bar_profile_button_text">Profilbild-Schaltfläche</string>
+    <string name="settings_theme_bottom_nav_bar_profile_button_subtext">Deaktivieren schafft Platz für ein zusätzliches Element</string>
+    <string name="settings_theme_bottom_nav_bar_order_title">Reihenfolge der Elemente</string>
+    <string name="settings_theme_bottom_nav_bar_order_hint">Zum Sortieren ziehen. Die ersten %1$d Elemente erscheinen auf der Leiste, der Rest im Menü „Mehr“.</string>
+    <string name="settings_theme_bottom_nav_bar_badge_bar">Leiste</string>
+    <string name="nav_bar_home">Start</string>
+    <string name="nav_bar_homework">Aufgaben</string>
+    <string name="nav_bar_announcements">Mitteil.</string>
+    <string name="nav_bar_lesson_topics">Themen</string>
+    <string name="settings_theme_liquid_glass_text">Liquid Glass</string>
+    <string name="settings_theme_liquid_glass_subtext">Durchscheinende, unscharfe Glasoberflächen</string>
     <string name="settings_theme_backgrounds_section">Hintergrund ändern</string>
     <string name="settings_theme_fullscreen_text">Vollbildmodus</string>
     <string name="settings_theme_theme_color_text">Themenfarbe</string>
@@ -1769,4 +1783,9 @@
     <string name="main_menu_mark_as_read_partial">Einige Einträge konnten nicht als gelesen markiert werden. Bitte erneut versuchen.</string>
     <string name="main_menu_mark_as_read_cancelled">Das Markieren als gelesen wurde unterbrochen.</string>
     <string name="error_11_reason">Der Versand konnte nicht bestätigt werden. Prüfe vor einem erneuten Versuch den Gesendet-Ordner im Schulportal.</string>
+    <string name="home_last_sync_format">Letzte Synchronisierung: %s</string>
+    <string name="home_timetable_classroom">Raum</string>
+    <string name="lab_chucker_summary">HTTP-Netzwerkinspektor</string>
+    <string name="lab_old_agenda_title">Vorherige Zeitplan-Seite</string>
+    <string name="lab_old_agenda_summary">Ersetzt den neuen Zeitplan in der gesamten App durch seine vorherige Version</string>
 </resources>

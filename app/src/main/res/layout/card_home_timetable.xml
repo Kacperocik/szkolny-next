@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp"
+        android:padding="4dp"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -40,19 +40,20 @@
                 tools:iconTint="?colorOnPrimaryContainer" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/home_timetable_no_timetable"
                     android:textAppearance="?textAppearanceTitleMedium" />
 
                 <TextView
                     android:id="@+id/noTimetableText"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/home_timetable_no_timetable_text" />
             </LinearLayout>
@@ -62,6 +63,7 @@
             android:id="@+id/noTimetableSync"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_marginTop="8dp"
             android:text="@string/home_timetable_no_timetable_sync" />
     </LinearLayout>
@@ -72,8 +74,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="8dp"
-        android:paddingTop="8dp"
+        android:padding="4dp"
         android:visibility="gone"
         tools:layout_marginTop="100dp"
         tools:visibility="visible">
@@ -91,21 +92,20 @@
             tools:iconTint="?colorOnPrimaryContainer" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/home_timetable_no_lessons"
                 android:textAppearance="?textAppearanceTitleMedium" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="left"
-                android:gravity="left"
                 android:text="@string/home_timetable_no_lessons_text" />
         </LinearLayout>
     </LinearLayout>
@@ -116,7 +116,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp"
+        android:padding="4dp"
         android:visibility="gone"
         tools:layout_marginTop="185dp"
         tools:visibility="visible">
@@ -134,18 +134,19 @@
             tools:iconTint="?colorOnPrimaryContainer" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/home_timetable_not_public"
                 android:textAppearance="?textAppearanceTitleMedium" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/home_timetable_not_public_text" />
         </LinearLayout>
@@ -181,7 +182,7 @@
                 tools:iconTint="?colorOnPrimaryContainer" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
@@ -318,7 +319,7 @@
                             android:id="@+id/classroomHeading"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sala"
+                            android:text="@string/home_timetable_classroom"
                             android:textAppearance="?textAppearanceTitleMedium"
                             android:visibility="gone"
                             tools:visibility="visible" />

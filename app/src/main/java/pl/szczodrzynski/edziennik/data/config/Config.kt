@@ -94,6 +94,10 @@ class Config(app: App) : BaseConfig<Config>(app, profileId = null) {
         var openDrawerOnBackPressed by config<Boolean>(false)
         var appFullscreen by config<Boolean>(false)
         var toolbarAtBottom by config<Boolean>(false)
+        var bottomNavBar by config<Boolean>(false)
+        var bottomNavBarProfileButton by config<Boolean>(true)
+        var bottomNavBarOrder by config<List<NavTarget>> { emptyList() }
+        var liquidGlass by config<Boolean>(false)
 
         var bottomSheetOpened by config<Boolean>(false)
         var snowfall by config<Boolean>(false)

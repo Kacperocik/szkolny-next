@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -61,7 +62,9 @@ import pl.szczodrzynski.edziennik.ui.dialogs.settings.TimetableConfigDialog
 import pl.szczodrzynski.edziennik.ui.event.EventManualDialog
 import pl.szczodrzynski.edziennik.utils.models.Date
 import pl.szczodrzynski.edziennik.utils.models.Week
+import pl.szczodrzynski.navlib.LiquidGlassHelper
 import pl.szczodrzynski.navlib.bottomsheet.items.BottomSheetPrimaryItem
+import pl.szczodrzynski.navlib.getColorFromAttr
 import kotlin.math.max
 import kotlin.math.min
 
@@ -499,6 +502,11 @@ class TimetableFragment : PagerFragment<FragmentTimetableV2Binding, MainActivity
         b.timetableLayout.visibility = View.VISIBLE
         b.timetableNotPublicLayout.visibility = View.GONE
         b.timetableLayout.applyExpressiveShapeMorphToButtons()
+        if (app.config.ui.liquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            b.pagerContainer.setBackgroundColor(getColorFromAttr(activity, android.R.attr.colorBackground))
+            LiquidGlassHelper.attachGlassToFab(b.todayButton, b.pagerContainer)
+            LiquidGlassHelper.attachGlassToFab(b.fullscreenButton, b.pagerContainer)
+        }
         b.todayButton.icon = SzkolnyFont.Icon.szf_calendar_today_outline.toDrawable(activity)
         b.fullscreenButton.setImageDrawable(
             CommunityMaterial.Icon2.cmd_fullscreen.toDrawable(activity)

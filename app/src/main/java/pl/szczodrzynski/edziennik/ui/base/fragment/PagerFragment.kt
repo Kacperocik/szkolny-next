@@ -122,15 +122,19 @@ abstract class PagerFragment<B : ViewBinding, A : AppCompatActivity>(
             })
         }
 
+        val liquidGlass = app.config.ui.liquidGlass
         when (val tabLayout = getTabLayout()) {
             is TabLayout -> {
-                tabLayout.applyPillRipple()
+                tabLayout.applyPillRipple(liquidGlass = liquidGlass)
                 TabLayoutMediator(tabLayout, getViewPager()) { tab, position ->
                     tab.text = getPageTitle(position)
                 }.attach()
             }
 
-            is RecyclerTabLayout -> tabLayout.setupWithViewPager(getViewPager()) { tab, position ->
+            is RecyclerTabLayout -> tabLayout.setupWithViewPager(
+                pager = getViewPager(),
+                liquidGlass = liquidGlass,
+            ) { tab, position ->
                 RecyclerTabLayout.setTabText(tab, getPageTitle(position))
             }
         }
@@ -206,8 +210,8 @@ abstract class PagerFragment<B : ViewBinding, A : AppCompatActivity>(
     protected open fun onPageScrollStateChanged(state: Int) {}
 }
 
-fun TabLayout.applyPillRipple() {
-    applyPillTabIndicator()
+fun TabLayout.applyPillRipple(liquidGlass: Boolean = false) {
+    applyPillTabIndicator(liquidGlass = liquidGlass)
     val indicator = getChildAt(0) as? ViewGroup ?: return
     val applyToView: (View) -> Unit = { view ->
         view.applyPillTabBackground()

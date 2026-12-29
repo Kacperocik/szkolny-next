@@ -1102,7 +1102,21 @@
     <string name="settings_theme_mini_drawer_text">Pokaż menu boczne</string>
     <string name="settings_theme_open_drawer_on_back_pressed_text">Otwieraj menu przyciskiem wstecz</string>
     <string name="settings_theme_toolbar_at_bottom_text">Pasek aplikacji na dole</string>
-    <string name="settings_theme_toolbar_at_bottom_subtext">Wyświetlaj główny pasek nawigacyjny na dole ekranu</string>
+    <string name="settings_theme_bottom_nav_bar_text">Pasek nawigacyjny</string>
+    <string name="settings_theme_bottom_nav_bar_subtext">Pływający dolny pasek nawigacji zamiast paska aplikacji</string>
+    <string name="settings_theme_bottom_nav_bar_customize_text">Dostosuj pasek nawigacyjny</string>
+    <string name="settings_theme_bottom_nav_bar_customize_subtext">Kolejność elementów i przycisk zdjęcia profilowego</string>
+    <string name="settings_theme_bottom_nav_bar_profile_button_text">Przycisk zdjęcia profilowego</string>
+    <string name="settings_theme_bottom_nav_bar_profile_button_subtext">Wyłączenie daje miejsce na dodatkowy element na pasku</string>
+    <string name="settings_theme_bottom_nav_bar_order_title">Kolejność elementów</string>
+    <string name="settings_theme_bottom_nav_bar_order_hint">Przeciągnij, aby zmienić kolejność. Pierwsze %1$d wyświetlą się na pasku, pozostałe w menu „Więcej”.</string>
+    <string name="settings_theme_bottom_nav_bar_badge_bar">Pasek</string>
+    <string name="nav_bar_home">Start</string>
+    <string name="nav_bar_homework">Zadania</string>
+    <string name="nav_bar_announcements">Ogłoszenia</string>
+    <string name="nav_bar_lesson_topics">Tematy</string>
+    <string name="settings_theme_liquid_glass_text">Liquid Glass</string>
+    <string name="settings_theme_liquid_glass_subtext">Półprzezroczysty, rozmyty interfejs z efektem szkła</string>
     <string name="settings_theme_backgrounds_section">Zmiana tła</string>
     <string name="settings_theme_fullscreen_text">Tryb pełnoekranowy</string>
     <string name="settings_theme_snowfall_subtext">Dzwonią dzwonki sań</string>
@@ -1853,4 +1867,10 @@
     <string name="excuses_editor_no_lessons">Zaznacz przynajmniej jedną lekcję.</string>
     <string name="excuses_status_unknown">Nieznany status</string>
     <string name="excuses_status_unknown_hint">Librus zwrócił nierozpoznany status usprawiedliwienia.</string>
+    <string name="home_last_sync_format">Ostatnia synchronizacja: %s</string>
+    <string name="home_timetable_classroom">Sala</string>
+    <string name="lab_chucker_title" translatable="false">Chucker</string>
+    <string name="lab_chucker_summary">Inspektor sieciowy HTTP</string>
+    <string name="lab_old_agenda_title">Poprzednia strona Terminarza</string>
+    <string name="lab_old_agenda_summary">Zastępuje nowy terminarz jego poprzednią wersją w całej aplikacji</string>
 </resources>

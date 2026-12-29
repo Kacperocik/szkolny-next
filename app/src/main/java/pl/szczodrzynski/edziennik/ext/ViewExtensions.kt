@@ -28,6 +28,7 @@ import androidx.dynamicanimation.animation.FloatValueHolder
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
@@ -208,7 +209,9 @@ fun MaterialButton.enableExpressiveShapeMorph(
         .setAllCornerSizes(restRadiusPx)
         .build()
 
-    val isTextButton = strokeWidth == 0 && (backgroundTintList == null || backgroundTintList?.defaultColor == Color.TRANSPARENT)
+    val isTextButton = this !is ExtendedFloatingActionButton &&
+        strokeWidth == 0 &&
+        (backgroundTintList == null || backgroundTintList?.defaultColor == Color.TRANSPARENT)
     val baseColor = MaterialColors.getColor(this, R.attr.colorPrimary, Color.GRAY)
     val colorRest = ColorUtils.setAlphaComponent(baseColor, 0)
     val colorPressed = ColorUtils.setAlphaComponent(baseColor, 35) // ~14% opacity
@@ -581,6 +584,10 @@ private class RotatingDrawable(val base: Drawable) : Drawable() {
 
     @Suppress("DEPRECATION")
     override fun getOpacity(): Int = base.opacity
+
+    override fun getIntrinsicWidth(): Int = base.intrinsicWidth
+
+    override fun getIntrinsicHeight(): Int = base.intrinsicHeight
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)

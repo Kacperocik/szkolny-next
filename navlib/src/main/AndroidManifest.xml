@@ -1,4 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <uses-sdk tools:overrideLibrary="com.mikepenz.materialdrawer"/>
+    <uses-sdk tools:overrideLibrary="com.mikepenz.materialdrawer, dev.blurengine.mrsluffy.view, dev.blurengine.mrsluffy.core, dev.blurengine.mrsluffy.render, dev.blurengine.mrsluffy.capture, dev.blurengine.mrsluffy.platform, dev.blurengine.mrsluffy.algorithms, dev.blurengine.mrsluffy.animation" />
     </manifest>

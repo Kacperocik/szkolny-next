@@ -32,6 +32,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.navigation.NavOptions
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.danimahardhika.cafebar.CafeBar
@@ -81,6 +83,7 @@ import pl.szczodrzynski.edziennik.data.enums.FeatureType
 import pl.szczodrzynski.edziennik.data.enums.NavTarget
 import pl.szczodrzynski.edziennik.data.enums.NavTargetLocation
 import pl.szczodrzynski.edziennik.databinding.ActivitySzkolnyBinding
+import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.hideKeyboard
 import pl.szczodrzynski.edziennik.ext.JsonObject
 import pl.szczodrzynski.edziennik.ext.getAppData
@@ -98,6 +101,7 @@ import pl.szczodrzynski.edziennik.ext.shouldArchive
 import pl.szczodrzynski.edziennik.ext.takePositive
 import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ext.toImageHolder
+import pl.szczodrzynski.edziennik.ui.base.LiquidGlassInsetHelper
 import pl.szczodrzynski.edziennik.ui.base.dialog.SimpleDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.ChangelogDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.ErrorDetailsDialog
@@ -109,6 +113,7 @@ import pl.szczodrzynski.edziennik.ui.dialogs.sync.SyncViewListDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.sync.UpdateAvailableDialog
 import pl.szczodrzynski.edziennik.ui.dialogs.sync.UpdateProgressDialog
 import pl.szczodrzynski.edziennik.ui.event.EventManualDialog
+import pl.szczodrzynski.edziennik.ui.home.HomeFragment
 import pl.szczodrzynski.edziennik.ui.login.LoginActivity
 import pl.szczodrzynski.edziennik.ui.main.ErrorSnackbar
 import pl.szczodrzynski.edziennik.ui.main.MainSnackbar
@@ -122,6 +127,8 @@ import pl.szczodrzynski.edziennik.utils.Utils
 import pl.szczodrzynski.edziennik.utils.appManagerIntentList
 import pl.szczodrzynski.edziennik.utils.models.Date
 import pl.szczodrzynski.edziennik.utils.models.Time
+import pl.szczodrzynski.edziennik.utils.models.UnreadCounter
+import pl.szczodrzynski.navlib.NavBarItem
 import pl.szczodrzynski.navlib.NavView
 import pl.szczodrzynski.navlib.SystemBarsUtil
 import pl.szczodrzynski.navlib.bottomsheet.NavBottomSheet
@@ -150,6 +157,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
     val mainSnackbar: MainSnackbar by lazy { MainSnackbar(this) }
     val errorSnackbar: ErrorSnackbar by lazy { ErrorSnackbar(this) }
     private var excusesAvailableInDrawer = false
+    private var lastUnreadCounters: List<UnreadCounter> = emptyList()
     val requestHandler by lazy { MainActivityRequestHandler(this) }
 
     val swipeRefreshLayout: SwipeRefreshLayout by lazy { b.swipeRefreshLayout }
@@ -367,9 +375,19 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
             }
         })
 
-        val snackbarAnchor = if (app.config.ui.toolbarAtBottom) b.navView.toolbar.parent as View else null
-        mainSnackbar.setCoordinator(b.navView.coordinator, snackbarAnchor)
-        errorSnackbar.setCoordinator(b.navView.coordinator, snackbarAnchor)
+        if (app.config.ui.bottomNavBar && app.config.ui.miniMenuVisible) {
+            app.config.ui.miniMenuVisible = false
+        }
+
+        fun updateSnackbarAnchor() {
+            val snackbarAnchor = when {
+                app.config.ui.bottomNavBar && !b.navView.isBottomNavBarSideRail -> b.navView.bottomNavBar
+                !app.config.ui.bottomNavBar && app.config.ui.toolbarAtBottom -> b.navView.toolbar.parent as View
+                else -> null
+            }
+            mainSnackbar.setCoordinator(b.navView.coordinator, snackbarAnchor)
+            errorSnackbar.setCoordinator(b.navView.coordinator, snackbarAnchor)
+        }
 
         val versionBadge = app.buildManager.versionBadge
         navView.nightlyText.isVisible = versionBadge != null
@@ -381,7 +399,40 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         navLoading = true
 
         b.navView.apply {
+            liquidGlass = app.config.ui.liquidGlass
             toolbarAtBottom = app.config.ui.toolbarAtBottom
+            onBottomNavBarModeChanged = { updateSnackbarAnchor() }
+            bottomNavBarEnabled = app.config.ui.bottomNavBar
+            updateSnackbarAnchor()
+            bottomNavBar.showProfileButton = app.config.ui.bottomNavBarProfileButton
+            bottomNavBar.moreLabel = getString(R.string.menu_more)
+            bottomNavBar.onItemSelected = { id ->
+                val target = NavTarget.getById(id)
+                if (target != null && target != navTarget) {
+                    navigate(navTarget = target)
+                }
+            }
+            bottomNavBar.onItemLongClick = { id, iconView ->
+                if (NavTarget.getById(id) == NavTarget.SETTINGS) {
+                    iconView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    iconView.spinGear360()
+                    true
+                } else {
+                    false
+                }
+            }
+            onLiquidGlassInsetsChanged = { top, bottom ->
+                if (liquidGlass) {
+                    swipeRefreshLayout.setProgressViewOffset(false, top - 40.dp, top + 48.dp)
+                    supportFragmentManager.fragments.forEach { fragment ->
+                        LiquidGlassInsetHelper.applyToFragment(fragment, top, bottom)
+                    }
+                } else if (bottomNavBarEnabled) {
+                    supportFragmentManager.fragments.forEach { fragment ->
+                        LiquidGlassInsetHelper.applyBottomClearanceOnly(fragment, bottom)
+                    }
+                }
+            }
             val statusBarColor = android.R.attr.colorBackground.resolveAttr(context)
             configSystemBarsUtil(SystemBarsUtil(this@MainActivity).apply {
                 this.statusBarColor = statusBarColor
@@ -515,6 +566,33 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
             }
         }
 
+        if (b.navView.liquidGlass || b.navView.bottomNavBarEnabled) {
+            supportFragmentManager.registerFragmentLifecycleCallbacks(
+                object : FragmentManager.FragmentLifecycleCallbacks() {
+                    override fun onFragmentViewCreated(
+                        fm: FragmentManager,
+                        f: Fragment,
+                        v: View,
+                        savedInstanceState: Bundle?,
+                    ) {
+                        if (b.navView.liquidGlass) {
+                            LiquidGlassInsetHelper.applyToFragment(
+                                f,
+                                b.navView.liquidGlassTopClearance,
+                                b.navView.liquidGlassBottomClearance,
+                            )
+                        } else if (b.navView.bottomNavBarEnabled) {
+                            LiquidGlassInsetHelper.applyBottomClearanceOnly(
+                                f,
+                                b.navView.liquidGlassBottomClearance,
+                            )
+                        }
+                    }
+                },
+                true,
+            )
+        }
+
         navTarget = NavTarget.HOME
 
         if (savedInstanceState != null) {
@@ -547,7 +625,9 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         handleIntent(intent?.extras)
 
         app.db.metadataDao().unreadCounts.observe(this) { unreadCounters ->
+            lastUnreadCounters = unreadCounters
             drawer.setUnreadCounterList(unreadCounters)
+            updateBottomNavUnreadCounts()
         }
 
         swipeRefreshLayout.setOnRefreshListener { launch { syncCurrentFeature() } }
@@ -846,24 +926,29 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         ).enqueue(this)
     }
 
+    fun getLastSyncText(profileId: Int = App.profileId): String? {
+        if (profileId == 0) return null
+        val lastSync = app.config[profileId].sync.lastSuccessfulSync.takeIf { it > 0 }
+            ?: app.db.endpointTimerDao().getLastSyncNow(profileId)?.takeIf { it > 0 }
+            ?: return null
+        val dateStr = Date.fromMillis(lastSync).formattedString
+        val timeStr = Time.fromMillis(lastSync).stringHM
+        return "$dateStr, $timeStr"
+    }
+
     fun updateLastSyncSubtitle() {
         if (swipeRefreshLayout.isRefreshing) return
         navView.hideToolbarProgress()
-        val profileId = App.profileId
-        if (profileId == 0) {
-            navView.toolbar.subtitle = null
-            return
-        }
-        val lastSync = app.config[profileId].sync.lastSuccessfulSync.takeIf { it > 0 }
-            ?: app.db.endpointTimerDao().getLastSyncNow(profileId)?.takeIf { it > 0 }
-        if (lastSync != null) {
-            val dateStr = Date.fromMillis(lastSync).formattedString
-            val timeStr = Time.fromMillis(lastSync).stringHM
+        val lastSyncText = getLastSyncText()
+        if (lastSyncText != null) {
             navView.toolbar.setSubtitleTextColor(MaterialColors.getColor(navView.toolbar, R.attr.colorSecondary))
-            navView.toolbar.subtitle = "$dateStr, $timeStr"
+            navView.toolbar.subtitle = lastSyncText
         } else {
             navView.toolbar.subtitle = null
         }
+        supportFragmentManager.fragments
+            .filterIsInstance<HomeFragment>()
+            .forEach { it.updateLastSyncBanner(lastSyncText) }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
@@ -1273,6 +1358,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         bottomSheet.close()
         bottomSheet.removeAllContextual()
         drawer.close()
+        navView.closeMoreMenu()
         val drawerSelectionId = when (navTarget) {
             NavTarget.SETTINGS_THEME,
             NavTarget.SETTINGS_REGISTER,
@@ -1284,6 +1370,8 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         }
         if (drawer.getSelection() != drawerSelectionId)
             drawer.setSelection(drawerSelectionId, fireOnClick = false)
+        navView.bottomNavBar.selectedItemId = drawerSelectionId
+        updateBottomNavUnreadCounts()
         navView.toolbar.setTitle(navTarget.titleRes ?: navTarget.nameRes)
         updateLastSyncSubtitle()
         navView.bottomBar.fabEnable = false
@@ -1622,6 +1710,107 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         drawer.setItems(*drawerItems.toTypedArray())
         drawer.removeAllProfileSettings()
         drawer.addProfileSettings(*drawerProfiles.toTypedArray())
+
+        updateBottomNavBarItems()
+    }
+
+    private fun updateBottomNavBarItems() {
+        val isOldAgenda = app.config.labOldAgenda
+        val mainTargets = mutableListOf<NavTarget>()
+        val bottomTargets = mutableListOf<NavTarget>()
+
+        for (target in NavTarget.entries) {
+            if (target.icon == null) continue
+            if (target.isAvailable?.invoke(app.profile) == false) continue
+            if (target.devModeOnly && !App.devMode) continue
+            if (target.featureType != null && !app.profile.hasUIFeature(target.featureType)) continue
+            if (target == NavTarget.AGENDA && !isOldAgenda) continue
+            if (target == NavTarget.AGENDA_NEW && isOldAgenda) continue
+
+            val location = if (target == NavTarget.AGENDA && isOldAgenda) {
+                NavTargetLocation.DRAWER
+            } else {
+                target.location
+            }
+            when (location) {
+                NavTargetLocation.DRAWER,
+                NavTargetLocation.DRAWER_MORE -> mainTargets += target
+                NavTargetLocation.DRAWER_BOTTOM -> bottomTargets += target
+                else -> Unit
+            }
+        }
+
+        val orderedMainTargets = NavTarget.resolveBottomNavBarOrder(
+            availableMainTargets = mainTargets,
+            savedOrder = app.config.ui.bottomNavBarOrder,
+        )
+        val primaryLimit = navView.bottomNavBar.maxPrimarySlots
+        val primaryTargets = orderedMainTargets.take(primaryLimit)
+        val overflowMainTargets = orderedMainTargets.drop(primaryLimit)
+
+        fun shortNavBarTitle(target: NavTarget): String = when (target) {
+            NavTarget.HOME -> getString(R.string.nav_bar_home)
+            NavTarget.HOMEWORK -> getString(R.string.nav_bar_homework)
+            NavTarget.ANNOUNCEMENTS -> getString(R.string.nav_bar_announcements)
+            NavTarget.LESSON_TOPICS -> getString(R.string.nav_bar_lesson_topics)
+            else -> getString(target.nameRes)
+        }
+
+        val primaryItems = primaryTargets.map { target ->
+            NavBarItem(
+                id = target.id,
+                title = getString(target.nameRes),
+                icon = target.icon!!,
+                isSecondaryGroup = false,
+                shortTitle = shortNavBarTitle(target),
+            )
+        }
+        val overflowItems = buildList {
+            for (target in overflowMainTargets) {
+                add(
+                    NavBarItem(
+                        id = target.id,
+                        title = getString(target.nameRes),
+                        icon = target.icon!!,
+                        isSecondaryGroup = false,
+                        shortTitle = shortNavBarTitle(target),
+                    )
+                )
+            }
+            for (target in bottomTargets) {
+                add(
+                    NavBarItem(
+                        id = target.id,
+                        title = getString(target.nameRes),
+                        icon = target.icon!!,
+                        isSecondaryGroup = true,
+                        shortTitle = shortNavBarTitle(target),
+                    )
+                )
+            }
+        }
+
+        navView.bottomNavBar.setItems(primaryItems, overflowItems)
+        updateBottomNavUnreadCounts()
+    }
+
+    private fun updateBottomNavUnreadCounts() {
+        val countsByType = HashMap<Int, Int>()
+        for (counter in lastUnreadCounters) {
+            if (counter.profileId == App.profileId && counter.count > 0) {
+                countsByType[counter.thingType.id] =
+                    (countsByType[counter.thingType.id] ?: 0) + counter.count
+            }
+        }
+        val countsByTargetId = HashMap<Int, Int>()
+        for (target in NavTarget.entries) {
+            val badgeType = target.badgeType ?: continue
+            val count = countsByType[badgeType.id] ?: 0
+            if (count > 0) {
+                countsByTargetId[target.id] = count
+            }
+        }
+        navView.bottomNavBar.setUnreadCounts(countsByTargetId)
     }
 
     fun handleBackPress() {
@@ -1673,8 +1862,8 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         if (!isSettingsSubpage && !isMessagesSubpage) {
             return false
         }
-        // drawer and bottom sheet handle back themselves (they close instead)
-        if (drawer.isOpen || bottomSheet.isOpen) {
+        // drawer, bottom sheet, and more popup handle back themselves (they close instead)
+        if (drawer.isOpen || bottomSheet.isOpen || navView.isMoreMenuOpen) {
             return false
         }
         val currentFrag = fragmentManager.findFragmentById(R.id.fragment)

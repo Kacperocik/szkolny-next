@@ -10,6 +10,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.util.Log
 import android.view.GestureDetector
 import android.view.Gravity
@@ -21,9 +24,12 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
+import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.core.graphics.ColorUtils
+import dev.blurengine.mrsluffy.view.BlurView
 import androidx.core.graphics.Insets
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -70,11 +76,35 @@ class NavDrawer(
         private const val DRAWER_MODE_MINI = 1
         private const val DRAWER_MODE_FIXED = 2
 
-        private fun attachExpressiveShapeMorph(recyclerView: RecyclerView) {
+        private fun enhanceGlassDrawerItemRipple(view: View) {
+            val isDark = LiquidGlassHelper.isDarkTheme(view.context)
+            val color = ColorStateList.valueOf(
+                ColorUtils.setAlphaComponent(
+                    if (isDark) Color.WHITE else Color.BLACK,
+                    if (isDark) 52 else 46
+                )
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                (view.foreground as? RippleDrawable)?.let {
+                    (it.mutate() as? RippleDrawable)?.setColor(color)
+                }
+            }
+            (view.background as? RippleDrawable)?.let {
+                (it.mutate() as? RippleDrawable)?.setColor(color)
+            }
+        }
+
+        private fun attachExpressiveShapeMorph(
+            recyclerView: RecyclerView,
+            isLiquidGlass: () -> Boolean,
+        ) {
             recyclerView.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
                     view.findViewById<View>(com.mikepenz.materialdrawer.R.id.material_drawer_profileIcon)
                         ?.enableExpressiveImageShapeMorph(pressedCornerRadiusDp = 10f)
+                    if (isLiquidGlass()) {
+                        enhanceGlassDrawerItemRipple(view)
+                    }
                 }
 
                 override fun onChildViewDetachedFromWindow(view: View) = Unit
@@ -87,6 +117,9 @@ class NavDrawer(
                     when (e.actionMasked) {
                         MotionEvent.ACTION_DOWN -> {
                             target = rv.findChildViewUnder(e.x, e.y)
+                            if (isLiquidGlass()) {
+                                target?.let(::enhanceGlassDrawerItemRipple)
+                            }
                             profileIcon = target?.findViewById(com.mikepenz.materialdrawer.R.id.material_drawer_profileIcon)
                             target?.handleExpressiveTouch(e)
                             profileIcon?.handleExpressiveImageTouch(e, pressedCornerRadiusDp = 10f)
@@ -122,9 +155,12 @@ class NavDrawer(
     internal lateinit var toolbar: NavToolbar
     internal lateinit var bottomBar: NavBottomBar
 
-    private lateinit var drawer: MaterialDrawerSliderView
+    private lateinit var drawer: LiquidGlassDrawerSliderView
     private lateinit var accountHeader: AccountHeaderView
     private lateinit var miniDrawer: MiniDrawerSliderView
+    private var drawerRecyclerBasePaddingTop: Int = 0
+    private var drawerRecyclerBasePaddingBottom: Int = 0
+    private var drawerRecyclerBaseClipToPadding: Boolean = true
 
     var accountHeaderVisible: Boolean = true
         set(value) {
@@ -141,6 +177,34 @@ class NavDrawer(
                 applyDrawerInsets()
                 ViewCompat.requestApplyInsets(drawer)
             }
+        }
+
+    // Typed as View? to avoid loading BlurView on API < 29.
+    private var drawerBlurView: View? = null
+    private var miniDrawerBlurView: View? = null
+
+    var liquidGlass: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (::drawer.isInitialized) {
+                applyDrawerEndCorners(drawerMode != DRAWER_MODE_FIXED)
+                applyDrawerInsets()
+                applyMiniDrawerGlass()
+            }
+        }
+
+    internal var bottomNavBarEnabled: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!::drawer.isInitialized) return
+            val configuration = context.resources.configuration
+            decideDrawerMode(
+                configuration.orientation,
+                configuration.screenWidthDp,
+                configuration.screenHeightDp
+            )
         }
 
     private var drawerMode: Int = DRAWER_MODE_NORMAL
@@ -171,12 +235,16 @@ class NavDrawer(
 
         drawerLayout.addDrawerListener(object : DrawerLayout.DrawerListener {
             override fun onDrawerStateChanged(newState: Int) {}
-            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {}
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                updateDrawerBlurProgress(slideOffset)
+            }
             override fun onDrawerClosed(drawerView: View) {
+                updateDrawerBlurProgress(0f)
                 drawerClosedListener?.invoke()
                 profileSelectionClose()
             }
             override fun onDrawerOpened(drawerView: View) {
+                updateDrawerBlurProgress(1f)
                 drawerOpenedListener?.invoke()
             }
         })
@@ -247,41 +315,45 @@ class NavDrawer(
         }
         setupHeaderTextContrast()
 
-        drawer = MaterialDrawerSliderView(context).apply {
-            accountHeader = this@NavDrawer.accountHeader
-            itemAnimator = AlphaCrossFadeAnimator()
-            //hasStableIds = true
+        val slider = LiquidGlassDrawerSliderView(context)
+        slider.accountHeader = this@NavDrawer.accountHeader
+        slider.itemAnimator = AlphaCrossFadeAnimator()
+        //slider.hasStableIds = true
 
-            onDrawerItemClickListener = { _, drawerItem, position ->
-                if (drawerItem.identifier.toInt() == selection) {
-                    // Give the host a chance to handle re-taps of the selected item
-                    // (e.g. Settings tapped while on a settings subpage, which
-                    // shares the selection id).
-                    drawerItemReselectListener?.invoke(drawerItem.identifier.toInt(), position, drawerItem) ?: false
+        slider.onDrawerItemClickListener = { _, drawerItem, position ->
+            if (drawerItem.identifier.toInt() == selection) {
+                // Give the host a chance to handle re-taps of the selected item
+                // (e.g. Settings tapped while on a settings subpage, which
+                // shares the selection id).
+                drawerItemReselectListener?.invoke(drawerItem.identifier.toInt(), position, drawerItem) ?: false
+            }
+            else {
+                val consumed = drawerItemSelectedListener?.invoke(drawerItem.identifier.toInt(), position, drawerItem)
+                if (consumed == false || !drawerItem.isSelectable) {
+                    setSelection(selection, false)
+                    consumed == false
+                }
+                else if (consumed == true) {
+                    when (drawerItem) {
+                        is DrawerPrimaryItem -> toolbar.title = drawerItem.appTitle ?: drawerItem.name?.getText(context) ?: ""
+                        is BaseDrawerItem<*, *> -> toolbar.title = drawerItem.name?.getText(context) ?: ""
+                    }
+                    false
                 }
                 else {
-                    val consumed = drawerItemSelectedListener?.invoke(drawerItem.identifier.toInt(), position, drawerItem)
-                    if (consumed == false || !drawerItem.isSelectable) {
-                        setSelection(selection, false)
-                        consumed == false
-                    }
-                    else if (consumed == true) {
-                        when (drawerItem) {
-                            is DrawerPrimaryItem -> toolbar.title = drawerItem.appTitle ?: drawerItem.name?.getText(context) ?: ""
-                            is BaseDrawerItem<*, *> -> toolbar.title = drawerItem.name?.getText(context) ?: ""
-                        }
-                        false
-                    }
-                    else {
-                        false
-                    }
+                    false
                 }
             }
-
-            onDrawerItemLongClickListener = { view, drawerItem, position ->
-                drawerItemLongClickListener?.invoke(drawerItem.identifier.toInt(), position, drawerItem, view) ?: true
-            }
         }
+
+        slider.onDrawerItemLongClickListener = { view, drawerItem, position ->
+            drawerItemLongClickListener?.invoke(drawerItem.identifier.toInt(), position, drawerItem, view) ?: true
+        }
+        drawer = slider
+        drawerRecyclerBasePaddingTop = drawer.recyclerView.paddingTop
+        drawerRecyclerBasePaddingBottom = drawer.recyclerView.paddingBottom
+        drawerRecyclerBaseClipToPadding = drawer.recyclerView.clipToPadding
+        drawer.attachEdgeFadeListeners()
 
         setOnApplyWindowInsetsListener(drawer) { _, windowInsets ->
             systemBarsInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -401,8 +473,8 @@ class NavDrawer(
 
         updateMiniDrawer()
 
-        attachExpressiveShapeMorph(drawer.recyclerView)
-        attachExpressiveShapeMorph(miniDrawer.recyclerView)
+        attachExpressiveShapeMorph(drawer.recyclerView) { liquidGlass }
+        attachExpressiveShapeMorph(miniDrawer.recyclerView) { false }
 
         toolbar.profileImageClickListener = {
             profileSelectionOpen()
@@ -516,11 +588,37 @@ class NavDrawer(
         val fixedLayoutParams = FrameLayout.LayoutParams(UIUtils.convertDpToPixel(300f, context).toInt(), MATCH_PARENT)
 
         Log.d("NavLib", "Deciding drawer mode:")
+        if (bottomNavBarEnabled) {
+            if (drawerContainerLandscape.indexOfChild(drawer) != -1) {
+                drawerContainerLandscape.removeView(drawer)
+            }
+            if (drawerContainerLandscape.indexOfChild(miniDrawer) != -1) {
+                drawerContainerLandscape.removeView(miniDrawer)
+            }
+            if (drawerContainerPortrait.indexOfChild(miniDrawer) != -1) {
+                drawerContainerPortrait.removeView(miniDrawer)
+            }
+            if (drawerLayout.indexOfChild(drawer) == -1) {
+                drawerLayout.addView(drawer, drawerLayoutParams)
+            }
+            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
+            drawerSetDragMargin(20 * resources.displayMetrics.density)
+            drawerMode = DRAWER_MODE_NORMAL
+            applyDrawerEndCorners(true)
+            applyMiniDrawerGlass()
+            applyDrawerInsets()
+            miniDrawerElevation.visibility = View.GONE
+            return
+        }
+
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
             Log.d("NavLib", "- fixed container disabled")
 
-            if (drawerContainerLandscape.childCount > 0) {
-                drawerContainerLandscape.removeAllViews()
+            if (drawerContainerLandscape.indexOfChild(drawer) != -1) {
+                drawerContainerLandscape.removeView(drawer)
+            }
+            if (drawerContainerLandscape.indexOfChild(miniDrawer) != -1) {
+                drawerContainerLandscape.removeView(miniDrawer)
             }
             Log.d("NavLib", "- mini drawer land disabled")
 
@@ -538,8 +636,8 @@ class NavDrawer(
                 updateMiniDrawer()
             }
             else {
-                if (drawerContainerPortrait.childCount > 0) {
-                    drawerContainerPortrait.removeAllViews()
+                if (drawerContainerPortrait.indexOfChild(miniDrawer) != -1) {
+                    drawerContainerPortrait.removeView(miniDrawer)
                 }
                 Log.d("NavLib", "- mini drawer port disabled")
                 drawerSetDragMargin(20 * resources.displayMetrics.density)
@@ -547,8 +645,8 @@ class NavDrawer(
             }
         }
         else {
-            if (drawerContainerPortrait.childCount > 0) {
-                drawerContainerPortrait.removeAllViews()
+            if (drawerContainerPortrait.indexOfChild(miniDrawer) != -1) {
+                drawerContainerPortrait.removeView(miniDrawer)
             }
             Log.d("NavLib", "- mini drawer port disabled")
 
@@ -604,6 +702,7 @@ class NavDrawer(
         }
 
         applyDrawerEndCorners(drawerMode != DRAWER_MODE_FIXED)
+        applyMiniDrawerGlass()
         applyDrawerInsets()
         miniDrawerElevation.visibility = if (drawerMode == DRAWER_MODE_MINI || drawerMode == DRAWER_MODE_FIXED) View.VISIBLE else View.GONE
     }
@@ -633,6 +732,7 @@ class NavDrawer(
     private fun applyDrawerInsets() {
         if (!::drawer.isInitialized) return
         val fixed = drawerMode == DRAWER_MODE_FIXED
+        val useGlassScrollInsets = liquidGlass && LiquidGlassHelper.isSupported && !fixed
         val topMargin = if (fixed || appFullscreen) 0 else systemBarsInsets.top
         (drawer.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
             if (params.topMargin != topMargin) {
@@ -644,18 +744,149 @@ class NavDrawer(
         val topPadding = if (!fixed && appFullscreen) systemBarsInsets.top else 0
         val rightPadding = if (fixed) 0 else systemBarsInsets.right
         val bottomPadding = if (fixed) 0 else systemBarsInsets.bottom
-        drawer.setPadding(leftPadding, topPadding, rightPadding, bottomPadding)
+        if (useGlassScrollInsets) {
+            // Keep RecyclerView spanning the full glass panel height so scrolling items dissolve
+            // smoothly into the bottom/top Liquid Glass rims instead of hard-clipping mid-air.
+            drawer.setPadding(leftPadding, 0, rightPadding, 0)
+            drawer.recyclerView.setPadding(
+                drawer.recyclerView.paddingLeft,
+                drawerRecyclerBasePaddingTop + topPadding,
+                drawer.recyclerView.paddingRight,
+                drawerRecyclerBasePaddingBottom + bottomPadding,
+            )
+            drawer.recyclerView.clipToPadding = false
+        } else {
+            drawer.setPadding(leftPadding, topPadding, rightPadding, bottomPadding)
+            drawer.recyclerView.setPadding(
+                drawer.recyclerView.paddingLeft,
+                drawerRecyclerBasePaddingTop,
+                drawer.recyclerView.paddingRight,
+                drawerRecyclerBasePaddingBottom,
+            )
+            drawer.recyclerView.clipToPadding = drawerRecyclerBaseClipToPadding
+        }
+        if (liquidGlass) {
+            updateDrawerBlurLayoutParams()
+        }
+        drawer.invalidate()
+    }
+
+    private fun updateDrawerBlurProgress(progress: Float) {
+        if (!liquidGlass || !LiquidGlassHelper.isSupported) return
+        updateDrawerBlurProgressApi29(progress)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun updateDrawerBlurProgressApi29(progress: Float) {
+        val blur = drawerBlurView as? BlurView ?: return
+        val visible = progress > 0f
+        if (visible) {
+            if (blur.visibility != View.VISIBLE) {
+                blur.visibility = View.VISIBLE
+            }
+            // Keep full blur radius whenever the drawer is partially open so sliding over
+            // the toolbar/edge BlurViews never exposes low-radius software-capture artifacts.
+            blur.setBlurProgress(1f)
+        } else {
+            blur.setBlurProgress(0f)
+            if (blur.visibility != View.GONE) {
+                blur.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun applyMiniDrawerGlass() {
+        miniDrawerBlurView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        miniDrawerBlurView = null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun ensureDrawerBlurView(): BlurView {
+        val mainContent = drawerLayout.getChildAt(0)
+        val existing = drawerBlurView as? BlurView
+        if (existing != null) {
+            existing.sourceView = mainContent
+            if (existing.parent !== drawer) {
+                (existing.parent as? ViewGroup)?.removeView(existing)
+                drawer.addView(existing, 0, drawerBlurLayoutParams())
+            } else {
+                updateDrawerBlurLayoutParams()
+            }
+            return existing
+        }
+        return LiquidGlassHelper.createDrawerBlurView(context).also { blur ->
+            blur.sourceView = mainContent
+            drawerBlurView = blur
+            drawer.addView(blur, 0, drawerBlurLayoutParams())
+        }
+    }
+
+    private fun drawerBlurLayoutParams(): RelativeLayout.LayoutParams {
+        val radiusPx = (28f * resources.displayMetrics.density).toInt()
+        return RelativeLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply {
+            addRule(RelativeLayout.ALIGN_PARENT_TOP)
+            addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+            addRule(RelativeLayout.ALIGN_PARENT_START)
+            addRule(RelativeLayout.ALIGN_PARENT_END)
+            // Extend beyond the start edge by cornerRadius so BlurView's left rounded corners
+            // lie outside the drawer bounds (leaving only the right corners rounded).
+            marginStart = -(radiusPx + drawer.paddingStart)
+            marginEnd = -drawer.paddingEnd
+            topMargin = -drawer.paddingTop
+            bottomMargin = -drawer.paddingBottom
+        }
+    }
+
+    private fun updateDrawerBlurLayoutParams() {
+        val blur = drawerBlurView ?: return
+        val radiusPx = (28f * resources.displayMetrics.density).toInt()
+        val lp = (blur.layoutParams as? RelativeLayout.LayoutParams) ?: drawerBlurLayoutParams()
+        val targetStart = -(radiusPx + drawer.paddingStart)
+        val targetEnd = -drawer.paddingEnd
+        val targetTop = -drawer.paddingTop
+        val targetBottom = -drawer.paddingBottom
+        if (lp.marginStart != targetStart ||
+            lp.marginEnd != targetEnd ||
+            lp.topMargin != targetTop ||
+            lp.bottomMargin != targetBottom
+        ) {
+            lp.marginStart = targetStart
+            lp.marginEnd = targetEnd
+            lp.topMargin = targetTop
+            lp.bottomMargin = targetBottom
+            blur.layoutParams = lp
+        }
     }
 
     private fun applyDrawerEndCorners(rounded: Boolean) {
         val radius = if (rounded) 28f * resources.displayMetrics.density else 0f
-        val shape = ShapeAppearanceModel.builder()
-            .setTopRightCorner(CornerFamily.ROUNDED, radius)
-            .setBottomRightCorner(CornerFamily.ROUNDED, radius)
-            .build()
-        drawer.background = MaterialShapeDrawable(shape).apply {
-            initializeElevationOverlay(context)
-            fillColor = ColorStateList.valueOf(elevateSurface(context, 4))
+        val glassActive = liquidGlass && LiquidGlassHelper.isSupported && rounded
+        drawer.glassEdgeFadeEnabled = glassActive
+        if (glassActive) {
+            drawer.clipToPadding = false
+            val blur = ensureDrawerBlurView()
+            val open = drawerLayout.isOpen
+            blur.visibility = if (open) View.VISIBLE else View.GONE
+            blur.setBlurProgress(if (open) 1f else 0f)
+            drawer.background = null
+            drawer.recyclerView.setBackgroundColor(Color.TRANSPARENT)
+            drawer.stickyFooterView?.setBackgroundColor(Color.TRANSPARENT)
+            drawerLayout.setScrimColor(0x55000000)
+        } else {
+            if (LiquidGlassHelper.isSupported) {
+                (drawerBlurView as? BlurView)?.apply {
+                    setBlurProgress(0f)
+                    visibility = View.GONE
+                }
+            }
+            val shape = ShapeAppearanceModel.builder()
+                .setTopRightCorner(CornerFamily.ROUNDED, radius)
+                .setBottomRightCorner(CornerFamily.ROUNDED, radius)
+                .build()
+            drawer.background = MaterialShapeDrawable(shape).apply {
+                initializeElevationOverlay(context)
+                fillColor = ColorStateList.valueOf(elevateSurface(context, 4))
+            }
         }
         drawer.outlineProvider = if (rounded) {
             object : ViewOutlineProvider() {
@@ -669,6 +900,53 @@ class NavDrawer(
         }
         drawer.clipToOutline = rounded
         drawer.invalidateOutline()
+        drawer.invalidate()
+    }
+
+    private class LiquidGlassDrawerSliderView(context: Context) : MaterialDrawerSliderView(context) {
+        private val edgeFade = LiquidGlassScrollEdgeFade(
+            context = context,
+            rimClearDp = 3f,
+            fadeLengthDp = 28f,
+            rampDistanceDp = 12f,
+        ).apply {
+            protectTopRimAtRest = true
+        }
+
+        var glassEdgeFadeEnabled: Boolean
+            get() = edgeFade.enabled
+            set(value) {
+                if (edgeFade.enabled != value) {
+                    edgeFade.enabled = value
+                    invalidate()
+                }
+            }
+
+        fun attachEdgeFadeListeners() {
+            recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                    edgeFade.syncScrollState(
+                        this@LiquidGlassDrawerSliderView,
+                        edgeFade.computeRecyclerViewStrengths(rv),
+                    )
+                }
+            })
+            recyclerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                if (edgeFade.enabled) {
+                    invalidate()
+                }
+            }
+        }
+
+        override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+            if (edgeFade.enabled && child === recyclerView) {
+                val (topStrength, bottomStrength) = edgeFade.computeRecyclerViewStrengths(recyclerView)
+                return edgeFade.drawChildWithFade(canvas, child, topStrength, bottomStrength) {
+                    super.drawChild(canvas, child, drawingTime)
+                }
+            }
+            return super.drawChild(canvas, child, drawingTime)
+        }
     }
 
     var drawerTargetResolver: ((id: Int) -> Int)? = null
@@ -707,9 +985,11 @@ class NavDrawer(
         if (!::drawer.isInitialized || fixedDrawerEnabled()) return
         val width = drawer.width
         if (width <= 0) return
-        val targetLeft = -width + (width * fraction.coerceIn(0f, 1f)).toInt()
+        val clamped = fraction.coerceIn(0f, 1f)
+        val targetLeft = -width + (width * clamped).toInt()
         val delta = targetLeft - drawer.left
         if (delta != 0) drawer.offsetLeftAndRight(delta)
+        updateDrawerBlurProgress(clamped)
     }
 
     var profileSelectionIsOpen
@@ -1018,13 +1298,18 @@ class NavDrawer(
         }
     }
 
+    internal var lastProfileImage: Drawable? = null
+    internal var onProfileImageChanged: ((Drawable?, Int) -> Unit)? = null
+
     private fun setToolbarProfileImage(profile: IDrawerProfile?, swipeOffset: Int = 0) {
         val image = profile?.getImageDrawable(context)
+        lastProfileImage = image
         val imageView = toolbar.toolbarImage
         if (swipeOffset != 0 && imageView is ToolbarProfileImageView)
             imageView.slideToProfile(image, swipeOffset)
         else
             toolbar.profileImage = image
+        onProfileImageChanged?.invoke(image, swipeOffset)
     }
 
     internal fun switchProfile(view: View, offset: Int) {

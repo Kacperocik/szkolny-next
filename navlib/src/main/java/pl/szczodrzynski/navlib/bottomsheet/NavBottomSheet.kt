@@ -2,8 +2,11 @@ package pl.szczodrzynski.navlib.bottomsheet
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.os.Build
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -11,16 +14,26 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
+import androidx.annotation.RequiresApi
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.getSystemService
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import dev.blurengine.mrsluffy.view.BlurView
+import pl.szczodrzynski.navlib.LiquidGlassHelper
 import pl.szczodrzynski.navlib.bottomsheet.items.BottomSheetPrimaryItem
 import pl.szczodrzynski.navlib.bottomsheet.items.BottomSheetSeparatorItem
 import pl.szczodrzynski.navlib.bottomsheet.items.CornerPosition
@@ -64,6 +77,39 @@ class NavBottomSheet @JvmOverloads constructor(
     private val items = ArrayList<IBottomSheetItem<*>>()
     private val adapter = BottomSheetAdapter(items)
 
+    // Typed as View? to avoid loading BlurView on API < 29.
+    private var scrimBlurView: View? = null
+    private var sheetBlurView: View? = null
+    private var lastBottomInset: Int = 0
+    private var lastLeftInset: Int = 0
+    private var lastRightInset: Int = 0
+    private var contentBasePaddingLeft: Int = 0
+    private var contentBasePaddingRight: Int = 0
+    private var contentBasePaddingBottom: Int = 0
+
+    var blurSourceView: View? = null
+        set(value) {
+            field = value
+            if (LiquidGlassHelper.isSupported) {
+                updateBlurSourcesApi29(value)
+            }
+        }
+
+    var liquidGlass: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value && LiquidGlassHelper.isSupported) {
+                enableLiquidGlass()
+            }
+        }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun updateBlurSourcesApi29(source: View?) {
+        (scrimBlurView as? BlurView)?.sourceView = source
+        (sheetBlurView as? BlurView)?.sourceView = source
+    }
+
     init {
         bottomSheetBehavior.isHideable = true
         bottomSheetBehavior.skipCollapsed = true
@@ -74,16 +120,15 @@ class NavBottomSheet @JvmOverloads constructor(
             close()
         }
 
-        val contentPaddingLeft = content.paddingLeft
-        val contentPaddingRight = content.paddingRight
-        val contentPaddingBottom = content.paddingBottom
+        contentBasePaddingLeft = content.paddingLeft
+        contentBasePaddingRight = content.paddingRight
+        contentBasePaddingBottom = content.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            content.updatePadding(
-                left = contentPaddingLeft + insets.left,
-                right = contentPaddingRight + insets.right,
-                bottom = contentPaddingBottom + insets.bottom
-            )
+            lastLeftInset = insets.left
+            lastRightInset = insets.right
+            lastBottomInset = insets.bottom
+            applyInsetsToSheet()
             bottomSheet.requestLayout()
             WindowInsetsCompat.CONSUMED
         }
@@ -93,24 +138,21 @@ class NavBottomSheet @JvmOverloads constructor(
             BottomSheetBehavior.BottomSheetCallback() {
             override fun onSlide(view: View, slideOffset: Float) {
                 val alpha = slideOffset.coerceIn(0f, 1f)
-                scrimView.alpha = alpha
-                scrimView.visibility = if (alpha <= 0.01f) GONE else VISIBLE
+                updateScrimProgress(alpha)
             }
 
             override fun onStateChanged(view: View, newState: Int) {
                 when (newState) {
                     BottomSheetBehavior.STATE_HIDDEN -> {
                         bottomSheet.visibility = INVISIBLE
-                        scrimView.visibility = GONE
-                        scrimView.alpha = 0f
+                        updateScrimProgress(0f)
                         hideKeyboard()
                         bottomSheet.scrollTo(0, 0)
                         onCloseListener?.invoke()
                     }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
                         bottomSheet.visibility = INVISIBLE
-                        scrimView.visibility = GONE
-                        scrimView.alpha = 0f
+                        updateScrimProgress(0f)
                         view.post {
                             if (bottomSheetBehavior.state == BottomSheetBehavior.STATE_COLLAPSED) {
                                 bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
@@ -121,7 +163,9 @@ class NavBottomSheet @JvmOverloads constructor(
                     BottomSheetBehavior.STATE_DRAGGING,
                     BottomSheetBehavior.STATE_SETTLING -> {
                         bottomSheet.visibility = VISIBLE
-                        if (scrimView.alpha > 0.01f) scrimView.visibility = VISIBLE
+                        if (scrimView.alpha > 0.01f) {
+                            updateScrimProgress(scrimView.alpha)
+                        }
                     }
                 }
             }
@@ -139,6 +183,146 @@ class NavBottomSheet @JvmOverloads constructor(
             layoutManager = LinearLayoutManager(context)
             adapter = this@NavBottomSheet.adapter
         }
+    }
+
+    private fun applyInsetsToSheet() {
+        val blurPanel = sheetBlurView
+        if (liquidGlass && blurPanel != null) {
+            val density = resources.displayMetrics.density
+            val sideMargin = (12f * density).toInt()
+            val bottomMargin = (12f * density).toInt() + lastBottomInset
+            blurPanel.updateLayoutParams<MarginLayoutParams> {
+                leftMargin = sideMargin + lastLeftInset
+                rightMargin = sideMargin + lastRightInset
+                this.bottomMargin = bottomMargin
+            }
+            content.updatePadding(
+                left = contentBasePaddingLeft,
+                right = contentBasePaddingRight,
+                bottom = (12f * density).toInt()
+            )
+        } else {
+            content.updatePadding(
+                left = contentBasePaddingLeft + lastLeftInset,
+                right = contentBasePaddingRight + lastRightInset,
+                bottom = contentBasePaddingBottom + lastBottomInset
+            )
+        }
+    }
+
+    private fun updateScrimProgress(progress: Float) {
+        val clamped = progress.coerceIn(0f, 1f)
+        val visible = clamped > 0.01f
+        scrimView.alpha = clamped
+        scrimView.visibility = if (visible) VISIBLE else GONE
+        if (liquidGlass && LiquidGlassHelper.isSupported) {
+            updateBlurScrimProgress(clamped, visible)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun updateBlurScrimProgress(progress: Float, visible: Boolean) {
+        val blur = scrimBlurView as? BlurView ?: return
+        if (visible) {
+            if (blur.visibility != VISIBLE) {
+                blur.visibility = VISIBLE
+            }
+            // Keep blur radius at full strength and cross-fade via alpha instead of
+            // ramping blurProgress down near 0: low blur radii reveal nested BlurViews'
+            // unblurred downsampled software capture fallback (e.g. toolbar & edge blurs).
+            blur.setBlurProgress(1f)
+            blur.alpha = progress
+        } else {
+            blur.alpha = 0f
+            blur.setBlurProgress(0f)
+            if (blur.visibility != GONE) {
+                blur.visibility = GONE
+            }
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun enableLiquidGlass() {
+        val rootCoordinator = scrimView.parent as? ViewGroup ?: return
+
+        if (scrimBlurView == null) {
+            val blurScrim = LiquidGlassHelper.createSheetScrimBlurView(context).apply {
+                sourceView = blurSourceView
+                alpha = 0f
+                visibility = GONE
+            }
+            val scrimIndex = rootCoordinator.indexOfChild(scrimView).coerceAtLeast(0)
+            rootCoordinator.addView(
+                blurScrim,
+                scrimIndex,
+                CoordinatorLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            )
+            scrimBlurView = blurScrim
+            scrimView.setBackgroundColor(0x38000000)
+        }
+
+        if (sheetBlurView == null) {
+            val parent = content.parent as? ViewGroup
+            if (parent != null) {
+                val index = parent.indexOfChild(content)
+                parent.removeView(content)
+                content.background = null
+                val panelBlur = LiquidGlassHelper.createSheetPanelBlurView(context).apply {
+                    sourceView = blurSourceView
+                }
+                panelBlur.addView(
+                    content,
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                )
+                parent.addView(
+                    panelBlur,
+                    index,
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                )
+                sheetBlurView = panelBlur
+            }
+        }
+
+        val isDark = LiquidGlassHelper.isDarkTheme(context)
+        val surfaceCard = MaterialColors.getColor(
+            context,
+            com.google.android.material.R.attr.colorSurfaceContainerHigh,
+            if (isDark) 0xFF282A30.toInt() else Color.WHITE
+        )
+        val cardFill = ColorUtils.setAlphaComponent(surfaceCard, if (isDark) 138 else 168)
+        val cardStroke = ColorUtils.setAlphaComponent(
+            if (isDark) Color.WHITE else Color.WHITE,
+            if (isDark) 38 else 145
+        )
+        val styleGlassCard: (View) -> Unit = { child ->
+            val card = child as? MaterialCardView
+            if (card != null) {
+                card.setCardBackgroundColor(ColorStateList.valueOf(cardFill))
+                card.strokeColor = cardStroke
+            }
+        }
+        for (i in 0 until list.childCount) {
+            styleGlassCard(list.getChildAt(i))
+        }
+        list.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(view: View) {
+                styleGlassCard(view)
+            }
+
+            override fun onChildViewDetachedFromWindow(view: View) = Unit
+        })
+
+        applyInsetsToSheet()
+        bottomSheet.requestLayout()
     }
 
     fun hideKeyboard() = context.getSystemService<InputMethodManager>()
@@ -370,8 +554,7 @@ class NavBottomSheet @JvmOverloads constructor(
         }
         bottomSheet.translationY = -dy
         val progress = (dy / maxDy).coerceIn(0f, 1f)
-        scrimView.visibility = if (progress > 0.01f) View.VISIBLE else View.GONE
-        scrimView.alpha = progress
+        updateScrimProgress(progress)
     }
 
     private fun settleSheetDrag(velocityY: Float) {
@@ -394,8 +577,7 @@ class NavBottomSheet @JvmOverloads constructor(
                 .withEndAction {
                     if (!isOpen) {
                         bottomSheet.visibility = View.INVISIBLE
-                        scrimView.visibility = View.GONE
-                        scrimView.alpha = 0f
+                        updateScrimProgress(0f)
                     }
                 }
                 .start()
@@ -413,6 +595,7 @@ class NavBottomSheet @JvmOverloads constructor(
             if (value) {
                 bottomSheet.visibility = VISIBLE
                 scrimView.visibility = VISIBLE
+                scrimBlurView?.visibility = VISIBLE
                 bottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
             } else {
                 if (bottomSheet.isLaidOut &&
@@ -426,8 +609,7 @@ class NavBottomSheet @JvmOverloads constructor(
                     // as no settle animation - and no state callback - will run.
                     bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
                     bottomSheet.visibility = INVISIBLE
-                    scrimView.visibility = GONE
-                    scrimView.alpha = 0f
+                    updateScrimProgress(0f)
                 }
             }
         }

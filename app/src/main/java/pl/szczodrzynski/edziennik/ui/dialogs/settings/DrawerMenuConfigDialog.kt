@@ -25,6 +25,8 @@ class DrawerMenuConfigDialog(
         }
         .associateBy { it.nameRes.resolveString(activity) as CharSequence }
 
+    override fun getMultiChoiceItemIcon(item: NavTarget) = item.icon
+
     override fun getDefaultSelectedItems() = app.config.ui.drawerMoreButtons
 
     override suspend fun onPositiveClick(): Boolean {

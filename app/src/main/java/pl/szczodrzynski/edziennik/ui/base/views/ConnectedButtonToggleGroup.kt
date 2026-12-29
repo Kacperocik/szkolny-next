@@ -18,6 +18,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.shape.ShapeAppearanceModel
 import pl.szczodrzynski.edziennik.R
+import kotlin.math.abs
 
 class ConnectedButtonToggleGroup @JvmOverloads constructor(
     context: Context,
@@ -27,8 +28,25 @@ class ConnectedButtonToggleGroup @JvmOverloads constructor(
 
     var showCheckIcon: Boolean = true
 
+    /**
+     * Called whenever the visual leftmost or rightmost outer corner radius changes
+     * (including every frame of press/release/check shape morphing).
+     */
+    var onOuterCornerRadiiChanged: ((leftRadiusPx: Float, rightRadiusPx: Float) -> Unit)? = null
+        set(value) {
+            field = value
+            lastReportedLeftRadiusPx = -1f
+            lastReportedRightRadiusPx = -1f
+            if (value != null) {
+                notifyOuterCornerRadiiIfChanged()
+            }
+        }
+
     private var pressedButton: MaterialButton? = null
     private val buttonAnimators = mutableMapOf<MaterialButton, ValueAnimator>()
+    private val outerCornerBounds = RectF()
+    private var lastReportedLeftRadiusPx = -1f
+    private var lastReportedRightRadiusPx = -1f
 
     init {
         attrs?.let {
@@ -192,7 +210,11 @@ class ConnectedButtonToggleGroup @JvmOverloads constructor(
     ): CornerSizes {
         val density = resources.displayMetrics.density
         val innerCornerPx = 8f * density
-        val buttonHeight = if (button.height > 0) button.height.toFloat() else 40f * density
+        val buttonHeight = when {
+            button.height > 0 -> button.height.toFloat()
+            button.measuredHeight > 0 -> button.measuredHeight.toFloat()
+            else -> 40f * density
+        }
         val pillRadiusPx = buttonHeight * 0.5f
         val pressedCornerPx = (innerCornerPx + pillRadiusPx) * 0.5f // Exactly halfway (~14dp)
 
@@ -291,6 +313,7 @@ class ConnectedButtonToggleGroup @JvmOverloads constructor(
                 .build()
             button.isOpticalCenterEnabled = false
             button.shapeAppearanceModel = model
+            notifyOuterCornerRadiiIfChanged()
             return
         }
 
@@ -312,6 +335,7 @@ class ConnectedButtonToggleGroup @JvmOverloads constructor(
                     .build()
                 button.isOpticalCenterEnabled = false
                 button.shapeAppearanceModel = model
+                notifyOuterCornerRadiiIfChanged()
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
@@ -393,6 +417,37 @@ class ConnectedButtonToggleGroup @JvmOverloads constructor(
                 button.isOpticalCenterEnabled = false
                 button.shapeAppearanceModel = model
             }
+        }
+        notifyOuterCornerRadiiIfChanged()
+    }
+
+    private fun notifyOuterCornerRadiiIfChanged() {
+        val listener = onOuterCornerRadiiChanged ?: return
+        val visibleButtons = children.filterIsInstance<MaterialButton>().filter { it.isVisible }.toList()
+        if (visibleButtons.isEmpty()) return
+
+        val isRtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val leftButton = if (!isRtl) visibleButtons.first() else visibleButtons.last()
+        val rightButton = if (!isRtl) visibleButtons.last() else visibleButtons.first()
+
+        val leftW = (if (leftButton.width > 0) leftButton.width else leftButton.measuredWidth).coerceAtLeast(1)
+        val leftH = (if (leftButton.height > 0) leftButton.height else leftButton.measuredHeight).coerceAtLeast(1)
+        outerCornerBounds.set(0f, 0f, leftW.toFloat(), leftH.toFloat())
+        val leftRadiusPx = leftButton.shapeAppearanceModel.topLeftCornerSize.getCornerSize(outerCornerBounds)
+
+        val rightW = (if (rightButton.width > 0) rightButton.width else rightButton.measuredWidth).coerceAtLeast(1)
+        val rightH = (if (rightButton.height > 0) rightButton.height else rightButton.measuredHeight).coerceAtLeast(1)
+        outerCornerBounds.set(0f, 0f, rightW.toFloat(), rightH.toFloat())
+        val rightRadiusPx = rightButton.shapeAppearanceModel.topRightCornerSize.getCornerSize(outerCornerBounds)
+
+        if (lastReportedLeftRadiusPx < 0f ||
+            lastReportedRightRadiusPx < 0f ||
+            abs(leftRadiusPx - lastReportedLeftRadiusPx) > 0.05f ||
+            abs(rightRadiusPx - lastReportedRightRadiusPx) > 0.05f
+        ) {
+            lastReportedLeftRadiusPx = leftRadiusPx
+            lastReportedRightRadiusPx = rightRadiusPx
+            listener(leftRadiusPx, rightRadiusPx)
         }
     }
 }

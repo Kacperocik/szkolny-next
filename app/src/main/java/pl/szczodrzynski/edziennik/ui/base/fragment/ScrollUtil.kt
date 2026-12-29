@@ -18,12 +18,17 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.motion.MotionUtils
 import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.tabs.TabLayout
+import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.MainActivity
 import pl.szczodrzynski.edziennik.R
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.setTintColor
+import pl.szczodrzynski.edziennik.ui.base.views.RecyclerTabLayout
 import pl.szczodrzynski.edziennik.ui.messages.list.MessagesFragment
 import pl.szczodrzynski.edziennik.ui.messages.list.MessagesListFragment
+import pl.szczodrzynski.navlib.LiquidGlassHelper
+import pl.szczodrzynski.navlib.NavToolbar
 
 @SuppressLint("ClickableViewAccessibility")
 internal fun View?.setupScrollListener(setIsScrolled: (Boolean) -> Unit) {
@@ -146,6 +151,19 @@ internal class AppBarColorAnimator(
     private val liftColor = R.attr.colorSurfaceContainer.resolveAttr(context)
 
     fun dispatchLiftOnScroll(isScrolled: Boolean) {
+        if (App.config.ui.liquidGlass && LiquidGlassHelper.isSupported) {
+            for (bar in bars) {
+                if (
+                    bar is NavToolbar ||
+                    bar is com.google.android.material.appbar.AppBarLayout ||
+                    bar is TabLayout ||
+                    bar is RecyclerTabLayout
+                ) {
+                    bar.background = null
+                }
+            }
+            return
+        }
         if (::animator.isInitialized)
             animator.cancel()
         animator = ValueAnimator.ofFloat(
@@ -167,6 +185,7 @@ internal class AppBarColorAnimator(
     }
 
     override fun onAnimationUpdate(animation: ValueAnimator) {
+        if (App.config.ui.liquidGlass && LiquidGlassHelper.isSupported) return
         currentValue = animation.animatedValue as Float
         val mixedColor = MaterialColors.layer(
             barColor,

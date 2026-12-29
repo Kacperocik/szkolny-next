@@ -227,6 +227,7 @@ private fun applyCornerRadius(shapes: List<Drawable>, radiusPx: Float) {
 }
 
 private val imageMorphStates = WeakHashMap<View, ShapeMorphState>()
+private val imageMorphObservers = WeakHashMap<View, (Float) -> Unit>()
 
 private fun BezelImageView.maskDrawable(): Drawable? {
     return runCatching {
@@ -289,6 +290,7 @@ private fun View.applyImageCornerRadius(radiusPx: Float) {
             invalidateOutline()
         }
     }
+    imageMorphObservers[this]?.invoke(r)
 }
 
 /**
@@ -494,7 +496,11 @@ fun View.enableExpressiveImageShapeMorph(
     pressDurationMs: Long = 250L,
     releaseDurationMs: Long = 250L,
     minHoldTimeMs: Long = 200L,
+    onCornerRadiusChanged: ((Float) -> Unit)? = null,
 ) {
+    if (onCornerRadiusChanged != null) {
+        imageMorphObservers[this] = onCornerRadiusChanged
+    }
     if (getTag(R.id.nav_expressive_image_morph) is Float) {
         releaseExpressiveImageMorph(immediate = true)
         return

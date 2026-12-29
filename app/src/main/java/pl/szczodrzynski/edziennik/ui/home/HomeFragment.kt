@@ -13,12 +13,14 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerViewAccessibilityDelegate
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial.Icon
+import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial.Icon3
 import eu.szkolny.font.SzkolnyFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -136,6 +138,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, MainActivity>(
         if (!manager.isNotificationPermissionGranted) {
             manager.requestNotificationsPermission(activity, 0, false) {}
         }
+
+        b.lastSyncText.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            Icon3.cmd_update.toDrawable(
+                activity,
+                colorAttr = R.attr.colorOnSurfaceVariant,
+                sizeDp = 14,
+            ),
+            null,
+            null,
+            null,
+        )
+        updateLastSyncBanner(activity.getLastSyncText())
 
         b.configureCards.icon = Icon.cmd_cog_outline.toDrawable(activity)
         val homeCardsLocked = app.profile.config.ui.homeCardsLocked
@@ -324,6 +338,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, MainActivity>(
             }
         }
         layoutManager.spanCount = spanCount
+    }
+
+    fun updateLastSyncBanner(lastSyncText: String?) {
+        if (!isAdded || view == null || !::b.isInitialized) return
+        val visible = app.config.ui.bottomNavBar && !lastSyncText.isNullOrEmpty()
+        b.lastSyncText.isVisible = visible
+        if (visible) {
+            b.lastSyncText.text = getString(R.string.home_last_sync_format, lastSyncText)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateLastSyncBanner(activity.getLastSyncText())
     }
 
     override fun onPause() {

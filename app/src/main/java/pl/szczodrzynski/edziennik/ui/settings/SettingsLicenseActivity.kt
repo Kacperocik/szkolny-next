@@ -316,6 +316,14 @@ class SettingsLicenseActivity : MaterialAboutActivity() {
             "The Android Open Source Project",
             OpenSourceLicense.APACHE_2,
             "https://github.com/google/volley"
+        ),
+
+        license(
+            "Blur Engine",
+            "2026",
+            "MrSluffy",
+            OpenSourceLicense.APACHE_2,
+            "https://github.com/MrSluffy/blur-engine"
         )
     )
 

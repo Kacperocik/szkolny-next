@@ -4,11 +4,14 @@
 
 package pl.szczodrzynski.edziennik.ui.base.dialog
 
+import android.graphics.Color
 import android.os.Build
 import android.text.Editable
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.TextView
 import android.window.BackEvent
 import android.window.OnBackAnimationCallback
@@ -20,8 +23,15 @@ import androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE
 import androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL
 import androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isInvisible
 import androidx.core.widget.TextViewCompat
 import androidx.core.widget.addTextChangedListener
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.textfield.TextInputEditText
@@ -34,6 +44,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.greenrobot.eventbus.EventBus
 import pl.szczodrzynski.edziennik.App
 import pl.szczodrzynski.edziennik.databinding.DialogEditTextBinding
+import pl.szczodrzynski.edziennik.databinding.DialogMultiChoiceIconItemBinding
+import pl.szczodrzynski.edziennik.databinding.DialogMultiChoiceListBinding
 import pl.szczodrzynski.edziennik.ext.allowTallerHeight
 import pl.szczodrzynski.edziennik.ext.applyExpressiveShapeMorphToButtons
 import pl.szczodrzynski.edziennik.ext.dismissWithAnimation
@@ -42,6 +54,7 @@ import pl.szczodrzynski.edziennik.ext.onClick
 import pl.szczodrzynski.edziennik.ext.registerSafe
 import pl.szczodrzynski.edziennik.ext.resolveString
 import pl.szczodrzynski.edziennik.ext.restoreTitleSizeOnConfigurationChanges
+import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ext.unregisterSafe
 import pl.szczodrzynski.edziennik.ext.moveButtonsToTitleWhenSpaceLimited
 import pl.szczodrzynski.edziennik.ext.setupPredictiveBackAnimation
@@ -123,6 +136,7 @@ abstract class BaseDialog<I : Any>(
     protected open fun getItems(): Map<CharSequence, I>? = null
     protected open fun getSingleChoiceItems(): Map<CharSequence, I>? = null
     protected open fun getMultiChoiceItems(): Map<CharSequence, I>? = null
+    protected open fun getMultiChoiceItemIcon(item: I): IIcon? = null
     protected open fun getDefaultSelectedItem(): I? = null
     protected open fun getDefaultSelectedItems(): Set<I> = emptySet()
 
@@ -294,19 +308,25 @@ abstract class BaseDialog<I : Any>(
             val defaultStates = map.values.map {
                 it in default
             }.toBooleanArray()
-            md.setMultiChoiceItems(
-                map.keys.toTypedArray(),
-                defaultStates
-            ) { _, position, isChecked ->
-                button = null
-                launch {
-                    itemStates[position] = isChecked
-                    onMultiSelectionChanged(items[position], isChecked)
-                }
-            }
             items = map.values.toList()
             itemStates = defaultStates
             md.setMessage(null)
+
+            val icons = items.map { getMultiChoiceItemIcon(it) }
+            if (icons.any { it != null }) {
+                md.setView(createMultiChoiceIconList(map.keys.toList(), icons))
+            } else {
+                md.setMultiChoiceItems(
+                    map.keys.toTypedArray(),
+                    defaultStates
+                ) { _, position, isChecked ->
+                    button = null
+                    launch {
+                        itemStates[position] = isChecked
+                        onMultiSelectionChanged(items[position], isChecked)
+                    }
+                }
+            }
         }
 
         getInputType()?.let { inputType ->
@@ -325,6 +345,75 @@ abstract class BaseDialog<I : Any>(
             md.setView(b.root)
         }
     }
+
+    private fun createMultiChoiceIconList(
+        labels: List<CharSequence>,
+        icons: List<IIcon?>,
+    ): RecyclerView {
+        val listBinding = DialogMultiChoiceListBinding.inflate(LayoutInflater.from(activity), null, false)
+        val iconColor = MaterialColors.getColor(
+            activity,
+            com.google.android.material.R.attr.colorOnSurfaceVariant,
+            Color.GRAY,
+        )
+        listBinding.list.layoutManager = LinearLayoutManager(activity)
+        listBinding.list.adapter = object : RecyclerView.Adapter<MultiChoiceIconHolder>() {
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MultiChoiceIconHolder {
+                val itemBinding = DialogMultiChoiceIconItemBinding.inflate(
+                    LayoutInflater.from(parent.context),
+                    parent,
+                    false,
+                )
+                return MultiChoiceIconHolder(itemBinding).also { holder ->
+                    ViewCompat.setAccessibilityDelegate(
+                        holder.itemView,
+                        object : AccessibilityDelegateCompat() {
+                            override fun onInitializeAccessibilityNodeInfo(
+                                host: View,
+                                info: AccessibilityNodeInfoCompat,
+                            ) {
+                                super.onInitializeAccessibilityNodeInfo(host, info)
+                                val pos = holder.bindingAdapterPosition
+                                info.className = CheckBox::class.java.name
+                                info.isCheckable = true
+                                info.isChecked = pos != RecyclerView.NO_POSITION && itemStates[pos]
+                            }
+                        }
+                    )
+                    holder.itemView.onClick {
+                        val pos = holder.bindingAdapterPosition
+                        if (pos == RecyclerView.NO_POSITION)
+                            return@onClick
+                        val isChecked = !itemStates[pos]
+                        itemStates[pos] = isChecked
+                        holder.binding.checkbox.isChecked = isChecked
+                        button = null
+                        launch {
+                            onMultiSelectionChanged(items[pos], isChecked)
+                        }
+                    }
+                }
+            }
+
+            override fun onBindViewHolder(holder: MultiChoiceIconHolder, position: Int) {
+                holder.binding.text.text = labels[position]
+                val icon = icons[position]
+                holder.binding.icon.isInvisible = icon == null
+                holder.binding.icon.setImageDrawable(
+                    icon?.toDrawable(activity, colorInt = iconColor, sizeDp = 20)
+                )
+                holder.binding.checkbox.isChecked = itemStates[position]
+                holder.binding.checkbox.jumpDrawablesToCurrentState()
+            }
+
+            override fun getItemCount() = labels.size
+        }
+        return listBinding.list
+    }
+
+    private class MultiChoiceIconHolder(
+        val binding: DialogMultiChoiceIconItemBinding,
+    ) : RecyclerView.ViewHolder(binding.root)
 
     private fun setButtons() {
         dialog.getButton(BUTTON_POSITIVE)?.onClick {

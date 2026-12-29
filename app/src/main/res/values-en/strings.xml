@@ -1029,7 +1029,21 @@
     <string name="settings_theme_mini_drawer_text">Show Mini menu</string>
     <string name="settings_theme_open_drawer_on_back_pressed_text">Back button opens drawer</string>
     <string name="settings_theme_toolbar_at_bottom_text">App bar at bottom</string>
-    <string name="settings_theme_toolbar_at_bottom_subtext">Display the main app bar at the bottom of the screen</string>
+    <string name="settings_theme_bottom_nav_bar_text">Navigation bar</string>
+    <string name="settings_theme_bottom_nav_bar_subtext">Floating bottom navigation bar instead of the app bar</string>
+    <string name="settings_theme_bottom_nav_bar_customize_text">Customize navigation bar</string>
+    <string name="settings_theme_bottom_nav_bar_customize_subtext">Item order and profile photo button</string>
+    <string name="settings_theme_bottom_nav_bar_profile_button_text">Profile photo button</string>
+    <string name="settings_theme_bottom_nav_bar_profile_button_subtext">Disabling frees up space for an extra bar slot</string>
+    <string name="settings_theme_bottom_nav_bar_order_title">Item order</string>
+    <string name="settings_theme_bottom_nav_bar_order_hint">Drag to reorder. The first %1$d items appear on the bar, the rest in the “More” menu.</string>
+    <string name="settings_theme_bottom_nav_bar_badge_bar">Bar</string>
+    <string name="nav_bar_home">Home</string>
+    <string name="nav_bar_homework">Homework</string>
+    <string name="nav_bar_announcements">Notices</string>
+    <string name="nav_bar_lesson_topics">Topics</string>
+    <string name="settings_theme_liquid_glass_text">Liquid Glass</string>
+    <string name="settings_theme_liquid_glass_subtext">Translucent blurred glass UI surfaces</string>
     <string name="settings_theme_backgrounds_section">Change background</string>
     <string name="settings_theme_fullscreen_text">Fullscreen mode</string>
     <string name="settings_theme_theme_color_text">Theme color</string>
@@ -1787,4 +1801,9 @@
     <string name="excuses_status_unknown">Unknown status</string>
     <string name="excuses_status_unknown_hint">Librus returned an unrecognized excuse status.</string>
     <string name="error_11_reason">Message sending could not be confirmed. Check the sent folder in the school register before trying again.</string>
+    <string name="home_last_sync_format">Last sync: %s</string>
+    <string name="home_timetable_classroom">Classroom</string>
+    <string name="lab_chucker_summary">HTTP network inspector</string>
+    <string name="lab_old_agenda_title">Previous Agenda page</string>
+    <string name="lab_old_agenda_summary">Replaces the new agenda with its previous version across the app</string>
 </resources>

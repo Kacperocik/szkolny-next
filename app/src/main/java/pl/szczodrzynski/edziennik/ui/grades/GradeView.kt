@@ -84,11 +84,14 @@ class GradeView : AppCompatTextView {
         })
 
         val isCircle = manager.shapeMode == GradesManager.SHAPE_MODE_CIRCLE
-
-        setBackgroundResource(when (grade.type) {
+        val isProposed = grade.type in setOf(
             TYPE_SEMESTER1_PROPOSED,
             TYPE_SEMESTER2_PROPOSED,
-            TYPE_YEAR_PROPOSED -> when {
+            TYPE_YEAR_PROPOSED,
+        )
+
+        setBackgroundResource(when {
+            isProposed -> when {
                 isCircle -> R.drawable.bg_circle_outline
                 bigView -> R.drawable.bg_rounded_8dp_outline
                 else -> R.drawable.bg_rounded_4dp_outline
@@ -110,7 +113,8 @@ class GradeView : AppCompatTextView {
                 1,
                 COMPLEX_UNIT_SP
             )
-            setPadding(2.dp, 2.dp, 2.dp, 2.dp)
+            val pad = if (isProposed) 4.dp else 2.dp
+            setPadding(pad, pad, pad, pad)
         }
         else {
             setTextSize(COMPLEX_UNIT_SP, 14f)
@@ -122,19 +126,44 @@ class GradeView : AppCompatTextView {
                 TYPE_YEAR_PROPOSED,
                 TYPE_YEAR_FINAL,
             )
-            val useFixedCircleSize = isCircle && !isTextualPeriodGrade
-            setPadding(if (useFixedCircleSize) 1.dp else 5.dp, 0, if (useFixedCircleSize) 1.dp else 5.dp, 0)
-            val size = if (useFixedCircleSize) 20.dp else WRAP_CONTENT
+            val circleSize = 20.dp
+            val fitsInCircle = !isTextualPeriodGrade && paint.measureText(text.toString()) <= 18.dp
+            val useFixedCircleSize = isCircle && fitsInCircle
+            val usePillSize = isCircle && !fitsInCircle
+            when {
+                useFixedCircleSize -> {
+                    minWidth = 0
+                    minHeight = 0
+                    setPadding(1.dp, 0, 1.dp, 0)
+                }
+                usePillSize -> {
+                    minWidth = circleSize
+                    minHeight = circleSize
+                    val vPad = if (isProposed) 2.dp else 1.dp
+                    setPadding(8.dp, vPad, 8.dp, vPad)
+                }
+                else -> {
+                    minWidth = 0
+                    minHeight = 0
+                    if (isProposed) {
+                        setPadding(6.dp, 2.dp, 6.dp, 2.dp)
+                    } else {
+                        setPadding(5.dp, 0, 5.dp, 0)
+                    }
+                }
+            }
+            val size = if (useFixedCircleSize) circleSize else WRAP_CONTENT
             layoutParams = LinearLayout.LayoutParams(size, size).apply {
                 setMargins(0, 0, 5.dp, 0)
             }
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             if (useFixedCircleSize) {
-                val exactSize = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
+                val exactSize = MeasureSpec.makeMeasureSpec(circleSize, MeasureSpec.EXACTLY)
                 measure(exactSize, exactSize)
             } else {
-                measure(WRAP_CONTENT, WRAP_CONTENT)
+                val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                measure(unspecified, unspecified)
             }
         }
     }

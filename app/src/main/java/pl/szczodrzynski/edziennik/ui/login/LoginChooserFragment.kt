@@ -116,7 +116,7 @@ class LoginChooserFragment : Fragment(), CoroutineScope {
                 )
             )
             adapter.notifyItemInserted(0)
-            b.list.smoothScrollToPosition(0)
+            b.scrollView.smoothScrollTo(0, b.list.top)
         }
 
         LoginInfo.chooserList = LoginInfo.chooserList
@@ -144,7 +144,7 @@ class LoginChooserFragment : Fragment(), CoroutineScope {
         adapter.items = LoginInfo.chooserList!!
         b.list.adapter = adapter
         b.list.apply {
-            setHasFixedSize(true)
+            isNestedScrollingEnabled = false
             layoutManager = LinearLayoutManager(context)
         }
 
@@ -224,7 +224,9 @@ class LoginChooserFragment : Fragment(), CoroutineScope {
                     )
             )
             adapter.notifyDataSetChanged()
-            b.list.smoothScrollToPosition(adapter.items.size - 1)
+            b.scrollView.post {
+                b.scrollView.fullScroll(View.FOCUS_DOWN)
+            }
         }
 
         when {

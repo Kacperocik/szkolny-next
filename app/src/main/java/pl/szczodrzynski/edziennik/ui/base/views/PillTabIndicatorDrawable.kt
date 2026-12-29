@@ -2,50 +2,122 @@ package pl.szczodrzynski.edziennik.ui.base.views
 
 import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.RequiresApi
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.tabs.TabLayout
 import pl.szczodrzynski.edziennik.R
+import pl.szczodrzynski.navlib.LiquidGlassTabPillSurface
+import kotlin.math.roundToInt
 
-internal fun TabLayout.applyPillTabIndicator() {
+internal fun TabLayout.applyPillTabIndicator(liquidGlass: Boolean = false) {
     if (tabSelectedIndicator is PillTabIndicatorDrawable) return
     val strip = getChildAt(0) as? ViewGroup ?: return
-    setSelectedTabIndicator(PillTabIndicatorDrawable(strip, tabSelectedIndicator))
+    setSelectedTabIndicator(PillTabIndicatorDrawable(strip, tabSelectedIndicator, liquidGlass))
 }
 
 /** Draws both decorations from Material's animated indicator bounds. */
 internal class PillTabIndicatorDrawable(
     private val tabStrip: ViewGroup,
     private val pill: Drawable,
+    liquidGlass: Boolean = false,
 ) : Drawable() {
     private val density = tabStrip.resources.displayMetrics.density
+    private val insetHorizontal = (4f * density).roundToInt()
+    private val insetVertical = (6f * density).roundToInt()
     private val labelBounds = Rect()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = MaterialColors.getColor(tabStrip, R.attr.colorPrimary)
     }
 
+    // Typed as Any? so API 29+ LiquidGlassTabPillSurface is never verified on minSdk 21.
+    private val glassSurface: Any? =
+        if (liquidGlass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            createGlassSurface()
+        } else {
+            null
+        }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun createGlassSurface(): LiquidGlassTabPillSurface {
+        val defaultTint = MaterialColors.getColor(
+            tabStrip,
+            R.attr.colorTabIndicator,
+            MaterialColors.getColor(
+                tabStrip,
+                com.google.android.material.R.attr.colorPrimaryContainer,
+                Color.GRAY,
+            ),
+        )
+        return LiquidGlassTabPillSurface(tabStrip, defaultTint)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun updateGlassBounds(left: Int, top: Int, width: Int, height: Int) {
+        (glassSurface as? LiquidGlassTabPillSurface)?.updateBounds(left, top, width, height)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun drawGlassPill(canvas: Canvas, left: Int, top: Int, width: Int, height: Int) {
+        (glassSurface as? LiquidGlassTabPillSurface)?.draw(canvas, left, top, width, height)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun setGlassTint(color: Int) {
+        if (Color.alpha(color) > 0) {
+            (glassSurface as? LiquidGlassTabPillSurface)?.setTintColor(color)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun setGlassAlpha(alpha: Int) {
+        (glassSurface as? LiquidGlassTabPillSurface)?.setAlpha(alpha)
+    }
+
     override fun onBoundsChange(bounds: Rect) {
         pill.bounds = bounds
+        if (glassSurface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val left = bounds.left + insetHorizontal
+            val top = bounds.top + insetVertical
+            val width = (bounds.width() - insetHorizontal * 2).coerceAtLeast(0)
+            val height = (bounds.height() - insetVertical * 2).coerceAtLeast(0)
+            updateGlassBounds(left, top, width, height)
+        }
     }
 
     override fun draw(canvas: Canvas) {
         if (bounds.width() <= 0) return
-        pill.draw(canvas)
+        val isGlass = if (glassSurface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val left = bounds.left + insetHorizontal
+            val top = bounds.top + insetVertical
+            val width = bounds.width() - insetHorizontal * 2
+            val height = bounds.height() - insetVertical * 2
+            if (width > 0 && height > 0) {
+                drawGlassPill(canvas, left, top, width, height)
+            }
+            true
+        } else {
+            pill.draw(canvas)
+            false
+        }
         val left = textEdge(bounds.left.toFloat(), leftEdge = true) ?: return
         val right = textEdge(bounds.right.toFloat(), leftEdge = false) ?: return
         if (right <= left) return
 
-        // The tab background's bottom 1dp is the divider. Keep the underline
-        // immediately above it, outside the pill's bottom inset.
-        val bottom = bounds.bottom - density
+        // In Liquid Glass mode, lift the underline slightly (2dp from bottom) so it sits
+        // centered between the pill bottom (6dp) and the capsule's curved glass rim.
+        // Without Liquid Glass, keep it immediately above the 1dp bottom divider.
+        val bottom = bounds.bottom - if (isGlass) 2f * density else density
         canvas.drawRoundRect(left, bottom - 2f * density, right, bottom, density, density, paint)
     }
 
@@ -105,8 +177,20 @@ internal class PillTabIndicatorDrawable(
         return null
     }
 
-    override fun setTint(tintColor: Int) = pill.setTint(tintColor)
-    override fun setTintList(tint: ColorStateList?) = pill.setTintList(tint)
+    override fun setTint(tintColor: Int) {
+        pill.setTint(tintColor)
+        if (glassSurface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            setGlassTint(tintColor)
+        }
+    }
+
+    override fun setTintList(tint: ColorStateList?) {
+        pill.setTintList(tint)
+        if (tint != null && glassSurface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            setGlassTint(tint.getColorForState(state, tint.defaultColor))
+        }
+    }
+
     override fun setTintMode(tintMode: PorterDuff.Mode?) = pill.setTintMode(tintMode)
     override fun setColorFilter(colorFilter: ColorFilter?) = pill.setColorFilter(colorFilter)
     override fun getIntrinsicHeight() = pill.intrinsicHeight
@@ -117,6 +201,9 @@ internal class PillTabIndicatorDrawable(
     override fun setAlpha(alpha: Int) {
         pill.alpha = alpha
         paint.alpha = alpha
+        if (glassSurface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            setGlassAlpha(alpha)
+        }
         invalidateSelf()
     }
 

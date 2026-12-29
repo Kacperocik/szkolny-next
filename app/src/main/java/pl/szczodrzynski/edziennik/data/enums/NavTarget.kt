@@ -349,6 +349,43 @@ enum class NavTarget(
         )
 
         fun getById(id: Int): NavTarget? = NavTarget.entries.firstOrNull { it.id == id }
+
+        private val bottomNavBarDefaultPriority = listOf(HOME, TIMETABLE, GRADES)
+
+        /**
+         * Resolves the ordered list of reorderable bottom navigation bar targets for a profile,
+         * preserving user-defined order and seamlessly mapping between [AGENDA] and [AGENDA_NEW].
+         */
+        fun resolveBottomNavBarOrder(
+            availableMainTargets: List<NavTarget>,
+            savedOrder: List<NavTarget?>,
+        ): List<NavTarget> {
+            if (availableMainTargets.isEmpty()) return emptyList()
+            val availableSet = availableMainTargets.toSet()
+            val result = ArrayList<NavTarget>(availableMainTargets.size)
+            val added = HashSet<NavTarget>(availableMainTargets.size)
+
+            fun tryAdd(target: NavTarget) {
+                val resolved = when {
+                    target in availableSet -> target
+                    target == AGENDA && AGENDA_NEW in availableSet -> AGENDA_NEW
+                    target == AGENDA_NEW && AGENDA in availableSet -> AGENDA
+                    else -> null
+                }
+                if (resolved != null && added.add(resolved)) {
+                    result.add(resolved)
+                }
+            }
+
+            val cleanedSaved = savedOrder.filterNotNull()
+            if (cleanedSaved.isEmpty()) {
+                bottomNavBarDefaultPriority.forEach(::tryAdd)
+            } else {
+                cleanedSaved.forEach(::tryAdd)
+            }
+            availableMainTargets.forEach(::tryAdd)
+            return result
+        }
     }
 
     fun toBottomSheetItem(activity: MainActivity) =
