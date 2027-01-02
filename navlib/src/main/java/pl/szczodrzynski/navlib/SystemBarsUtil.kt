@@ -112,9 +112,6 @@ class SystemBarsUtil(private val activity: Activity) {
      */
     var statusBarFallbackGradient = COLOR_DO_NOT_CHANGE
 
-    // TODO remove - test for huawei
-    var statusBarTranslucent = false
-
     /**
      * If false, the nav bar is mostly translucent but not completely transparent.
      */

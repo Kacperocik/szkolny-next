@@ -64,6 +64,8 @@ import pl.szczodrzynski.edziennik.ext.setText
 import pl.szczodrzynski.edziennik.ext.setTintColor
 import pl.szczodrzynski.edziennik.ext.startCoroutineTimer
 import pl.szczodrzynski.edziennik.ext.toDrawable
+import pl.szczodrzynski.edziennik.ui.base.LiquidGlassInsetConsumer
+import pl.szczodrzynski.edziennik.ui.base.setGlassPadding
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.timetable.TimetableFragment.Companion.DEFAULT_END_HOUR
 import pl.szczodrzynski.edziennik.ui.timetable.TimetableFragment.Companion.DEFAULT_START_HOUR
@@ -76,7 +78,26 @@ import kotlin.math.min
 
 class TimetableDayFragment : BaseFragment<TimetableDayFragmentBinding, AppCompatActivity>(
     inflater = TimetableDayFragmentBinding::inflate,
-) {
+), LiquidGlassInsetConsumer {
+
+    override fun onApplyLiquidGlassInsets(
+        topClearance: Int,
+        pagerTopClearance: Int,
+        bottomClearance: Int,
+    ): Boolean {
+        val root = view ?: return true
+        val isMultiDay = arguments?.getBoolean("multiDay") == true
+        if (isMultiDay) {
+            root.setGlassPadding(addTop = pagerTopClearance)
+            b.scrollView.clipToPadding = false
+            b.scrollView.setGlassPadding(addTop = 0, addBottom = bottomClearance)
+        } else {
+            root.setGlassPadding(addTop = 0)
+            b.scrollView.clipToPadding = false
+            b.scrollView.setGlassPadding(addTop = pagerTopClearance, addBottom = bottomClearance)
+        }
+        return true
+    }
 
     private lateinit var inflater: AsyncLayoutInflater
 

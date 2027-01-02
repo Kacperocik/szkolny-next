@@ -30,30 +30,19 @@
             android:paddingVertical="12dp">
 
             <TextView
+                style="@style/AppStyle.SettingsSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="4dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="6dp"
-                android:text="@string/config_appearance"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorSecondary"
-                android:textStyle="bold" />
+                android:text="@string/config_appearance" />
 
             <!-- Item 1: Show Events -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> showEventsCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> showEventsCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -79,18 +68,12 @@
 
             <!-- Item 2: Show Attendance -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> showAttendanceCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> showAttendanceCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -117,18 +100,12 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> showWeekendsCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> showWeekendsCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -154,19 +131,13 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/hideClassLessonsCard"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> hideClassLessonsCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> hideClassLessonsCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -194,18 +165,12 @@
 
             <!-- Item 3: Color Subject Name -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> colorSubjectNameCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> colorSubjectNameCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -231,18 +196,12 @@
 
             <!-- Item 4: Color Borders -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> colorBordersCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> colorBordersCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -269,17 +228,11 @@
             <!-- Item 5: Change subject colors -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/changeSubjectColors"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -307,17 +260,12 @@
 
             <!-- Item 6: Trim Hour Range -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> trimHourRangeCheckbox.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> trimHourRangeCheckbox.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"

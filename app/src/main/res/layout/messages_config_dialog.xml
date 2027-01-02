@@ -24,30 +24,20 @@
             android:paddingVertical="12dp">
 
             <TextView
+                style="@style/AppStyle.SettingsSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="4dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="6dp"
-                android:text="@string/config_appearance"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorSecondary"
-                android:textStyle="bold" />
+                android:text="@string/config_appearance" />
 
             <!-- Appearance Item 1: Two-column view in landscape -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Single"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> twoColumnLandscapeCb.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupSingle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> twoColumnLandscapeCb.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -98,18 +88,12 @@
 
             <!-- Item 1: Greeting on compose -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> greetingOnComposeCb.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> greetingOnComposeCb.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -135,18 +119,12 @@
 
             <!-- Item 2: Greeting on reply -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> greetingOnReplyCb.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> greetingOnReplyCb.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -172,18 +150,13 @@
 
             <!-- Item 3: Greeting on forward -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> greetingOnForwardCb.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> greetingOnForwardCb.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -209,15 +182,10 @@
 
             <!-- Greeting Text Input Card -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Single"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupSingle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"

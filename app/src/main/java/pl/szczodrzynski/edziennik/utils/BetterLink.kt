@@ -164,8 +164,6 @@ object BetterLink {
         val spanParameter = spanUrl.substringAfter(":")
         val spanText = spanned.substring(start, end)
 
-        //goToTimetableItem = menu.add(1, 11, 3, "Idź do planu lekcji")
-
         // create appropriate items for spans
         when {
             spanUrl.startsWith("mailto:") -> createMailtoItems(menu, context, spanUrl)

@@ -57,6 +57,9 @@ import pl.szczodrzynski.edziennik.ext.dp
 import pl.szczodrzynski.edziennik.ext.getSchoolYearConstrains
 import pl.szczodrzynski.edziennik.ext.getStudentData
 import pl.szczodrzynski.edziennik.ext.toDrawable
+import pl.szczodrzynski.edziennik.ui.base.LiquidGlassInsetConsumer
+import pl.szczodrzynski.edziennik.ui.base.setGlassBottomMargin
+import pl.szczodrzynski.edziennik.ui.base.setGlassPadding
 import pl.szczodrzynski.edziennik.ui.base.fragment.PagerFragment
 import pl.szczodrzynski.edziennik.ui.dialogs.settings.TimetableConfigDialog
 import pl.szczodrzynski.edziennik.ui.event.EventManualDialog
@@ -70,7 +73,21 @@ import kotlin.math.min
 
 class TimetableFragment : PagerFragment<FragmentTimetableV2Binding, MainActivity>(
     inflater = FragmentTimetableV2Binding::inflate,
-) {
+), LiquidGlassInsetConsumer {
+
+    override fun onApplyLiquidGlassInsets(
+        topClearance: Int,
+        pagerTopClearance: Int,
+        bottomClearance: Int,
+    ): Boolean {
+        if (view == null) return false
+        b.todayButton.setGlassBottomMargin(bottomClearance)
+        b.fullscreenButton.setGlassBottomMargin(bottomClearance)
+        b.hourLabelsColumn.setGlassPadding(addTop = pagerTopClearance)
+        b.hourLabelsScroll.clipToPadding = false
+        b.hourLabelsScroll.setGlassPadding(addBottom = bottomClearance)
+        return false
+    }
     companion object {
         private const val TAG = "TimetableFragment"
         private const val ARG_LESSON_TARGET = "lessonTarget"

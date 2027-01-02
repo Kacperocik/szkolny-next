@@ -1880,12 +1880,6 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         view?.alpha = 1f
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // go through the dispatcher, so that fragments' callbacks can intercept it
-        onBackPressedDispatcher.onBackPressed()
-    }
-
     fun error(error: ApiError) = errorSnackbar.addError(error).show()
     fun snackbar(
         text: String,

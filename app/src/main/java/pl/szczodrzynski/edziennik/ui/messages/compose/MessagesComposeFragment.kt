@@ -382,9 +382,8 @@ class MessagesComposeFragment : BaseFragment<MessagesComposeFragmentBinding, Mai
             return
         }
 
-        // do magic
-        // apparently this removes an underline
-        // span from the text where the caret is
+        // Clear focus and IME composing state so the active word's underline span
+        // is not serialized into the message body.
         b.subject.requestFocus()
         b.subject.clearFocus()
         activity.navView.bottomSheet.hideKeyboard()

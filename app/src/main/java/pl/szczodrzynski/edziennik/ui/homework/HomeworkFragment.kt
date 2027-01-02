@@ -32,6 +32,8 @@ import pl.szczodrzynski.edziennik.ext.hideKeyboard
 import pl.szczodrzynski.edziennik.ext.enableExpressiveShapeMorph
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.toDrawable
+import pl.szczodrzynski.edziennik.ui.base.LiquidGlassInsetConsumer
+import pl.szczodrzynski.edziennik.ui.base.setGlassPadding
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 import pl.szczodrzynski.edziennik.ui.base.fragment.PagerFragment
 import pl.szczodrzynski.edziennik.ui.base.fragment.setupFabHideOnScroll
@@ -44,7 +46,17 @@ import pl.szczodrzynski.navlib.bottomsheet.items.IBottomSheetItem
 
 class HomeworkFragment : PagerFragment<FragmentHomeworkBinding, MainActivity>(
     inflater = FragmentHomeworkBinding::inflate,
-), CoroutineScope {
+), CoroutineScope, LiquidGlassInsetConsumer {
+
+    override fun onApplyLiquidGlassInsets(
+        topClearance: Int,
+        pagerTopClearance: Int,
+        bottomClearance: Int,
+    ): Boolean {
+        if (view == null) return false
+        b.detailToolbar.setGlassPadding(addTop = topClearance)
+        return false
+    }
 
     var selectedEventId: Long? = null
         private set

@@ -20,29 +20,18 @@
 
             <!-- Home screen settings -->
             <TextView
+                style="@style/AppStyle.SettingsSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="4dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="6dp"
-                android:text="@string/home_config_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorSecondary"
-                android:textStyle="bold" />
+                android:text="@string/home_config_title" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardLockCards"
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -85,16 +74,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/configureCards"
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -145,17 +129,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTimetableClassroomParentheses"
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -198,17 +176,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTimetableWavyProgress"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -251,16 +223,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTimetableCornerButtons"
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -314,15 +281,9 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -350,14 +311,9 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -397,14 +353,9 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Single"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupSingle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -444,14 +395,9 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Single"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupSingle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -491,15 +437,9 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -528,14 +468,9 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardNotesCornerButton"
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"

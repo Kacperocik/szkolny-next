@@ -15,30 +15,19 @@
         android:paddingVertical="12dp">
 
         <TextView
+            style="@style/AppStyle.SettingsSectionTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="4dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="6dp"
-            android:text="@string/attendance_config_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="?attr/colorSecondary"
-            android:textStyle="bold" />
+            android:text="@string/attendance_config_title" />
 
         <!-- Item 1: Use Symbols -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardUseSymbols"
+            style="@style/AppStyle.SettingsCard.Top"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="1dp"
             android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="?attr/colorCard"
-            app:cardElevation="0dp"
-            app:cardPreventCornerOverlap="false"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            android:focusable="true">
 
             <LinearLayout
                 style="@style/AppStyle.SettingsRow"
@@ -78,17 +67,11 @@
         <!-- Item 2: Group Consecutive Days -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardGroupConsecutiveDays"
+            style="@style/AppStyle.SettingsCard.Middle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="1dp"
             android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="?attr/colorCard"
-            app:cardElevation="0dp"
-            app:cardPreventCornerOverlap="false"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            android:focusable="true">
 
             <LinearLayout
                 style="@style/AppStyle.SettingsRow"
@@ -114,16 +97,11 @@
         <!-- Item 3: Show Presence In Month -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardShowPresenceInMonth"
+            style="@style/AppStyle.SettingsCard.Bottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="?attr/colorCard"
-            app:cardElevation="0dp"
-            app:cardPreventCornerOverlap="false"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            android:focusable="true">
 
             <LinearLayout
                 style="@style/AppStyle.SettingsRow"
@@ -163,17 +141,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardShapeRoundedRect"
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -198,16 +170,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardShapeCircle"
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"

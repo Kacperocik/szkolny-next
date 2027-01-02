@@ -153,7 +153,7 @@ class NavView @JvmOverloads constructor(
         b.nvBottomBar.setOnTouchListener(bottomSheet::dispatchBottomSheetEvent)
         b.nvBottomSheet.scrimView.setOnTouchListener(bottomSheet::dispatchBottomSheetEvent)
 
-        // Floating Bottom Navigation Bar + Revolut-style "More" popup overlay
+        // Floating Bottom Navigation Bar + "More" popup overlay
         val density = resources.displayMetrics.density
         bottomNavBar.isVisible = false
         bottomNavBar.onProfileClick = { drawer.profileSelectionOpen() }

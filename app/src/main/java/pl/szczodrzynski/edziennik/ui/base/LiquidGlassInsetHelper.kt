@@ -1,15 +1,12 @@
 package pl.szczodrzynski.edziennik.ui.base
 
-import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -17,10 +14,8 @@ import androidx.annotation.RequiresApi
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
@@ -40,13 +35,6 @@ import kotlin.math.roundToInt
  * while keeping headers, controls, and first/last items cleanly reachable.
  */
 object LiquidGlassInsetHelper {
-
-    private data class BasePadding(
-        val left: Int,
-        val top: Int,
-        val right: Int,
-        val bottom: Int,
-    )
 
     private data class PagerGlassState(
         var topClearance: Int,
@@ -72,10 +60,15 @@ object LiquidGlassInsetHelper {
                 applyStandardFragment(fragment, root, topClearance, bottomClearance)
                 return
             }
-            val pagerTopClearance =
-                (parentPager.view?.getTag(R.id.liquid_glass_pager_state) as? PagerGlassState)
-                    ?.pagerTopClearance ?: 0
-            applyToPagerChild(fragment, root, pagerTopClearance, bottomClearance)
+            val pagerState = parentPager.view?.getTag(R.id.liquid_glass_pager_state) as? PagerGlassState
+            val pagerTopClearance = pagerState?.pagerTopClearance ?: 0
+            applyToPagerChild(
+                fragment = fragment,
+                root = root,
+                topClearance = pagerState?.topClearance ?: topClearance,
+                pagerTopClearance = pagerTopClearance,
+                bottomClearance = bottomClearance,
+            )
             return
         }
 
@@ -173,17 +166,11 @@ object LiquidGlassInsetHelper {
 
         state.pagerTopClearance = pagerTopClearance
 
-        // TimetableFragment floating controls & shared hour labels column
-        root.findViewById<View>(R.id.todayButton)?.setGlassBottomMargin(bottomClearance)
-        root.findViewById<View>(R.id.fullscreenButton)?.setGlassBottomMargin(bottomClearance)
-        root.findViewById<View>(R.id.hourLabelsColumn)?.setGlassPadding(addTop = pagerTopClearance)
-        root.findViewById<ScrollView>(R.id.hourLabelsScroll)?.let { scroll ->
-            scroll.clipToPadding = false
-            scroll.setGlassPadding(addBottom = bottomClearance)
-        }
-
-        // HomeworkFragment tablet detail pane header
-        root.findViewById<View>(R.id.detailToolbar)?.setGlassPadding(addTop = topClearance)
+        (fragment as? LiquidGlassInsetConsumer)?.onApplyLiquidGlassInsets(
+            topClearance = topClearance,
+            pagerTopClearance = pagerTopClearance,
+            bottomClearance = bottomClearance,
+        )
 
         applyToPagerChildren(fragment, state)
     }
@@ -285,8 +272,11 @@ object LiquidGlassInsetHelper {
                 val updatedTop = state.topClearance + newHeight + gapPx
                 if (updatedTop != state.pagerTopClearance) {
                     state.pagerTopClearance = updatedTop
-                    root.findViewById<View>(R.id.hourLabelsColumn)
-                        ?.setGlassPadding(addTop = updatedTop)
+                    (fragment as? LiquidGlassInsetConsumer)?.onApplyLiquidGlassInsets(
+                        topClearance = state.topClearance,
+                        pagerTopClearance = updatedTop,
+                        bottomClearance = state.bottomClearance,
+                    )
                     applyToPagerChildren(fragment, state)
                 }
             }
@@ -302,7 +292,13 @@ object LiquidGlassInsetHelper {
             if (child.id == R.id.detailContainer) {
                 applyStandardFragment(child, childView, state.topClearance, state.bottomClearance)
             } else {
-                applyToPagerChild(child, childView, state.pagerTopClearance, state.bottomClearance)
+                applyToPagerChild(
+                    fragment = child,
+                    root = childView,
+                    topClearance = state.topClearance,
+                    pagerTopClearance = state.pagerTopClearance,
+                    bottomClearance = state.bottomClearance,
+                )
             }
         }
     }
@@ -310,27 +306,16 @@ object LiquidGlassInsetHelper {
     private fun applyToPagerChild(
         fragment: Fragment,
         root: View,
+        topClearance: Int,
         pagerTopClearance: Int,
         bottomClearance: Int,
     ) {
-        // TimetableDayFragment: full-bleed in single-day mode; keep dayHeader aligned with
-        // TimetableFragment's shared hourLabelsColumn in multi-day mode.
-        if (root.findViewById<View>(R.id.dayHeader) != null) {
-            val isMultiDay = fragment.arguments?.getBoolean("multiDay") == true
-            val scrollView = root.findViewById<View>(R.id.scrollView)
-            if (isMultiDay) {
-                root.setGlassPadding(addTop = pagerTopClearance)
-                scrollView?.let {
-                    (it as? ViewGroup)?.clipToPadding = false
-                    it.setGlassPadding(addTop = 0, addBottom = bottomClearance)
-                }
-            } else {
-                root.setGlassPadding(addTop = 0)
-                scrollView?.let {
-                    (it as? ViewGroup)?.clipToPadding = false
-                    it.setGlassPadding(addTop = pagerTopClearance, addBottom = bottomClearance)
-                }
-            }
+        if ((fragment as? LiquidGlassInsetConsumer)?.onApplyLiquidGlassInsets(
+                topClearance = topClearance,
+                pagerTopClearance = pagerTopClearance,
+                bottomClearance = bottomClearance,
+            ) == true
+        ) {
             return
         }
 
@@ -346,9 +331,6 @@ object LiquidGlassInsetHelper {
             )
             return
         }
-
-        // MessagesListFragment floating multi-select bar
-        root.findViewById<View>(R.id.selectionBar)?.setGlassTopMargin(pagerTopClearance)
 
         val scrollable = (fragment as? BaseFragment<*, *>)?.getScrollingView()
             ?: findFirstScrollable(root)
@@ -565,229 +547,6 @@ object LiquidGlassInsetHelper {
         return capsule
     }
 
-    /**
-     * Inert [AppBarLayout.Behavior] subclass that prevents [CoordinatorLayout] from attaching
-     * the default draggable [AppBarLayout.Behavior] (whose `HeaderBehavior.onInterceptTouchEvent`
-     * intercepts vertical drags anywhere within the AppBarLayout bounds even when `totalScrollRange == 0`
-     * or when a hidden filter capsule is `View.INVISIBLE`).
-     */
-    private class PinnedAppBarBehavior : AppBarLayout.Behavior() {
-        init {
-            setDragCallback(object : DragCallback() {
-                override fun canDrag(appBarLayout: AppBarLayout) = false
-            })
-        }
-
-        override fun onInterceptTouchEvent(
-            parent: CoordinatorLayout,
-            child: AppBarLayout,
-            ev: MotionEvent,
-        ): Boolean = false
-
-        override fun onTouchEvent(
-            parent: CoordinatorLayout,
-            child: AppBarLayout,
-            ev: MotionEvent,
-        ): Boolean = false
-
-        override fun onStartNestedScroll(
-            parent: CoordinatorLayout,
-            child: AppBarLayout,
-            directTargetChild: View,
-            target: View,
-            nestedScrollAxes: Int,
-            type: Int,
-        ): Boolean = false
-    }
-
-    /**
-     * Drives smooth, simultaneous hide/show for floating nested filter capsules on
-     * space-limited screens (`screenHeightDp < 520`), matching non-Liquid-Glass
-     * `SCROLL_FLAG_ENTER_ALWAYS | SCROLL_FLAG_SNAP` without consuming nested pre-scroll
-     * or parking the capsule visibly behind the tab bar above it.
-     */
-    private class FilterScrollHideController(
-        private val capsule: View,
-        private val scrollSibling: View,
-    ) {
-        private var hideProgress = 0f
-        private var snapAnimator: ValueAnimator? = null
-        private var activeScrollView: View? = null
-        private val snapInterpolator = FastOutSlowInInterpolator()
-        private val idleSnapRunnable = Runnable { snapToNearestEdge() }
-
-        private val isSpaceLimited: Boolean
-            get() = capsule.resources.configuration.screenHeightDp < 520
-
-        fun attach() {
-            val scrollables = collectScrollables(scrollSibling)
-            scrollables.forEach { scrollable ->
-                when (scrollable) {
-                    is RecyclerView -> attachRecyclerView(scrollable)
-                    is NestedScrollView -> attachNestedScrollView(scrollable)
-                }
-            }
-            scrollSibling.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                if (hideProgress > 0f) {
-                    val anyScrollable = scrollables.any {
-                        it.isVisible && (it.canScrollVertically(-1) || it.canScrollVertically(1))
-                    }
-                    if (!anyScrollable) {
-                        cancelSnap()
-                        applyProgress(0f)
-                    }
-                }
-            }
-            syncSpaceLimitedState()
-        }
-
-        fun syncSpaceLimitedState() {
-            if (!isSpaceLimited) {
-                cancelSnap()
-                applyProgress(0f)
-            }
-        }
-
-        private fun attachRecyclerView(recyclerView: RecyclerView) {
-            recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                    if (!rv.isVisible) return
-                    activeScrollView = rv
-                    onScrollDelta(rv, dy)
-                }
-
-                override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                    if (!rv.isVisible) return
-                    activeScrollView = rv
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                        snapToNearestEdge()
-                    }
-                }
-            })
-        }
-
-        private fun attachNestedScrollView(scrollView: NestedScrollView) {
-            var lastScrollY = scrollView.scrollY
-            val listener = ViewTreeObserver.OnScrollChangedListener {
-                if (!scrollView.isVisible) return@OnScrollChangedListener
-                val currentY = scrollView.scrollY
-                val dy = currentY - lastScrollY
-                lastScrollY = currentY
-                if (dy == 0) return@OnScrollChangedListener
-                activeScrollView = scrollView
-                onScrollDelta(scrollView, dy)
-                capsule.removeCallbacks(idleSnapRunnable)
-                capsule.postDelayed(idleSnapRunnable, 140L)
-            }
-            var detached = false
-            scrollView.viewTreeObserver.addOnScrollChangedListener(listener)
-            scrollView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) {
-                    if (detached) {
-                        detached = false
-                        lastScrollY = scrollView.scrollY
-                        v.viewTreeObserver.addOnScrollChangedListener(listener)
-                    }
-                }
-
-                override fun onViewDetachedFromWindow(v: View) {
-                    detached = true
-                    capsule.removeCallbacks(idleSnapRunnable)
-                    cancelSnap()
-                    val vto = v.viewTreeObserver
-                    if (vto.isAlive) {
-                        vto.removeOnScrollChangedListener(listener)
-                    }
-                }
-            })
-        }
-
-        private fun onScrollDelta(scrollable: View, dy: Int) {
-            if (!isSpaceLimited) {
-                if (hideProgress != 0f) {
-                    cancelSnap()
-                    applyProgress(0f)
-                }
-                return
-            }
-            if (dy == 0) return
-            cancelSnap()
-
-            if (!scrollable.canScrollVertically(-1)) {
-                applyProgress(0f)
-                return
-            }
-
-            val density = capsule.resources.displayMetrics.density
-            val travel = (capsule.height.takeIf { it > 0 } ?: (56f * density).roundToInt())
-                .toFloat()
-            val next = (hideProgress + dy / travel).coerceIn(0f, 1f)
-            applyProgress(next)
-        }
-
-        private fun snapToNearestEdge() {
-            if (!isSpaceLimited) {
-                applyProgress(0f)
-                return
-            }
-            if (hideProgress <= 0.001f || hideProgress >= 0.999f) return
-            val atTop = activeScrollView?.canScrollVertically(-1) == false
-            val target = if (atTop || hideProgress < 0.5f) 0f else 1f
-            cancelSnap()
-            snapAnimator = ValueAnimator.ofFloat(hideProgress, target).apply {
-                duration = 180L
-                interpolator = snapInterpolator
-                addUpdateListener { anim ->
-                    applyProgress(anim.animatedValue as Float)
-                }
-                start()
-            }
-        }
-
-        private fun cancelSnap() {
-            snapAnimator?.cancel()
-            snapAnimator = null
-            capsule.removeCallbacks(idleSnapRunnable)
-        }
-
-        private fun applyProgress(progress: Float) {
-            hideProgress = progress.coerceIn(0f, 1f)
-            val density = capsule.resources.displayMetrics.density
-            val travel = (capsule.height.takeIf { it > 0 } ?: (56f * density).roundToInt())
-                .toFloat()
-
-            capsule.pivotX = capsule.width / 2f
-            capsule.pivotY = 0f
-            // Slide gently upward while dissolving cleanly to alpha 0 before touching the tab bar.
-            capsule.translationY = -hideProgress * (travel * 0.5f)
-            capsule.scaleX = 1f - hideProgress * 0.06f
-            capsule.scaleY = 1f - hideProgress * 0.14f
-            val alpha = (1f - hideProgress * 1.4f).coerceIn(0f, 1f)
-            capsule.alpha = alpha
-            val targetVisibility = if (alpha <= 0.01f) View.INVISIBLE else View.VISIBLE
-            if (capsule.visibility != targetVisibility) {
-                capsule.visibility = targetVisibility
-            }
-        }
-
-        private fun collectScrollables(root: View): List<View> {
-            val result = mutableListOf<View>()
-            if (root is RecyclerView || root is NestedScrollView) {
-                result += root
-                return result
-            }
-            if (root is ViewGroup) {
-                for (i in 0 until root.childCount) {
-                    val child = root.getChildAt(i)
-                    if (child is RecyclerView || child is NestedScrollView) {
-                        result += child
-                    }
-                }
-            }
-            return result
-        }
-    }
-
     private fun styleToggleGroupForGlass(toggleGroup: ConnectedButtonToggleGroup) {
         val context = toggleGroup.context
         val isDark = LiquidGlassHelper.isDarkTheme(context)
@@ -871,6 +630,15 @@ object LiquidGlassInsetHelper {
         topClearance: Int,
         bottomClearance: Int,
     ) {
+        if ((fragment as? LiquidGlassInsetConsumer)?.onApplyLiquidGlassInsets(
+                topClearance = topClearance,
+                pagerTopClearance = topClearance,
+                bottomClearance = bottomClearance,
+            ) == true
+        ) {
+            return
+        }
+
         val fullBleedScrollable = findTopFullBleedScrollable(root)
         if (fullBleedScrollable != null) {
             (fullBleedScrollable as? ViewGroup)?.clipToPadding = false
@@ -960,47 +728,5 @@ object LiquidGlassInsetHelper {
             if (found != null) return found
         }
         return null
-    }
-
-    private fun View.setGlassPadding(addTop: Int = 0, addBottom: Int = 0) {
-        val base = (getTag(R.id.liquid_glass_base_padding) as? BasePadding) ?: BasePadding(
-            paddingLeft,
-            paddingTop,
-            paddingRight,
-            paddingBottom,
-        ).also {
-            setTag(R.id.liquid_glass_base_padding, it)
-        }
-        val targetTop = base.top + addTop
-        val targetBottom = base.bottom + addBottom
-        if (paddingTop != targetTop || paddingBottom != targetBottom) {
-            setPadding(base.left, targetTop, base.right, targetBottom)
-        }
-    }
-
-    private fun View.setGlassTopMargin(addTop: Int) {
-        val lp = layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val base = (getTag(R.id.liquid_glass_base_top_margin) as? Int) ?: lp.topMargin.also {
-            setTag(R.id.liquid_glass_base_top_margin, it)
-        }
-        val targetTop = base + addTop
-        if (lp.topMargin != targetTop) {
-            updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = targetTop
-            }
-        }
-    }
-
-    private fun View.setGlassBottomMargin(addBottom: Int) {
-        val lp = layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val base = (getTag(R.id.liquid_glass_base_bottom_margin) as? Int) ?: lp.bottomMargin.also {
-            setTag(R.id.liquid_glass_base_bottom_margin, it)
-        }
-        val targetBottom = base + addBottom
-        if (lp.bottomMargin != targetBottom) {
-            updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = targetBottom
-            }
-        }
     }
 }

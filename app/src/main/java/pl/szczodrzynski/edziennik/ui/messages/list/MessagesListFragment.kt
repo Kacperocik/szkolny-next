@@ -39,12 +39,24 @@ import pl.szczodrzynski.edziennik.ext.plural
 import pl.szczodrzynski.edziennik.ext.resolveAttr
 import pl.szczodrzynski.edziennik.ext.toDrawable
 import pl.szczodrzynski.edziennik.ui.base.ItemHighlighter
+import pl.szczodrzynski.edziennik.ui.base.LiquidGlassInsetConsumer
+import pl.szczodrzynski.edziennik.ui.base.setGlassTopMargin
 import pl.szczodrzynski.edziennik.ui.base.dialog.SimpleDialog
 import pl.szczodrzynski.edziennik.ui.base.fragment.BaseFragment
 
 class MessagesListFragment : BaseFragment<MessagesListFragmentBinding, MainActivity>(
     inflater = MessagesListFragmentBinding::inflate,
-) {
+), LiquidGlassInsetConsumer {
+
+    override fun onApplyLiquidGlassInsets(
+        topClearance: Int,
+        pagerTopClearance: Int,
+        bottomClearance: Int,
+    ): Boolean {
+        if (view == null) return false
+        b.selectionBar.setGlassTopMargin(pagerTopClearance)
+        return false
+    }
 
     override fun getScrollingView() = b.list
     override fun getSyncParams() = when (messageType) {

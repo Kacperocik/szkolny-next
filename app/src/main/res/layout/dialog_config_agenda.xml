@@ -37,30 +37,19 @@
 
             <!-- Appearance -->
             <TextView
+                style="@style/AppStyle.SettingsSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="4dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="6dp"
-                android:text="@string/config_appearance"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorSecondary"
-                android:textStyle="bold" />
+                android:text="@string/config_appearance" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaLessonChanges.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaLessonChanges.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -92,19 +81,13 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardLessonChangesDots"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="@{config.ui.agendaLessonChanges}"
                 android:focusable="@{config.ui.agendaLessonChanges}"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaLessonChangesDots.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaLessonChangesDots.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -138,19 +121,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaTeacherAbsence.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaTeacherAbsence.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -182,19 +159,13 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTeacherAbsenceDots"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="@{config.ui.agendaTeacherAbsence}"
                 android:focusable="@{config.ui.agendaTeacherAbsence}"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaTeacherAbsenceDots.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaTeacherAbsenceDots.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -228,19 +199,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaSubjectImportant.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaSubjectImportant.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -271,19 +236,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="@{isNewAgenda || isAgendaMode}"
                 android:focusable="@{isNewAgenda || isAgendaMode}"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaCompactMode.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaCompactMode.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -328,19 +287,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="@{isNewAgenda || isAgendaMode}"
                 android:focusable="@{isNewAgenda || isAgendaMode}"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaGroupByType.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaGroupByType.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -383,20 +336,14 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:isVisible="@{isNewAgenda}"
-                android:onClick="@{() -> agendaShowEmptyDays.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaShowEmptyDays.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -435,16 +382,10 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
-                android:isVisible="@{isNewAgenda}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{isNewAgenda}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -474,17 +415,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/changeEventColors"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -511,18 +446,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="@{isNewAgenda || isAgendaMode}"
                 android:focusable="@{isNewAgenda || isAgendaMode}"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> agendaClassicCards.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> agendaClassicCards.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -579,19 +509,13 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> eventSharingEnabled.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> eventSharingEnabled.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -621,18 +545,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="@{eventSharingEnabled.checked}"
                 android:focusable="@{eventSharingEnabled.checked}"
                 android:foreground="?attr/selectableItemBackground"
-                android:onClick="@{() -> shareByDefault.performClick()}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:onClick="@{() -> shareByDefault.performClick()}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -686,15 +605,9 @@
                 android:textColor="?android:attr/textColorSecondary" />
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -727,15 +640,9 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -764,14 +671,9 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"

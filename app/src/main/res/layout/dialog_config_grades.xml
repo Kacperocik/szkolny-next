@@ -26,30 +26,19 @@
 
             <!-- Grade settings -->
             <TextView
+                style="@style/AppStyle.SettingsSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="4dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="6dp"
-                android:text="@string/grades_config_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorSecondary"
-                android:textStyle="bold" />
+                android:text="@string/grades_config_title" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardCustomPlus"
+                style="@style/AppStyle.SettingsCard.Top"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:isVisible="@{!isUniversity}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{!isUniversity}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -97,18 +86,12 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardCustomMinus"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:isVisible="@{!isUniversity}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{!isUniversity}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -156,18 +139,12 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDontCount"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:isVisible="@{!isUniversity}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{!isUniversity}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -217,17 +194,11 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardHideImproved"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -252,18 +223,12 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardHideNoGrade"
+                style="@style/AppStyle.SettingsCard.Middle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="1dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:isVisible="@{isUniversity}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{isUniversity}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -288,17 +253,12 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAverageWithoutWeight"
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
                 android:focusable="true"
-                android:isVisible="@{!isUniversity}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{!isUniversity}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -334,17 +294,12 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardCountEctsInProgress"
+                style="@style/AppStyle.SettingsCard.Bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
                 android:focusable="true"
-                android:isVisible="@{isUniversity}"
-                app:cardBackgroundColor="?attr/colorCard"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="1dp">
+                android:isVisible="@{isUniversity}">
 
                 <LinearLayout
                     style="@style/AppStyle.SettingsRow"
@@ -385,17 +340,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSortByDate"
+                    style="@style/AppStyle.SettingsCard.Top"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -420,16 +369,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSortBySubject"
+                    style="@style/AppStyle.SettingsCard.Bottom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -471,17 +415,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardColorFromERegister"
+                    style="@style/AppStyle.SettingsCard.Top"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -506,16 +444,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardColorByValue"
+                    style="@style/AppStyle.SettingsCard.Bottom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -557,17 +490,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardShapeRoundedRect"
+                    style="@style/AppStyle.SettingsCard.Top"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -592,16 +519,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardShapeCircle"
+                    style="@style/AppStyle.SettingsCard.Bottom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -645,17 +567,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAvg4"
+                    style="@style/AppStyle.SettingsCard.Top"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -680,17 +596,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAvg0"
+                    style="@style/AppStyle.SettingsCard.Middle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -715,17 +625,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAvg1"
+                    style="@style/AppStyle.SettingsCard.Middle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -750,17 +654,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAvg2"
+                    style="@style/AppStyle.SettingsCard.Middle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupMiddle"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -785,16 +683,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAvg3"
+                    style="@style/AppStyle.SettingsCard.Bottom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -838,17 +731,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardUnivAvg1"
+                    style="@style/AppStyle.SettingsCard.Top"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="1dp"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupTop"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
@@ -873,16 +760,11 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardUnivAvg0"
+                    style="@style/AppStyle.SettingsCard.Bottom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/colorCard"
-                    app:cardElevation="0dp"
-                    app:cardPreventCornerOverlap="false"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.GroupBottom"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    android:focusable="true">
 
                     <LinearLayout
                         style="@style/AppStyle.SettingsRow"
